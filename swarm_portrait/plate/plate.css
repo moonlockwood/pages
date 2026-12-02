@@ -1,0 +1,108 @@
+/* Plate I — the page. Type as on an engraved plate: Palatino, small capitals, old-style figures. */
+:root { --u: 1vh; --ink: #2a2119; --soft: #43362a; --sepia: #6a543c; --verm: #b5351c; --paper: #ece3cf; --serif: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Iowan Old Style', Georgia, serif; --mono: 'Cascadia Mono', 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace; }
+html, body { margin: 0; height: 100%; background: var(--paper); overflow: hidden; font-family: var(--serif); color: var(--ink); -webkit-font-smoothing: antialiased; }
+canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: default; touch-action: none; }
+.platemark { position: fixed; inset: calc(2.6 * var(--u)); border: calc(0.09 * var(--u)) solid rgba(60, 42, 24, .55); pointer-events: none; }
+.platemark::after { content: ''; position: absolute; inset: calc(0.5 * var(--u)); border: calc(0.05 * var(--u)) solid rgba(60, 42, 24, .28); }
+/* --u is the page's one unit, set by plate/app/glass.js: a hundredth of the window's height, or of the height a 16:9 window of this
+   width would have, whichever is smaller, and never below a readable size. Everything is measured in it, so the page
+   keeps its proportions in a window of any shape. */
+/* the foot: caption, scale and clock side by side in one row. They are laid out together, so they cannot overlap. */
+#foot { position: fixed; left: calc(6 * var(--u)); right: calc(6 * var(--u)); bottom: calc(6 * var(--u)); display: flex; align-items: flex-end; gap: calc(5 * var(--u)); pointer-events: none; }
+.cap { pointer-events: none; }
+#title { flex: 0 0 calc(60 * var(--u)); min-width: 0; }
+body.narrow #title { flex: 0 0 auto; }
+body.narrow #title p { display: none; }
+body.narrow #title h1 { margin-bottom: 0; white-space: nowrap; }
+body.tight #title .no, body.tight #clock .src, body.tight #clock .live { display: none; }
+body.tight #title h1 { font-size: calc(2.3 * var(--u)); }
+body.tight #foot { gap: calc(3 * var(--u)); }
+#title .no { font-size: calc(1.25 * var(--u)); letter-spacing: .42em; text-transform: uppercase; color: var(--sepia); }
+#clock .live { white-space: normal; max-width: calc(58 * var(--u)); margin-left: auto; }   /* the live line wraps in its own width: it never widens the clock or squeezes the scale */
+#title .no a { pointer-events: auto; font-size: 1.2em; color: var(--ink); text-decoration: none; border-bottom: calc(0.07 * var(--u)) solid rgba(60, 42, 24, .45); padding-bottom: calc(.1 * var(--u)); }
+#title .no a:hover { color: var(--verm); border-bottom-color: var(--verm); }
+#title h1 { font-weight: normal; font-style: italic; font-size: calc(3.1 * var(--u)); margin: calc(.9 * var(--u)) 0 calc(1.1 * var(--u)); letter-spacing: .01em; }
+#title p { font-size: calc(1.22 * var(--u)); line-height: 1.6; margin: 0; color: var(--soft); text-align: justify; hyphens: auto; }
+#title b { font-weight: normal; font-variant: small-caps; letter-spacing: .06em; color: var(--ink); }
+#title i.v { color: var(--verm); font-style: normal; }
+#title i.s { color: #7a5330; font-style: normal; }
+#clock { flex: 0 0 auto; text-align: right; white-space: nowrap; }
+#clock .d { font-size: calc(1.9 * var(--u)); font-style: italic; font-variant-numeric: oldstyle-nums tabular-nums; }
+#clock .r { font-size: calc(1.2 * var(--u)); letter-spacing: .3em; text-transform: uppercase; color: var(--sepia); margin-top: calc(.7 * var(--u)); }
+#clock .n { font-size: calc(1.25 * var(--u)); color: var(--soft); margin-top: calc(.9 * var(--u)); line-height: 1.6; font-variant-numeric: oldstyle-nums tabular-nums; }
+#clock .src, #clock .live { font-size: calc(1.02 * var(--u)); color: var(--sepia); margin-top: calc(.8 * var(--u)); line-height: 1.55; font-style: italic; font-variant-numeric: oldstyle-nums tabular-nums; }
+body.near #title, body.near #clock, body.near #scale { background: rgba(240, 232, 214, .93); box-shadow: 0 0 0 calc(1.6 * var(--u)) rgba(240, 232, 214, .93), 0 0 0 calc(1.67 * var(--u)) rgba(60, 42, 24, .4); }
+#title, #clock, #scale, #clock .n, #clock .src, #clock .live { transition: background .3s, box-shadow .3s, opacity .35s; }
+/* captions hidden: the plate alone, with the moment and its compression still stated */
+body.bare #title, body.bare #scale, body.bare #clock .n, body.bare #clock .src, body.bare #clock .live { opacity: 0; pointer-events: none; }
+body.bare #scale * { pointer-events: none; }
+body.bare.near #clock { background: rgba(240, 232, 214, .93); }
+#peek { all: unset; position: fixed; left: calc(6 * var(--u)); bottom: calc(3.45 * var(--u)); cursor: pointer; font-size: calc(1.02 * var(--u)); letter-spacing: .3em; text-transform: uppercase; color: var(--sepia); background: var(--paper); padding: 0 calc(.9 * var(--u)); z-index: 4; opacity: .75; }
+#peek:hover { color: var(--verm); opacity: 1; }
+.lab { position: fixed; font-style: italic; font-size: calc(1.3 * var(--u)); color: #5a4633; pointer-events: none; white-space: nowrap; transform: translate(-50%, -50%); letter-spacing: .04em; }
+
+/* the scale: a ruled line of days, the hourly count of merges standing on it in ink */
+#scale { flex: 1 1 0; min-width: 0; user-select: none; pointer-events: auto; }
+#spark { display: block; width: 100%; height: calc(3.6 * var(--u)); }
+#rule { position: relative; height: calc(2.6 * var(--u)); border-top: calc(0.09 * var(--u)) solid rgba(60, 42, 24, .7); cursor: ew-resize; }
+#rule::before { content: ''; position: absolute; left: 0; right: 0; top: calc(-4.4 * var(--u)); bottom: 0; }
+#ticks span { position: absolute; top: 0; height: calc(.7 * var(--u)); border-left: calc(0.07 * var(--u)) solid rgba(60, 42, 24, .7); font-size: calc(1.02 * var(--u)); color: var(--sepia); padding: calc(.75 * var(--u)) 0 0 calc(.45 * var(--u)); white-space: nowrap; font-variant-numeric: oldstyle-nums; letter-spacing: .04em; }
+#thumb { position: absolute; top: calc(-3.9 * var(--u)); height: calc(4.9 * var(--u)); width: 0; border-left: calc(0.14 * var(--u)) solid var(--verm); pointer-events: none; }
+#thumb::after { content: ''; position: absolute; left: calc(-.42 * var(--u)); bottom: calc(-.35 * var(--u)); width: calc(.7 * var(--u)); height: calc(.7 * var(--u)); border-radius: 50%; background: var(--verm); }
+#keys { margin-top: calc(.5 * var(--u)); font-size: calc(1.12 * var(--u)); letter-spacing: .26em; text-transform: uppercase; color: var(--sepia); display: flex; flex-wrap: wrap; row-gap: calc(.2 * var(--u)); }
+#keys button { white-space: nowrap; }
+#keys span { margin: 0 calc(.7 * var(--u)); opacity: .6; }
+#keys button { all: unset; cursor: pointer; color: var(--sepia); padding: calc(.3 * var(--u)) 0; border-bottom: calc(0.07 * var(--u)) solid transparent; }
+#keys button:hover { color: var(--ink); border-bottom-color: rgba(60, 42, 24, .6); }
+#keys button.on { color: var(--verm); }
+
+/* the caption card that follows the pointer */
+#card { position: fixed; display: none; max-width: calc(46 * var(--u)); min-width: calc(24 * var(--u)); padding: calc(1.3 * var(--u)) calc(1.6 * var(--u)) calc(1.4 * var(--u)); background: rgba(243, 236, 219, .965); border: calc(0.07 * var(--u)) solid rgba(60, 42, 24, .55); box-shadow: 0 calc(.5 * var(--u)) calc(2.2 * var(--u)) rgba(60, 42, 24, .16); pointer-events: none; z-index: 5; }
+#card .k { font-size: calc(1.08 * var(--u)); letter-spacing: .3em; text-transform: uppercase; color: var(--sepia); font-variant-numeric: lining-nums; }
+#card .k i { font-style: normal; color: var(--verm); }
+#card .t { font-style: italic; font-size: calc(1.75 * var(--u)); line-height: 1.32; margin: calc(.65 * var(--u)) 0 calc(.75 * var(--u)); }
+#card .t.wait { color: var(--sepia); }
+#card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: calc(.28 * var(--u)) calc(1.3 * var(--u)); font-size: calc(1.2 * var(--u)); line-height: 1.45; color: var(--soft); font-variant-numeric: oldstyle-nums tabular-nums; }
+#card dt { font-variant: small-caps; letter-spacing: .08em; color: var(--sepia); white-space: nowrap; }
+#card dd { margin: 0; }
+#card dd.v { color: var(--verm); }
+#card .hint { margin-top: calc(.8 * var(--u)); font-size: calc(1.02 * var(--u)); letter-spacing: .22em; text-transform: uppercase; color: var(--sepia); opacity: .8; }
+
+/* the side plate: the lemma in words, and its proof as it stands in the repository */
+#side { position: fixed; top: calc(2.6 * var(--u)); bottom: calc(2.6 * var(--u)); right: calc(2.6 * var(--u)); width: min(calc(78 * var(--u)), 46vw); background: rgba(243, 236, 219, .975); border: calc(0.09 * var(--u)) solid rgba(60, 42, 24, .55); box-shadow: calc(-1 * var(--u)) 0 calc(3 * var(--u)) rgba(60, 42, 24, .12); transform: translateX(110%); transition: transform .28s cubic-bezier(.2, .7, .2, 1); z-index: 6; display: flex; flex-direction: column; }
+#side.open { transform: none; }
+#close { all: unset; position: absolute; right: calc(2 * var(--u)); top: calc(1.6 * var(--u)); cursor: pointer; font-size: calc(1.05 * var(--u)); letter-spacing: .3em; text-transform: uppercase; color: var(--sepia); }
+#close:hover { color: var(--verm); }
+#sidebody { padding: calc(3.2 * var(--u)) calc(3 * var(--u)) calc(2.4 * var(--u)); overflow: auto; flex: 1; scrollbar-width: thin; scrollbar-color: rgba(60, 42, 24, .35) transparent; }
+#sidebody .k { font-size: calc(1.12 * var(--u)); letter-spacing: .34em; text-transform: uppercase; color: var(--sepia); }
+#sidebody h2 { font-weight: normal; font-style: italic; font-size: calc(2.35 * var(--u)); line-height: 1.3; margin: calc(.9 * var(--u)) 0 calc(1.2 * var(--u)); }
+#sidebody p.plain { font-size: calc(1.42 * var(--u)); line-height: 1.62; color: var(--soft); margin: 0 0 calc(1.4 * var(--u)); text-align: justify; hyphens: auto; }
+#sidebody dl { margin: 0 0 calc(1.5 * var(--u)); display: grid; grid-template-columns: auto 1fr; gap: calc(.3 * var(--u)) calc(1.6 * var(--u)); font-size: calc(1.25 * var(--u)); line-height: 1.5; color: var(--soft); font-variant-numeric: oldstyle-nums tabular-nums; }
+#sidebody dt { font-variant: small-caps; letter-spacing: .08em; color: var(--sepia); white-space: nowrap; }
+#sidebody dd { margin: 0; }
+#sidebody a { color: var(--ink); text-decoration: none; border-bottom: calc(0.07 * var(--u)) solid rgba(60, 42, 24, .45); cursor: pointer; }
+#sidebody a:hover { color: var(--verm); border-bottom-color: var(--verm); }
+#sidebody h3 { font-weight: normal; font-size: calc(1.08 * var(--u)); letter-spacing: .34em; text-transform: uppercase; color: var(--sepia); margin: calc(2 * var(--u)) 0 calc(.8 * var(--u)); padding-top: calc(1.2 * var(--u)); border-top: calc(0.07 * var(--u)) solid rgba(60, 42, 24, .3); }
+#sidebody pre { font-family: var(--mono); font-size: calc(1.16 * var(--u)); line-height: 1.5; color: #2f261d; margin: 0; white-space: pre-wrap; word-break: break-word; tab-size: 2; }
+#sidebody pre.stmt { font-size: calc(1.22 * var(--u)); background: rgba(60, 42, 24, .045); padding: calc(1 * var(--u)) calc(1.2 * var(--u)); border-left: calc(0.14 * var(--u)) solid rgba(60, 42, 24, .35); }
+#sidebody pre .kw { color: #8a4a1c; }
+#sidebody pre .cm { color: #8b7a66; font-style: italic; }
+#sidebody pre .tc { color: #5d6a3a; }
+#sidebody .note { font-size: calc(1.12 * var(--u)); font-style: italic; color: var(--sepia); margin: calc(.6 * var(--u)) 0; }
+
+#notice { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); font-style: italic; font-size: calc(2 * var(--u)); color: var(--soft); text-align: center; line-height: 1.7; display: none; max-width: calc(80 * var(--u)); }
+
+/* The key. Its letters and leaders are drawn in the scene (plate/app/key.js, the glyph shader); here is only the list: a
+   letter and a name for each, and the full sentence unfolding under the one that is pointed at. */
+#key { position: fixed; left: calc(6 * var(--u)); top: calc(5.4 * var(--u)); width: min(calc(44 * var(--u)), 40vw); color: var(--soft); transition: opacity .55s cubic-bezier(.4, 0, .2, 1); }
+#key.swap { opacity: 0; transition-duration: .32s; }
+#key .h { font-size: calc(1.02 * var(--u)); letter-spacing: .34em; text-transform: uppercase; color: var(--sepia); margin-bottom: calc(.7 * var(--u)); }
+#key .row { display: grid; grid-template-columns: calc(2.3 * var(--u)) 1fr; padding: calc(.2 * var(--u)) 0; cursor: default; }
+#key .row b { font-weight: normal; font-style: italic; font-size: calc(1.55 * var(--u)); line-height: 1.15; color: var(--ink); transition: color .45s cubic-bezier(.4, 0, .2, 1); }
+#key .row .n { font-variant: small-caps; letter-spacing: .09em; font-size: calc(1.2 * var(--u)); line-height: 1.5; color: var(--soft); font-variant-numeric: oldstyle-nums; transition: color .45s cubic-bezier(.4, 0, .2, 1); }
+#key .row .s { grid-column: 2; font-size: calc(1.1 * var(--u)); line-height: 1.5; font-variant-numeric: oldstyle-nums; hyphens: auto; max-height: 0; opacity: 0; overflow: hidden; transition: max-height .6s cubic-bezier(.3, 0, .15, 1), opacity .5s cubic-bezier(.4, 0, .2, 1), margin .6s cubic-bezier(.3, 0, .15, 1); }
+#key .row.on .s { max-height: calc(11 * var(--u)); opacity: 1; margin: calc(.15 * var(--u)) 0 calc(.5 * var(--u)); }
+#key .row.on b { color: var(--verm); } #key .row.on .n { color: var(--ink); }
+body.near #key { background: rgba(240, 232, 214, .93); box-shadow: 0 0 0 calc(1.6 * var(--u)) rgba(240, 232, 214, .93), 0 0 0 calc(1.67 * var(--u)) rgba(60, 42, 24, .4); }
+body.bare #key { opacity: 0; pointer-events: none; }
+body.tight #key { display: none; }

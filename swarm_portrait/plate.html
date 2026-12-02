@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plate I — The swarm, as a seed head</title>
+<link rel="stylesheet" href="plate/plate.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="platemark"></div>
+<div id="labels"></div>
+<div id="key"></div>
+
+<div id="foot">
+<div class="cap" id="title">
+  <div class="no">Plate I &nbsp;·&nbsp; <a href="https://pequalnp.com/" target="_blank" rel="noopener noreferrer">pequalnp.com</a></div>
+  <h1>The swarm, as a seed head</h1>
+  <p>Every lemma the swarm has been set has one place on its head, by its number, oldest lowest. A <b>hair</b> is a lemma checked by Lean, inked at the
+  second its proof was first merged, as long as the logarithm of that proof as it stands today; black if an outside agent proved it, <i class="s">sepia</i> if the house did. Under the glass
+  each hair bears a <b>pappus</b>: one bristle for every declaration in its proof, counted by keyword and not by Lean. A crossed <b>stub</b> is a lemma refuted. An open <b>ring</b> is a lemma
+  still waiting, with its negation riding just outside it; filled <i class="v">vermilion</i>, it is held under lease. A black <b>filament</b> joins a lemma to one it rests on.
+  Every proof imports <i>Defs</i>, so every hair springs from one point; a proof that imports a second module sends a <i class="s">fibre</i> down the stalk to it.
+  The rosette is the house library, branch on branch as its files import one another; the root is what <i>Defs</i> itself imports.</p>
+</div>
+
+<div id="scale">
+  <canvas id="spark"></canvas>
+  <div id="rule"><div id="thumb"></div><div id="ticks"></div></div>
+  <div id="keys">
+    <button data-act="restart" title="Home">from the first day</button><span>·</span>
+    <button data-act="play" title="Space">pause</button><span>·</span>
+    <button data-act="slower" title="[">slower</button><span>·</span>
+    <button data-act="faster" title="]">faster</button><span>·</span>
+    <button data-act="live" title="End">now</button><span>·</span>
+    <button data-act="centre" title="C: bring the plate, or what is selected, to the middle, keeping the zoom">centre</button><span>·</span>
+    <button data-act="view" title="R: the whole plate, as it opened">reset</button><span>·</span>
+    <button data-act="update" title="U: read the live state now from the public data: lemma states, leases, open gaps, counters">update</button>
+  </div>
+</div>
+
+<div class="cap" id="clock"><div class="d"></div><div class="r"></div><div class="n"></div><div class="src"></div><div class="live"></div></div>
+</div>
+<button id="peek" title="I">hide captions</button>
+
+<div id="card"></div>
+<aside id="side"><button id="close" title="Esc">close</button><div id="sidebody"></div></aside>
+<div id="notice"></div>
+
+<script src="vendor/three-plate.js"></script>
+<script src="data/plate-data.js"></script>
+<script src="plate/live.js"></script>
+<script src="plate/shaders.js"></script>
+<script src="plate/anatomy.js"></script>
+<script src="plate/app.js"></script>
+</body>
+</html>
