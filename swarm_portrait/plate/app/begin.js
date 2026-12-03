@@ -1,4 +1,4 @@
-// Plate I — the instrument, begin: the beginning, and what a script may drive (the tools and the checks do).
+// Plate I — the instrument, begin: the beginning, and what a script may drive (tools/render.mjs and the checks do).
 // A part of plate/app.js, which loads the parts in order into one shared scope.
 'use strict';
 // ------------------------------------------------------------------ begin
@@ -6,9 +6,9 @@ resize(); homeView(false); mount(window.PLATE_DATA);
 clock.T = Math.min(Date.now() / 1000 - LAG, A.Tend);
 if (qs.has('T')) setClock({ T: parseFloat(qs.get('T')), playing: false });
 U.uFocus.value = focusGoal = findFocus(); clockText(true); render();
-if (!DRIVEN) { requestAnimationFrame(tick); liveStart(); }    // the full data drawn, the live state read next
+if (!DRIVEN) { requestAnimationFrame(tick); liveUpdate(); }    // the full data drawn, the live state read next
 
-// what a script may drive (the tools do): everything a hand can do, and nothing more
+// what a script may drive (tools/render.mjs, check-browser.mjs and check-requests.mjs do): everything a hand can do, and nothing more
 window.plate = {
   get A() { return A; }, clock, controls, camera, U, act, setClock, select, openSide, closeSide, pickAt, flyToKey, refresh, adopt,
   get selection() { return { key: selKey, id: selRef, open: side.classList.contains('open'), head: (document.querySelector('#sidebody .k') || {}).textContent || '' }; },

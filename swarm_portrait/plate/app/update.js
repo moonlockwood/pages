@@ -6,10 +6,9 @@
 // (data.pequalnp.com) and the board (pequalnp.com/desk/board), and rebuilds from them, by plate/live.js, the
 // lemma states, the leases, the open gaps and the counters. What is measured on the proofs repository stays as the
 // last full build of tools/swarm.py left it, and that build's next data replaces all of this through refresh().
-// The page asks on opening, every 60 seconds while it is visible, and when update is pressed; the browser's HTTP
-// cache keeps each answer as long as their headers allow (head.json 30 s, the export's files for a year, as they are
-// immutable). A failed ask is asked again at the next minute. No GitHub address is asked.
-const LIVE_EVERY = 60;
+// The page asks once on opening and again only when update is pressed; the browser's HTTP cache keeps each answer as
+// long as their headers allow (the export's files are immutable). A failed ask stays failed, and the line says why,
+// until the next press or load. No GitHub address is asked.
 const elL = $('#clock .live');
 let liveMsg = '', liveFor = null, liveBusy = false;     // a message belongs to the data it was said over
 function liveLine() {
@@ -29,10 +28,6 @@ async function liveRead(u, opts, what) {
     return r.value;
   }
   throw new Error(`${what}: not asked, the reader stayed busy`);
-}
-function liveStart() {
-  liveUpdate();
-  setInterval(() => { if (document.visibilityState === 'visible') liveUpdate(); }, LIVE_EVERY * 1000);
 }
 const liveJSON = t => { const j = JSON.parse(t); if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('not an object'); return j; };
 async function liveUpdate() {
