@@ -5,7 +5,7 @@
 // The update control asks the two public sources a browser can read, head.json with the export files it names
 // (data.pequalnp.com) and the board (pequalnp.com/desk/board), and rebuilds from them, by plate/live.js, the
 // lemma states, the leases, the open gaps and the counters. What is measured on the proofs repository stays as the
-// last full build of the fetcher left it, and that build's next data replaces all of this through refresh().
+// last full build of tools/swarm.py left it, and that build's next data replaces all of this through refresh().
 // The courtesy is the fetcher's: head.json and the board at most once in 300 seconds, counted from the attempt
 // (kept in the browser, so a reload does not reset it); the export's files are immutable, read through the
 // reader's gate and kept in the browser like a lemma file. No GitHub address is asked.
@@ -34,16 +34,40 @@ async function liveRead(u, opts, what) {
 }
 // On opening, the page draws the full data at once and then reads the live state by itself, and again every five
 // minutes, while the page is visible: a hidden tab asks nothing, and reads on its return once the gap has passed.
-// Every read keeps the same 300 s gap as the update control, so a reload inside it waits; the line says when.
-let liveTimer = 0;
+// Every read keeps the same 300 s gap as the update control, so a reload inside it asks nothing: it draws at once the
+// last live answer the browser kept, and reads anew when the gap has passed; the line says which.
+let liveTimer = 0, liveKeptTried = false;
 function liveStart() {
   clearTimeout(liveTimer);
   if (document.visibilityState === 'visible') {
     const due = askedAt() + LIVE_GAP;
     if (Date.now() / 1000 >= due) liveUpdate();
-    else if (!D.meta.live && !liveBusy) liveSay(`live state to be read at ${fmtHM(due)} UTC, 5 minutes after the last ask`);
+    else if (!D.meta.live && !liveBusy) {
+      liveSay(`live state to be read at ${fmtHM(due)} UTC, 5 minutes after the last ask`);
+      if (!liveKeptTried) { liveKeptTried = true; liveKept(); }
+    }
   }
   liveTimer = setTimeout(liveStart, 15000);
+}
+// The last live answer, kept in the browser beside the export files it names (which the reader keeps by their address):
+// head.json and the board as they were read, and when. Nothing is asked to draw it; a copy older than the build, or one
+// whose files the browser no longer holds, is passed over and the build stands until the next read.
+const LIVE_LAST = 'plate-live:last';
+async function liveKept() {
+  const base = D;
+  try {
+    const t = await shelved(LIVE_LAST); if (!t) return;
+    const s = liveJSON(t), head = liveJSON(JSON.stringify(s.head));
+    if (!head.generated_at || PLATE_LIVE.ep(head.generated_at) <= (base.meta.export_at || 0)) return;
+    const f0 = PLATE_LIVE.files(head, null, base.fams), ovT = await shelved(EXPORT + f0.map); if (!ovT) return;
+    const ov = liveJSON(ovT), fs = PLATE_LIVE.files(head, ov, base.fams), maps = {};
+    for (const k of Object.keys(fs.programs)) { const m = await shelved(EXPORT + fs.programs[k]); if (!m) return; maps[k] = liveJSON(m); }
+    if (D !== base || D.meta.live || liveBusy) return;
+    const next = PLATE_LIVE.merge(base, head, ov, maps, s.board && typeof s.board === 'object' ? s.board : null, base);
+    next.full = base; next.meta.live.at = Math.floor(+s.at) || 0;
+    liveFor = next; liveMsg = `kept from the read at ${fmtHM(next.meta.live.at)} UTC, nothing asked; read again from ${fmtHM(askedAt() + LIVE_GAP)}`;
+    adopt(next);
+  } catch (e) { /* a spoiled copy: the build stands until the next read */ }
 }
 document.addEventListener('visibilitychange', () => { if (!DRIVEN && document.visibilityState === 'visible') liveStart(); });
 const liveJSON = t => { const j = JSON.parse(t); if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('not an object'); return j; };
@@ -74,6 +98,7 @@ async function liveUpdate() {
     next.meta.live.at = Math.floor(Date.now() / 1000);
     liveFor = next; liveMsg = boardWhy ? `the board was not read (${boardWhy}); leases and gaps as before` : `read ${got.join(', ')}`;
     adopt(next);
+    shelve(LIVE_LAST, JSON.stringify({ at: next.meta.live.at, head, board }));
   } catch (e) {
     liveSay(`update failed after ${got.length ? got.join(', ') : 'nothing read'}: ${e.message}`);
   } finally { liveBusy = false; }
