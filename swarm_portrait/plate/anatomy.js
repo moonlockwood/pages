@@ -262,7 +262,11 @@
     const liveMeasured = D.live_measured || {};
     let nMeasuredHere = 0;
     const seen = FAM.map(() => new Set());
+    // the moment each hair is inked: the count under the clock and the bars on the scale are read from these, so a
+    // live update moves them with the hairs
+    const hairT = [], paleT = [];
     function hair(f, n, fileIdx, innerIdx, t, who, st) {
+      hairT.push(t);
       const file = fileIdx >= 0 ? D.proofs[fileIdx] : null, hm = innerIdx >= 0 ? inner[innerIdx] : null;
       const meas = !file && !hm ? liveMeasured[f * 1e6 + n] : undefined;
       const bytes = file ? file[4] : hm ? hm.b : meas ? meas[0] : 0;
@@ -270,6 +274,7 @@
       if (!bytes) nUnknownSize++;
       dir(f, n, v); at(f, v, R0, a); at(f, v, R0 + len, b);
       const t0 = rel(t), house = !file, unmeasured = !file && !hm && liveNew.has(f * 1e6 + n);
+      if (unmeasured) paleT.push(t);
       const k = pick(a, b, t0, 0, f, n, fileIdx, innerIdx, -1, who, st);
       keyOf.set(f * 1e6 + n, k); tipOf.set(f * 1e6 + n, [b[0], b[1], b[2], v[0], v[1], v[2], t0]);
       if (unmeasured && meas) {            // measured in the page: its length and bristles, still in the pale ink
@@ -549,7 +554,7 @@
       pts: new Float32Array(pts), nPts: pts.length / PT, PT,
       pk: { n: pk.n, a: new Float32Array(pk.a), b: new Float32Array(pk.b), t0: new Float32Array(pk.t0), kind: new Uint8Array(pk.kind), fam: new Int16Array(pk.fam), num: new Int32Array(pk.num), file: new Int32Array(pk.file), inner: new Int32Array(pk.inner), gap: new Int32Array(pk.gap), who: new Int32Array(pk.who), st: pk.st },
       keyOf, tipOf, leaseOfKey, identify, resolve, callouts, restsOn, usedBy, drawnRests, fibreOf, extras, labels, spans: new Float64Array(spans), nodeKey, idOf,
-      proofT: Float64Array.from(D.proofs.filter(p => p[0] === 'L').map(p => p[5])).sort(),
+      hairT: Float64Array.from(hairT).sort(), paleT: Float64Array.from(paleT),
       counts: { hairs: nHair, bristles: nBristle, stubs: nStub, rings: nRing, deps: nDeps, outEdges: nOut, fibres: nFibre, veins, house: N, sizeUnknown: nUnknownSize, unmeasured: nLive, measuredHere: nMeasuredHere }, liveNew, liveMeasured,
     };
     return out;
