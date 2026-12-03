@@ -10,7 +10,7 @@ if (!DRIVEN) { requestAnimationFrame(tick); liveUpdate(); }    // the full data 
 
 // what a script may drive (tools/render.mjs, check-browser.mjs and check-requests.mjs do): everything a hand can do, and nothing more
 window.plate = {
-  get A() { return A; }, clock, controls, camera, U, act, setClock, select, openSide, closeSide, pickAt, flyToKey, refresh, adopt,
+  get A() { return A; }, clock, controls, camera, U, act, setClock, select, openSide, closeSide, pickAt, flyToKey, adopt,
   get selection() { return { key: selKey, id: selRef, open: side.classList.contains('open'), head: (document.querySelector('#sidebody .k') || {}).textContent || '' }; },
   key: (fam, n) => A.keyOf.get(D.fams.indexOf(fam) * 1e6 + n),
   view: (target, az, el, dist) => { atHome = false; setView(target, az, el, dist); },

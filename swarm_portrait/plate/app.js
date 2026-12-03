@@ -14,7 +14,7 @@
 //   reader    asking another site, politely, and keeping what was read
 //   card      what is known of a mark, its caption card, and the selection
 //   side      the side plate: a mark's words, its statement and its Lean source
-//   refresh   new data, as the fetcher writes it
+//   refresh   new data taken in, the live state's or a build's
 //   frame     the frame: drawing, and the loop that moves the clock, the glass, the focus and the key
 //   begin     the beginning, and what a script may drive (the tools and the checks do)
 // The state they share is declared where it is first needed: the data (A, D) in renderer, the view (dirty, fly, atHome) and

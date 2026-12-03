@@ -5,7 +5,7 @@
 // The update control asks the two public sources a browser can read, head.json with the export files it names
 // (data.pequalnp.com) and the board (pequalnp.com/desk/board), and rebuilds from them, by plate/live.js, the
 // lemma states, the leases, the open gaps and the counters. What is measured on the proofs repository stays as the
-// last full build of tools/swarm.py left it, and that build's next data replaces all of this through refresh().
+// last full build of tools/swarm.py left it; that build's next data arrives when the page is next opened.
 // The page asks once on opening and again only when update is pressed; the browser's HTTP cache keeps each answer as
 // long as their headers allow (the export's files are immutable). A failed ask stays failed, and the line says why,
 // until the next press or load. No GitHub address is asked.
