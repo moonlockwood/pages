@@ -76,7 +76,7 @@ export function renderFreshness(list, snapshots) {
     if (s.note) notes.push(s.note);
     const notesText = notes.join(' · ');
     const notesEl = li.querySelector('.notes');
-    if (notesEl.textContent !== notesText) notesEl.textContent = notesText;
+    if (notesEl.textContent !== notesText) notesEl.textContent = notesEl.title = notesText; // whole, where a forward line cuts it short
   }
   for (const li of [...list.children]) if (!keep.has(li.dataset.layer)) li.remove();
 }

@@ -170,6 +170,10 @@ h1 {
 .layer .heard { padding: 0 3px; margin: 0 -3px; }
 .layer .notes { color: var(--faint); }
 .layer .notes:empty { display: none; }
+/* A line that comes forward keeps to one row, the room main.js keeps for it below the map;
+   its notes are cut short if they must be, and read whole under "about this data". */
+#forward .layer { height: 18px; }
+#forward .notes { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
 /* Waiting: a dotted outline. Stale: dashed. Dead: hatched, with an outline.
    The text stays the same colour in every state. */

@@ -2,8 +2,8 @@
 // reachable log grows (births.json): that true total, entries a second, is
 // said in words against its own hour of the day. The page itself reads a
 // sample: the fastest-growing logs that let a browser read their size, each
-// once a minute. Each new entry they report is a very faint spark somewhere in the sky around the
-// map, thinned with the ratio stated, spread over the minute after the reading
+// once a minute. Each new entry they report is a faint spark somewhere in the sky around the
+// map, the quietest mark on the page, thinned with the ratio stated, spread over the minute after the reading
 // that counted it (when within that minute it was logged is not known, and a
 // spark's place in the sky means nothing). Heard as high, soft ticks.
 
@@ -83,7 +83,7 @@ export function start({ layer, ground, sound }) {
     if (!marks) return;
     const [x, y] = skyPoint();
     if (x == null) return;
-    marks.at(x, y, { size: 2 + 2 * Math.random() });
+    marks.at(x, y, { size: 3 + 2 * Math.random() });
     const bus = sound.on ? sound.busFor(definition.id) : null;
     if (bus) tick(bus, { degree: Math.floor(Math.random() * 4), pan: Math.max(-1, Math.min(1, x / ground.projector.bounds.maxX)) });
   }
@@ -119,7 +119,7 @@ export function start({ layer, ground, sound }) {
 
   (async () => {
     if (ground) {
-      marks = (await import('../marks.js')).createMarks(ground, { life: 1.4, fall: 0, size: 3, opacity: 0.3, round: true });
+      marks = (await import('../marks.js')).createMarks(ground, { life: 2.4, fall: 0, size: 4, opacity: 0.45, round: true });
     }
     await readJob();
     // One sampled log is read every few seconds in turn, so each is read once a minute.

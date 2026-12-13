@@ -18,10 +18,14 @@ let ground = null;
 
 // ------------------------------------------------------------------ type around the map
 
+// The foot keeps its own space below the map: the quiet line at rest, and above
+// it room for every layer's line to come forward (one row each, style.css), so
+// a line that comes forward never lies over land and the map never moves for it.
+const FORWARD_ROW = 21; // px: one .layer row in #forward
 const padding = (width, height) => ({
   top: width < 640 ? 64 : 52,
   right: 20,
-  bottom: height < 560 ? 48 : 56, // one quiet line at rest
+  bottom: (height < 560 ? 48 : 56) + 4 + layerModules.length * FORWARD_ROW,
   left: 20,
 });
 
