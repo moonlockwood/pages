@@ -1,7 +1,7 @@
 // Never hammer anything, watched at run time: each page that uses sources.json is
 // opened in headless Edge, muted, for two minutes, and every request it makes is
 // recorded. The test fails if any goes anywhere but a stream line's host, the
-// page's own files, its registered non-data files (assets), or the data branch
+// site's own files, its registered non-data files (assets), or the data branch
 // (an asset too). A request to anywhere else is blocked before it leaves the
 // machine, so a page that would poll a source is caught without polling it.
 //
@@ -28,7 +28,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const streamHosts = new Set(REGISTRY.sources.filter((l) => l.kind === 'stream').flatMap((l) => l.endpoint.map((e) => new URL(e).host)));
 const assets = REGISTRY.assets.map((a) => a.url);
 
-/** Whether a page may ask this address: a stream's host, its own files, an asset, the data branch. */
+/** Whether a page may ask this address: a stream's host, the site's own files, an asset, the data branch. */
 export function allowed(url, own) {
   const u = new URL(url);
   if (u.protocol === 'data:' || u.protocol === 'blob:') return true;
@@ -68,7 +68,7 @@ async function devtools(url) {
 
 async function watch(page) {
   const server = await serve();
-  const own = `http://127.0.0.1:${server.address().port}/${page}/`;
+  const own = `http://127.0.0.1:${server.address().port}/`; // the site's own files, any page's
   const profile = mkdtempSync(join(tmpdir(), 'page-requests-'));
   const edge = spawn(EDGE, [
     '--headless=new', '--mute-audio', '--no-first-run', '--no-default-browser-check', '--disable-sync',
@@ -99,7 +99,7 @@ async function watch(page) {
     tab.on('Network.webSocketCreated', ({ url }) => record(url, 'WebSocket'));
     await tab.send('Network.enable');
     await tab.send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
-    await tab.send('Page.navigate', { url: own });
+    await tab.send('Page.navigate', { url: `${own}${page}/` });
     await new Promise((r) => setTimeout(r, WATCH_MS));
     const browser = await devtools((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl);
     await browser.send('Browser.close');
@@ -114,7 +114,7 @@ async function watch(page) {
 }
 
 for (const page of PAGES) {
-  test(`${page} asks only streams, its own files, its assets and the data branch`, { timeout: WATCH_MS + 60_000 }, async () => {
+  test(`${page} asks only streams, the site's own files, its assets and the data branch`, { timeout: WATCH_MS + 60_000 }, async () => {
     const { asked, outside } = await watch(page);
     const hosts = [...new Set(asked.map((u) => new URL(u).host))].sort();
     console.log(`${page}: ${asked.length} requests over ${WATCH_MS / 1000} s, to ${hosts.join(', ')}`);

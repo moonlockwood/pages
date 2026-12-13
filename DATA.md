@@ -79,7 +79,7 @@ The first fail when:
 They read the addresses written in the code. The second watches each page
 at run time: it opens the page in headless Edge, muted, for two minutes and
 records every request. It fails if any goes anywhere but a stream's host, the
-page's own files, an asset, or the data branch. A request to anywhere else is
+site's own files (any page's), an asset, or the data branch. A request to anywhere else is
 blocked before it leaves the machine. It catches what the first cannot: an
 address a page takes from data while it runs. It needs Microsoft Edge.
 
