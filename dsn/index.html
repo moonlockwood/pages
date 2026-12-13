@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-obc-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Deep Space Network, now</title>
+<meta name="description" content="The three Deep Space Network complexes and every dish, turned to its real pointing, with the spacecraft each one is talking to: band, rate, power, range and light-time, from NASA/JPL's DSN Now.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<!-- OpenBridge is designed with Noto Sans (SIL Open Font License 1.1), here from Fontsource on jsDelivr -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5/400.css" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5/600.css" crossorigin>
+<!-- OpenBridge palettes and size tokens, pinned to 1.0.1 (Apache-2.0) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@oicl/openbridge-webcomponents@1.0.1/dist/openbridge.css" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body class="obc-component-size-regular">
+<header class="bar">
+  <obc-top-bar id="topbar" apptitle="The Deep Space Network" pagename="every dish, now"></obc-top-bar>
+</header>
+
+<div class="app">
+  <div class="map-area">
+    <main id="stage" aria-label="The three complexes and their dishes. Click a dish to read its link."></main>
+    <div id="banner" class="banner" role="status" hidden></div>
+  </div>
+
+  <footer class="toolbar" aria-label="Time">
+    <span id="asOf">—</span>
+    <span class="toolbar-note"><span class="key down">━ down from the craft</span> · <span class="key up">━ up from the dish</span> · seen from the south, 12° up · each beam along its dish’s boresight</span>
+    <span class="toolbar-note right" id="clock"></span>
+  </footer>
+
+  <aside class="side side-right" aria-label="The chosen dish, its spacecraft, sources">
+    <obc-card showtitle>
+      <span slot="title" id="dishTitle">Dish</span>
+      <div class="card-body" id="dishBody"></div>
+    </obc-card>
+    <obc-card showtitle>
+      <span slot="title" id="craftTitle">Spacecraft</span>
+      <div class="card-body" id="craftBody"></div>
+    </obc-card>
+    <obc-card showtitle>
+      <span slot="title">Sources</span>
+      <div class="card-body">
+        <ul class="status-list" id="sources"></ul>
+      </div>
+    </obc-card>
+    <obc-card showtitle>
+      <span slot="title">About</span>
+      <div class="card-body">
+        <p class="note">Each dish is drawn at its size (70 m or 34 m) and turned to the azimuth and elevation DSN Now reports, in whole degrees, as seen from the south and 12° above the horizon: a dish facing you shows its bowl, one facing away its back. A dish the feed does not list is idle and its pointing is not reported, so only its mount is drawn.</p>
+        <p class="note">Each beam leaves its dish’s centre along the boresight, the direction its azimuth and elevation give, and is drawn in the same view as the dish, so the bowl’s axis and the beam are one line. Every beam has the same length in three dimensions: one pointing toward you is short and fades, one pointing across the view is long. A beam is cut where it would leave its band. The spacecraft is named at the beam’s end; it is not at that place on the page.</p>
+        <p class="note">The half-power beamwidth on a dish’s card is computed, about 70 λ/D degrees, with λ from the band (S 2.3, X 8.4, Ka 32 GHz). It is 0.036° for a 70 m dish at X band and 0.074° for a 34 m: at the drawn length that is a hairline, so the beam is drawn as a line, not a cone.</p>
+        <p class="note">Pulses run down from the craft or up from the dish, one a second for every tenfold of the data rate (log<sub>10</sub> of bits per second): 40 b/s gives 1.6 a second, 40 kb/s 4.6, 4 Mb/s 6.6. Their speed along the beam is the same for every link and means nothing. A signal with no rate given is a steady line; a dish assigned to a craft but carrying no signal has a dotted one.</p>
+        <p class="note">Range is DSN Now’s, to three figures. One-way light-time is half its round-trip light-time. The pointing check takes the craft’s place from JPL Horizons at the DSN file’s own time and measures the angle between it and the dish’s reported pointing; whole-degree pointing alone allows up to about 0.7°.</p>
+        <p class="note">Day or night is the Sun’s elevation at the complex now, from its standard formula; twilight is the Sun between 0.8° and 6° below the horizon.</p>
+        <p class="attrib">Dishes and links: NASA/JPL-Caltech Deep Space Network (DSN Now) (<a href="https://eyes.nasa.gov/dsn/dsn.html" rel="noopener">eyes.nasa.gov/dsn</a>), read from this site’s own job, never asked by this page ·
+          Craft positions: JPL Horizons, NASA/JPL-Caltech SSD (<a href="https://ssd.jpl.nasa.gov/horizons/" rel="noopener">ssd.jpl.nasa.gov</a>) ·
+          Interface: <a href="https://www.openbridge.no/" rel="noopener">OpenBridge</a> design system web components
+          (<a href="https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents" rel="noopener">@oicl/openbridge-webcomponents</a> 1.0.1,
+          Ocean Industries Concept Lab, AHO), used unmodified under the <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="noopener">Apache License 2.0</a> ·
+          Type: Noto Sans · Drawing: our own</p>
+        <p class="attrib">Photographs, each downloaded once and kept here:</p>
+        <ul class="credits" id="credits"></ul>
+      </div>
+    </obc-card>
+  </aside>
+</div>
+<noscript><div class="banner">This page needs JavaScript to draw the network.</div></noscript>
+</body>
+</html>
