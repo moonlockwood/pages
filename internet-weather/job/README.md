@@ -27,7 +27,7 @@ worked has no data. Nothing stale is ever restamped as fresh.
 
 | file | source | cadence | holds |
 | --- | --- | --- | --- |
-| `routing.json` | RIPE RIS update dumps | every run | per collector: the latest 5-minute dump's UPDATE counts (all, announcing, withdrawing) and per second; a baseline per hour of the week (median and spread over four weeks) |
+| `routing.json` | RIPE RIS update dumps | every run | per collector: the latest 5-minute dump's UPDATE counts (all, announcing, withdrawing) and per second; a baseline per hour of the week (median and spread over four weeks); `history`: how many of the last four weeks' 672 hours are counted, and how many are gaps |
 | `outages.json` | IODA, Georgia Tech | 30 min | per country: BGP, active probing and darknet, each the newest real point with its time, against the median and spread of its own last 24 hours |
 | `countries.json` | the five RIRs' delegated statistics | daily | registered country per AS, as merged `[first, last, country]` ranges |
 | `meta.json` | | every run | per source: `ok`, `error`, `attemptedAt`, `fetchedAt`, `refersTo`, failures, and when it will next be tried |
@@ -35,8 +35,19 @@ worked has no data. Nothing stale is ever restamped as fresh.
 
 The routing baseline fits the page's `createBaseline({ slots: 168, periodMs, offsetMs })`
 with the values in `routing.json`'s `baselineSlots`; slot 0 is Monday 00:00 UTC.
-A slot's `expected` is null until at least two weeks of that hour were counted,
-so the page shows deviation as unknown for the first two weeks.
+A slot's `expected` is null until at least two weeks of that hour were counted;
+until then the page shows deviation as unknown.
+
+**The backfill.** So the baseline need not wait four weeks, each run also counts
+one past dump per hour (the one starting at half past) for the hours of the
+last four weeks not yet in the history, oldest first, at most six a run. From
+an empty history the 672 hours are counted in 112 runs, about 19 hours at one
+run every 10 minutes: every slot holds two weeks after about 9 hours and four
+after about 19. After that only an hour the job missed is backfilled. An hour's
+rate is the mean of whichever of its dumps were counted (twelve when the job
+ran all hour, one when backfilled), so a backfilled hour is a sample of five
+minutes standing for the hour; the spread shows how much such samples vary. A
+past dump RIS lacks is recorded as a gap and not asked for again.
 
 ## Manners
 
@@ -45,6 +56,8 @@ so the page shows deviation as unknown for the first two weeks.
 - RIS: only the dumps published since the last run, at most six (30 minutes)
   when catching up, one on the first run. A dump is looked for 6 minutes after
   its window starts; one still missing after 30 minutes is skipped as a gap.
+  The backfill adds at most six past dumps a run (each about 5 MB), until its
+  672 hours are counted.
 - IODA: one call per signal (its raw-signals call takes one datasource),
   every country in each call.
 - RIRs: each file once a day.
@@ -59,8 +72,10 @@ so the page shows deviation as unknown for the first two weeks.
 
 ## The samples
 
-`samples/` is one real run on 13 Dec 2026 at 10:38 UTC, starting from nothing,
-so the routing baseline is still empty. `samples/failed/` is the next run, made
+`samples/` is the job's real files after three runs on 13 Dec 2026 (10:38,
+10:52 and 11:06 UTC) starting from nothing: the routing history holds the
+hours counted live since 10:30 and the first twelve backfilled hours, from
+15 Nov, so the baseline is still forming and says so. `samples/failed/` is the next run, made
 offline from those files with every fetch failing ("network cut for this
 demonstration"): routing and outages say `ok: false` with the error, keep their
 10:35 and 09:55 data times, and back off. Countries was not due, so it is

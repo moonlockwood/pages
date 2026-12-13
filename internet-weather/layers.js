@@ -169,7 +169,13 @@ export function createRateCounter({ bucketMs = SECOND, windowMs = MINUTE } = {})
     return total(t) / (covered / SECOND);
   }
 
-  return { add, total, perSecond, bucketMs, windowMs: size * bucketMs };
+  /** Forget everything counted. */
+  function clear() {
+    buckets.fill(-Infinity);
+    latest = -Infinity;
+  }
+
+  return { add, total, perSecond, clear, bucketMs, windowMs: size * bucketMs };
 }
 
 // ---------------------------------------------------------------- baseline
@@ -338,11 +344,12 @@ export function createLayer(config, { now = Date.now, futureToleranceMs = 5 * SE
   const def = defineLayer(config);
   const createdAt = now();
   let lastHeard = null;
-  let firstHeard = null;
+  let firstHeard = null; // since the page opened, or since the source was heard again after failing
   let failedAt = null;
   let failReason = null;
   let level = null; // { value, t } for measure "level"
   let nextLearn = null;
+  let note = null; // one plain line the layer's module wants said beside its freshness
   const counted = def.measure === 'count' ? createRateCounter(def.rate) : null;
   const shown = createRateCounter(def.rate);
   const baseline = def.baseline ? createBaseline(def.baseline) : null;
@@ -353,8 +360,14 @@ export function createLayer(config, { now = Date.now, futureToleranceMs = 5 * SE
 
   function heard(t = now()) {
     if (!isTime(t)) throw new TypeError('heard(t) needs a time in milliseconds');
-    if (lastHeard == null || t > lastHeard) lastHeard = t;
+    // Heard again after a failure: the rate starts afresh, so the silence is not counted as a quiet spell.
+    if (firstHeard != null && failedAt != null && failedAt >= lastHeard) {
+      counted?.clear();
+      shown.clear();
+      firstHeard = null;
+    }
     if (firstHeard == null) firstHeard = t;
+    if (lastHeard == null || t > lastHeard) lastHeard = t;
   }
 
   function fail(reason = 'connection lost', t = now()) {
@@ -418,8 +431,10 @@ export function createLayer(config, { now = Date.now, futureToleranceMs = 5 * SE
     const fresh = freshness(t);
     const value = current(t);
     const expectation = baseline ? baseline.expect(t) : null;
+    // A count is judged only once its window is full: a rate over the first seconds is not yet a rate.
+    const warm = !counted || (firstHeard != null && t - firstHeard >= def.rate.windowMs);
     const deviation =
-      fresh.state === Freshness.FRESH
+      fresh.state === Freshness.FRESH && warm
         ? compareToBaseline(value, expectation, def.deviation)
         : { direction: Direction.UNKNOWN, ratio: null, z: null };
     let thinning = null;
@@ -445,10 +460,16 @@ export function createLayer(config, { now = Date.now, futureToleranceMs = 5 * SE
       baseline: expectation,
       deviation,
       thinning,
+      note,
     };
   }
 
-  return { definition: def, heard, fail, count, event, sample, onEvent, tick, snapshot, baseline };
+  /** Say one plain thing beside the layer's freshness (null says nothing). */
+  function setNote(text) {
+    note = text || null;
+  }
+
+  return { definition: def, heard, fail, count, event, sample, onEvent, tick, snapshot, baseline, setNote };
 }
 
 // ---------------------------------------------------------------- the registry

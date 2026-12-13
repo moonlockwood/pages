@@ -5,6 +5,15 @@
 
 const NOTE_APPROXIMATE = (basis) => `placed by ${basis}, approximate`;
 
+/** Against the baseline for this hour, in words; nothing while that is unknown. */
+function deviationText({ direction, ratio }) {
+  const times = ratio == null ? '' : ` (${ratio.toFixed(1)}\u00d7)`;
+  if (direction === 'more') return `busier than usual for this hour${times}`;
+  if (direction === 'less') return `quieter than usual for this hour${times}`;
+  if (direction === 'usual') return 'usual for this hour';
+  return null;
+}
+
 function element(tag, className, text) {
   const el = document.createElement(tag);
   if (className) el.className = className;
@@ -41,6 +50,9 @@ export function renderFreshness(list, snapshots) {
     const notes = [];
     if (s.place?.approximate) notes.push(NOTE_APPROXIMATE(s.place.basis));
     if (s.thinning) notes.push(s.thinning.text);
+    const deviation = deviationText(s.deviation);
+    if (deviation) notes.push(deviation);
+    if (s.note) notes.push(s.note);
     const notesText = notes.join(' · ');
     const notesEl = li.querySelector('.notes');
     if (notesEl.textContent !== notesText) notesEl.textContent = notesText;

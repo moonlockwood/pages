@@ -141,7 +141,7 @@ class Baseline(unittest.TestCase):
             routing.hour_key(T + 1 * week): self.hour(12, 600),
             routing.hour_key(T): self.hour(12, 300),  # this hour four weeks ago
             routing.hour_key(T - week): self.hour(12, 300),  # five weeks ago: too old
-            routing.hour_key(T + 3 * week + 3600): self.hour(5, 450),  # under half the hour
+            routing.hour_key(T + 3 * week + 3600): self.hour(0, 450),  # a gap
             routing.hour_key(T + 3 * week + 7200): self.hour(12, 450),  # one week only
         }
         table = routing.baseline(hours, now)["announcements"]
@@ -157,7 +157,7 @@ class Baseline(unittest.TestCase):
         self.assertEqual((latest["file"], latest["announcements"], latest["perSecond"]["announcements"]),
                          ("updates.20261214.0005.gz", 3, 0.01))
         self.assertEqual(data["refersTo"], "2026-12-14T00:10:00Z")
-        self.assertEqual(hours, {"rrc00 2026-12-14T00": {"files": 1, "updates": 3, "announcements": 3, "withdrawals": 0}})
+        self.assertEqual(hours["rrc00 2026-12-14T00"], {"files": 1, "updates": 3, "announcements": 3, "withdrawals": 0})
         data, hours = routing.update(data, hours, T + 1260, lambda url: body)
         self.assertEqual(hours["rrc00 2026-12-14T00"]["files"], 3)
 
@@ -167,7 +167,44 @@ class Baseline(unittest.TestCase):
 
         data, hours = routing.update(None, None, T + 660, fetch)
         self.assertIsNone(data["collectors"]["rrc00"]["latest"])
-        self.assertEqual(hours, {})
+        self.assertNotIn("rrc00 2026-12-14T00", hours)
+
+
+class Backfill(unittest.TestCase):
+    def test_one_dump_per_past_hour_oldest_first_six_a_run(self):
+        body = gzip.compress(record(update(nlri=V4_PREFIX)) * 3)
+        asked = []
+
+        def fetch(url):
+            asked.append(url.rsplit("/", 1)[1])
+            return body
+
+        data, hours = routing.update(None, None, T + 660, fetch)
+        self.assertEqual(asked, ["updates.20261214.0005.gz"] + [f"updates.20261116.{h:02}30.gz" for h in range(6)])
+        self.assertEqual(hours["rrc00 2026-11-16T00"]["files"], 1)
+        self.assertEqual(data["collectors"]["rrc00"]["history"], {"hours": 672, "counted": 6, "gaps": 0})
+        asked.clear()
+        routing.update(data, hours, T + 1260, fetch)
+        self.assertEqual(asked[-6:], [f"updates.20261116.{h:02}30.gz" for h in range(6, 12)])
+
+    def test_the_672_hours_fill_in_112_runs_then_rest(self):
+        body = gzip.compress(record(update(nlri=V4_PREFIX)) * 3)
+        data, hours, now = None, None, T + 660
+        for _ in range(112):
+            data, hours = routing.update(data, hours, now, lambda url: body)
+        self.assertEqual(data["collectors"]["rrc00"]["history"]["counted"], 672)
+        self.assertEqual(routing.backfill_due(routing._own(hours, "rrc00"), now), [])
+        # every slot now holds four weeks: one half-past dump of 3 announcements, 0.01 a second
+        self.assertEqual(data["collectors"]["rrc00"]["baseline"]["announcements"][5], {"expected": 0.01, "spread": 0.0, "weeks": 4})
+
+    def test_a_past_dump_ris_lacks_is_a_gap_not_asked_again(self):
+        def fetch(url):
+            raise NotFound(url)
+
+        data, hours = routing.update(None, None, T + 660, fetch)
+        self.assertEqual(hours["rrc00 2026-11-16T00"]["files"], 0)
+        self.assertEqual(data["collectors"]["rrc00"]["history"], {"hours": 672, "counted": 0, "gaps": 6})
+        self.assertEqual(routing.backfill_due(routing._own(hours, "rrc00"), T + 660)[0], T - 672 * 3600 + 6 * 3600)
 
 
 # ---------------------------------------------------------------- IODA

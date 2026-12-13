@@ -1,4 +1,4 @@
-// Checks on the page as shipped: no layers yet, nothing synthetic, every
+// Checks on the page as shipped: its layers, nothing synthetic, every
 // CDN dependency pinned to an exact version.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,9 +21,9 @@ function sources(dir = here) {
   return out;
 }
 
-test('no layers are live yet, and the page says so plainly', () => {
-  assert.deepEqual(layerModules, []);
-  assert.match(html, /<p id="status">No layers are live yet\.<\/p>/);
+test('the layers are routing and outages, and until one is heard the page says so plainly', () => {
+  assert.deepEqual(layerModules.map((m) => m.definition.id), ['routing', 'outages']);
+  assert.match(html, /<p id="status">No layer is live yet\.<\/p>/);
   assert.match(html, /<p id="legend" aria-live="polite">Sound is off\.<\/p>/);
 });
 
@@ -43,6 +43,7 @@ test('every CDN dependency is pinned', () => {
   }
   const ground = readFileSync(join(here, 'ground.js'), 'utf8');
   assert.match(ground, /world-atlas@2\.0\.2\/land-50m\.json/);
+  assert.match(readFileSync(join(here, 'countries.js'), 'utf8'), /world-atlas@2\.0\.2\/countries-50m\.json/);
 });
 
 test('the pure modules import nothing from a CDN, so they run offline', () => {

@@ -11,9 +11,9 @@ export const ground = Object.freeze({
   page: '#161412', // around the map
   sea: '#1d1b19', // the night ground: deep warm grey, never black
   land: '#272421', // one step lighter than sea
-  coast: '#4c4640', // a hairline
-  dayLift: 0.022, // how much lighter the sunlit side is (0..1 of full scale)
-  terminatorLift: 0.02, // the faint line where the sun is on the horizon
+  coast: '#5b5955', // a hairline, lighter than land and nearly neutral
+  dayLift: 0.024, // how much lighter the sunlit side is (0..1 of full scale), through a soft twilight
+  dim: '#160f0a', // where a country is hurt the land sinks toward this: darker, and warm
 });
 
 export const ink = Object.freeze({

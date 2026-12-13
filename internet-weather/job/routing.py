@@ -7,6 +7,13 @@ start. Each run counts the dumps published since the last one it counted, at
 most MAX_PER_RUN of them, and adds them to an hourly history kept in
 state/routing-hours.json. The baseline for each hour of the week is the median
 and spread of that hour over the last four weeks.
+
+So that the baseline need not wait four weeks, each run also backfills: for
+the hours of the last four weeks not yet in the history, oldest first, it
+counts one dump per hour (the one starting at half past), at most
+BACKFILL_PER_RUN of them. The 672 hours are filled in about 19 hours of runs;
+after that only an hour the job missed is ever backfilled. A past dump RIS
+does not have is recorded as a gap (files 0) and not asked for again.
 """
 
 import calendar
@@ -23,7 +30,9 @@ PUBLISH_DELAY = 360  # a dump is looked for 6 minutes after its window starts
 GIVE_UP_AFTER = 1800  # a dump still missing 30 minutes after its window is a gap
 MAX_PER_RUN = 6  # catches up 30 minutes when the scheduler runs late
 WEEKS = 4
-MIN_FILES_PER_HOUR = 6  # an hour counts towards the baseline once half of it was counted
+BACKFILL_PER_RUN = 6  # past hours counted per run, one dump each
+BACKFILL_MINUTE = 30  # the dump that stands for a past hour starts at half past
+MIN_FILES_PER_HOUR = 1  # an hour counts towards the baseline once one of its dumps was counted
 MIN_WEEKS = 2  # a slot's expected value is given once two weeks agree on it
 MONDAY_OFFSET_MS = 3 * 86400 * 1000  # the epoch was a Thursday; slot 0 is Monday 00:00 UTC
 MEASURES = ("updates", "announcements", "withdrawals")
@@ -35,7 +44,10 @@ ABOUT = (
     "perSecond is the count over the dump's 300 seconds. The baseline has one slot per hour "
     "of the week, slot 0 being Monday 00:00-01:00 UTC: the median and spread "
     "(1.4826 x median absolute deviation) of that hour's per-second rate over the last four weeks, "
-    "given once at least two weeks were counted; 'weeks' says how many."
+    "given once at least two weeks were counted; 'weeks' says how many. An hour's rate is from every "
+    "dump the job counted live in it, or, for hours before the job ran, from the one dump starting at "
+    "half past, backfilled oldest first. history says how many of the last four weeks' 672 hours are "
+    "counted, and how many are gaps RIS has no dump for."
 )
 
 BGP4MP, BGP4MP_ET = 16, 17
@@ -124,6 +136,14 @@ def hour_of_week(t):
     return int((t + MONDAY_OFFSET_MS / 1000) // 3600 % 168)
 
 
+def backfill_due(own_hours, now):
+    """The past hours of the last four weeks not yet in the history, oldest first, at most BACKFILL_PER_RUN."""
+    this_hour = now // 3600 * 3600
+    first = this_hour - WEEKS * 7 * 86400
+    missing = (h for h in range(int(first), int(this_hour), 3600) if hour_key(h) not in own_hours)
+    return [h for h, _ in zip(missing, range(BACKFILL_PER_RUN))]
+
+
 def baseline(hours, now):
     """Per measure, 168 slots of {expected, spread, weeks} from the completed hours of the last four weeks."""
     this_hour = now // 3600 * 3600
@@ -144,6 +164,20 @@ def baseline(hours, now):
                 expected = spread = None
             table[m].append({"expected": _round(expected), "spread": _round(spread), "weeks": len(values)})
     return table
+
+
+def _add(hours, collector, start, body):
+    """Count one dump into its hour of the history; returns its counts."""
+    counts = count_updates(io.BytesIO(gzip.decompress(body)))
+    hour = hours.setdefault(f"{collector} {hour_key(start)}", dict(files=0, **dict.fromkeys(MEASURES, 0)))
+    hour["files"] += 1
+    for m in MEASURES:
+        hour[m] += counts[m]
+    return counts
+
+
+def _own(hours, collector):
+    return {k.split(" ", 1)[1]: v for k, v in hours.items() if k.startswith(collector + " ")}
 
 
 def _hour_start(key):
@@ -170,7 +204,7 @@ def update(previous, hours, now, fetch):
                 if now - start > GIVE_UP_AFTER:
                     continue
                 break
-            counts = count_updates(io.BytesIO(gzip.decompress(body)))
+            counts = _add(hours, collector, start, body)
             latest = {
                 "file": dump_url(collector, start).rsplit("/", 1)[1],
                 "start": start,
@@ -178,14 +212,25 @@ def update(previous, hours, now, fetch):
                 **counts,
                 "perSecond": {m: round(counts[m] / DUMP_SECONDS, 3) for m in MEASURES},
             }
-            hour = hours.setdefault(f"{collector} {hour_key(start)}", dict(files=0, **dict.fromkeys(MEASURES, 0)))
-            hour["files"] += 1
-            for m in MEASURES:
-                hour[m] += counts[m]
-        own = {k.split(" ", 1)[1]: v for k, v in hours.items() if k.startswith(collector + " ")}
+        own = _own(hours, collector)
+        for hour in backfill_due(own, now):
+            try:
+                body = fetch(dump_url(collector, hour + BACKFILL_MINUTE * 60))
+            except NotFound:
+                hours[f"{collector} {hour_key(hour)}"] = dict(files=0, **dict.fromkeys(MEASURES, 0))  # a gap
+                continue
+            _add(hours, collector, hour + BACKFILL_MINUTE * 60, body)
+        own = _own(hours, collector)
+        this_hour = now // 3600 * 3600
+        window = [h for k, h in own.items() if this_hour - WEEKS * 7 * 86400 <= _hour_start(k) < this_hour]
         collectors[collector] = {
             "latest": latest,
             "refersTo": iso(latest["start"] + DUMP_SECONDS) if latest else None,
+            "history": {
+                "hours": WEEKS * 7 * 24,
+                "counted": sum(1 for h in window if h["files"] >= MIN_FILES_PER_HOUR),
+                "gaps": sum(1 for h in window if h["files"] == 0),
+            },
             "baseline": baseline(own, now),
         }
     oldest = now - (WEEKS * 7 + 1) * 86400

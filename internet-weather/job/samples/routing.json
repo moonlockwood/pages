@@ -1,11 +1,11 @@
 {
  "source": "RIPE NCC RIPE RIS update dumps (data.ris.ripe.net)",
- "about": "BGP UPDATE messages in RIPE RIS's 5-minute update dumps, per collector. updates: every UPDATE message; announcements: those announcing at least one prefix (what RIS Live sends when asked for announcements); withdrawals: those withdrawing at least one. perSecond is the count over the dump's 300 seconds. The baseline has one slot per hour of the week, slot 0 being Monday 00:00-01:00 UTC: the median and spread (1.4826 x median absolute deviation) of that hour's per-second rate over the last four weeks, given once at least two weeks were counted; 'weeks' says how many.",
+ "about": "BGP UPDATE messages in RIPE RIS's 5-minute update dumps, per collector. updates: every UPDATE message; announcements: those announcing at least one prefix (what RIS Live sends when asked for announcements); withdrawals: those withdrawing at least one. perSecond is the count over the dump's 300 seconds. The baseline has one slot per hour of the week, slot 0 being Monday 00:00-01:00 UTC: the median and spread (1.4826 x median absolute deviation) of that hour's per-second rate over the last four weeks, given once at least two weeks were counted; 'weeks' says how many. An hour's rate is from every dump the job counted live in it, or, for hours before the job ran, from the one dump starting at half past, backfilled oldest first. history says how many of the last four weeks' 672 hours are counted, and how many are gaps RIS has no dump for.",
  "ok": true,
  "error": null,
- "attemptedAt": "2026-12-13T10:38:27Z",
- "fetchedAt": "2026-12-13T10:38:27Z",
- "refersTo": "2026-12-13T10:35:00Z",
+ "attemptedAt": "2026-12-13T11:06:49Z",
+ "fetchedAt": "2026-12-13T11:06:49Z",
+ "refersTo": "2026-12-13T11:05:00Z",
  "baselineSlots": {
   "slots": 168,
   "periodMs": 604800000,
@@ -14,22 +14,27 @@
  "collectors": {
   "rrc00": {
    "latest": {
-    "file": "updates.20261213.1030.gz",
-    "start": 1797157800,
+    "file": "updates.20261213.1100.gz",
+    "start": 1797159600,
     "window": [
-     "2026-12-13T10:30:00Z",
-     "2026-12-13T10:35:00Z"
+     "2026-12-13T11:00:00Z",
+     "2026-12-13T11:05:00Z"
     ],
-    "updates": 156495,
-    "announcements": 150779,
-    "withdrawals": 6064,
+    "updates": 175742,
+    "announcements": 171002,
+    "withdrawals": 5014,
     "perSecond": {
-     "updates": 521.65,
-     "announcements": 502.597,
-     "withdrawals": 20.213
+     "updates": 585.807,
+     "announcements": 570.007,
+     "withdrawals": 16.713
     }
    },
-   "refersTo": "2026-12-13T10:35:00Z",
+   "refersTo": "2026-12-13T11:05:00Z",
+   "history": {
+    "hours": 672,
+    "counted": 12,
+    "gaps": 0
+   },
    "baseline": {
     "updates": [
      {
@@ -805,62 +810,62 @@
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
@@ -1647,62 +1652,62 @@
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
@@ -2489,62 +2494,62 @@
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,
       "spread": null,
-      "weeks": 0
+      "weeks": 1
      },
      {
       "expected": null,

@@ -83,6 +83,17 @@ button:hover, button:focus-visible { border-bottom-color: var(--text); outline: 
 .label .words { position: absolute; left: 9px; top: -5px; }
 .label.flip .words { left: auto; right: 9px; }
 .label .value { color: var(--faint); margin-left: 4px; }
+/* The sun's mark is the quietest thing on the map. */
+#sun-label { color: var(--faint); font-size: 10px; }
+#sun-label .mark { border-color: var(--faint); width: 6px; height: 6px; left: -3px; top: -3px; }
+#sun-label .value { color: #4a4540; }
+/* Labels a layer puts on the data: warm for hurt, cool for more than usual. */
+.label.warm .mark, .label.cool .mark { display: none; }
+.label.warm .words, .label.cool .words { left: 6px; top: -6px; text-shadow: 0 0 3px var(--page), 0 0 6px var(--page); }
+.label .text + .value { margin-left: 5px; }
+.label.warm { color: var(--accent-warm); }
+.label.cool { color: var(--accent-cool); }
+.label.warm .value, .label.cool .value { color: var(--quiet); }
 
 /* ---------------------------------------------------------------- type around the map */
 
@@ -107,6 +118,22 @@ h1 {
 }
 
 #clock { color: var(--quiet); white-space: pre; }
+#top-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+#about summary { cursor: pointer; color: var(--faint); list-style: none; text-align: right; }
+#about summary::-webkit-details-marker { display: none; }
+#about summary:hover, #about[open] summary { color: var(--quiet); }
+.about-body {
+  position: absolute;
+  right: 0;
+  margin-top: 6px;
+  width: min(440px, calc(100vw - 48px));
+  padding: 10px 12px;
+  background: rgba(22, 20, 18, 0.92);
+  border: 1px solid var(--hairline);
+}
+.about-body p { margin: 0 0 8px; }
+.about-body p:last-child { margin-bottom: 0; }
+.about-body b { color: var(--text); font-weight: 500; }
 
 #layers {
   position: absolute;
@@ -124,6 +151,7 @@ h1 {
 /* One quiet line per layer: name, source, last heard. */
 .layer { display: flex; gap: 10px; align-items: baseline; margin-top: 3px; }
 .layer .name { color: var(--text); }
+.layer .name, .layer .source, .layer .heard { white-space: nowrap; }
 .layer .heard { padding: 0 3px; margin: 0 -3px; }
 .layer .notes { color: var(--faint); }
 .layer .notes:empty { display: none; }
@@ -158,6 +186,9 @@ h1 {
   bottom: 14px;
   font-size: 10.5px;
   color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #credits a { border-bottom-color: transparent; }
 #credits a:hover, #credits a:focus-visible { border-bottom-color: var(--faint); }

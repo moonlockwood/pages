@@ -1,0 +1,152 @@
+// Outages: IODA's signals per country, read from the scheduled job's
+// outages.json. Each country is drawn by how far its signals sit below its
+// own last 24 hours: it sinks toward a dark warm tone by that amount, and
+// while it is dark its outline appears in the warm accent, its name is
+// written on it, and a low bell with its own fixed pitch is held.
+//
+// Freshness is the age of IODA's data, not of the job's file: IODA runs 20
+// to 40 minutes behind and the job reads it every 30 minutes.
+
+import { readJobFile } from '../data.js';
+import { SECOND, MINUTE, HOUR, Freshness } from '../layers.js';
+import { bell, bellHz } from '../instruments.js';
+
+// How much each signal's fall counts. The darknet (unsolicited traffic reaching
+// a telescope) counts few sources for small countries and swings by chance,
+// so it weighs below BGP and active probing, and only a large fall is read.
+export const SIGNALS = Object.freeze({
+  bgp: { word: 'BGP', weight: 1, noticeable: 0.05 },
+  'ping-slash24': { word: 'probing', weight: 1, noticeable: 0.05 },
+  'merit-nt': { word: 'darknet', weight: 0.4, noticeable: 0.25 },
+});
+export const SMALLEST = 20; // a signal with a usual below this is too small to read
+export const DARK = 0.1; // from here a country is dark: outline, name and bell
+const BELLS = 4; // at most this many held at once, the darkest
+const LABELS = 6;
+
+/**
+ * How dark a country is, 0..1: the largest weighted fall of its signals below
+ * their own usual, counting a fall only past the signal's noticeable share and
+ * three times its spread. A signal whose newest point is over an hour behind
+ * the others of its kind has gone quiet and is not read.
+ */
+export function darkness(signals, signalsReferTo = {}) {
+  let best = { amount: 0, signal: null, fall: 0 };
+  for (const [name, { weight, noticeable }] of Object.entries(SIGNALS)) {
+    const s = signals?.[name];
+    if (!s || !(s.baseline >= SMALLEST)) continue;
+    const newest = Date.parse(signalsReferTo[name]);
+    if (newest - Date.parse(s.at) > HOUR) continue;
+    const fall = 1 - s.value / s.baseline;
+    if (fall < noticeable || s.baseline - s.value <= 3 * (s.spread ?? 0)) continue;
+    if (weight * fall > best.amount) best = { amount: Math.min(1, weight * fall), signal: name, fall };
+  }
+  return best;
+}
+
+export const definition = {
+  id: 'outages',
+  name: 'Outages',
+  source: { name: 'IODA, Georgia Tech', url: 'https://ioda.inetintel.cc.gatech.edu/', credit: 'Georgia Tech' },
+  freshness: { staleAfterMs: 80 * MINUTE, deadAfterMs: 3 * HOUR },
+  measure: 'level',
+  unit: 'countries dark',
+  voice: { degree: 1, pan: 0 },
+};
+
+export function start({ layer, ground, sound }) {
+  let atlas = null;
+  let labels = null;
+  let dark = []; // [{ code, amount, signal, fall }], darkest first
+  let note = null;
+  const outlines = new Map();
+  const bells = new Map();
+  let lastStrike = 0;
+
+  async function prepare() {
+    atlas = await (await import('../countries.js')).loadCountries();
+    if (ground) labels = (await import('../labels.js')).createLabels(ground);
+  }
+
+  async function read() {
+    let file;
+    try {
+      file = await readJobFile('outages.json');
+    } catch (error) {
+      note = `the job's file could not be read (${error.message})`;
+      return;
+    }
+    const failed = file.ok ? '' : `, the job's last attempt failed`;
+    note = `IODA runs 20 to 40 minutes behind${failed}`;
+    if (!file.refersTo || !file.countries) return;
+    layer.heard(Date.parse(file.refersTo));
+    dark = Object.entries(file.countries)
+      .map(([code, c]) => ({ code, ...darkness(c.signals, file.signalsReferTo) }))
+      .filter((d) => d.amount > 0)
+      .sort((a, b) => b.amount - a.amount);
+    draw();
+  }
+
+  function draw() {
+    if (!ground || !atlas) return;
+    const showing = layer.snapshot().freshness.state !== Freshness.DEAD; // a dead feed draws nothing as if calm
+    const now = showing ? dark.filter((d) => atlas.has(d.code)) : [];
+    ground.shade(now.map((d) => ({ shape: atlas.get(d.code).shape, amount: Math.min(1, d.amount * 3) })));
+    const outlined = new Set(now.filter((d) => d.amount >= DARK).map((d) => d.code));
+    for (const code of outlined) if (!outlines.has(code)) outlines.set(code, ground.outline(atlas.get(code).rings, 'warm'));
+    for (const [code, line] of outlines) {
+      if (outlined.has(code)) continue;
+      line.dispose();
+      outlines.delete(code);
+    }
+    const named = now.filter((d) => d.amount >= DARK).slice(0, LABELS);
+    for (const d of named) {
+      const c = atlas.get(d.code);
+      labels.set(d.code, {
+        lon: c.labelAt[0],
+        lat: c.labelAt[1],
+        tone: 'warm',
+        text: c.name,
+        value: `${SIGNALS[d.signal].word} ${Math.round(d.fall * 100)}% below its usual`,
+      });
+    }
+    for (const id of labels.ids()) if (!named.some((d) => d.code === id)) labels.remove(id);
+  }
+
+  function ring() {
+    const state = layer.snapshot().freshness.state;
+    const bus = sound.on && (state === Freshness.FRESH || state === Freshness.STALE) ? sound.busFor(definition.id) : null;
+    const want = bus ? dark.filter((d) => d.amount >= DARK).slice(0, BELLS).map((d) => d.code) : [];
+    for (const [code, b] of bells) {
+      if (want.includes(code)) continue;
+      b.release();
+      bells.delete(code);
+    }
+    // New bells are struck a few seconds apart, never all at once.
+    const next = want.find((code) => !bells.has(code));
+    if (next && Date.now() - lastStrike > 4 * SECOND) {
+      bells.set(next, bell(bus, bellHz(next)));
+      lastStrike = Date.now();
+    }
+  }
+
+  let wasDead = false;
+  function everySecond() {
+    const dead = layer.snapshot().freshness.state === Freshness.DEAD;
+    const n = dark.filter((d) => d.amount >= DARK).length;
+    const count = dead ? null : `${n} ${n === 1 ? 'country' : 'countries'} dark`;
+    layer.setNote([count, note].filter(Boolean).join(', '));
+    if (dead !== wasDead) draw();
+    wasDead = dead;
+    ring();
+  }
+
+  prepare()
+    .catch((error) => {
+      note = `the map's countries could not be loaded (${error.message})`;
+      console.error(error);
+    })
+    .finally(read);
+  const timers = [setInterval(read, 5 * MINUTE), setInterval(everySecond, SECOND)];
+  return () => timers.forEach(clearInterval);
+}

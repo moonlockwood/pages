@@ -10,7 +10,7 @@ Offline tests, Node 20 or later, no packages to install:
     cd internet-weather
     node --test tests/
 
-## What is here (the ground)
+## What is here
 
 | file | what it does |
 | --- | --- |
@@ -21,8 +21,15 @@ Offline tests, Node 20 or later, no packages to install:
 | `geometry.js` | the surface grid and coast segments, pure, tested |
 | `sun.js` | the subsolar point from the clock, pure, tested |
 | `layers.js` | **the shared layer model**: event, rate, baseline, freshness. Pure, tested |
-| `layers/index.js` | the list of layer modules. Empty: no layer is live yet |
-| `freshness.js` | the freshness line, one per layer |
+| `layers/index.js` | the list of layer modules: routing, then outages |
+| `layers/routing.js` | routing rain: RIS Live (rrc00, announcements only), placed by registered country, density against the job's hour-of-week baseline, squalls, grains |
+| `layers/outages.js` | outages: the job's IODA file, each country's darkness (darknet weighted at 0.4), dims, outlines, names, bells |
+| `data.js` | **the one setting** for where the job's files are read: the samples on the bench, the data branch once published |
+| `countries.js` | Natural Earth countries by ISO code, places inside each, and an AS's registered country |
+| `rain.js` | the rain renderer: a ring of drops falling and fading in one shader |
+| `labels.js` | words on the data at a place |
+| `instruments.js` | the voices: a grain of rain, a held low bell |
+| `freshness.js` | the freshness line, one per layer, with its notes: placement, thinning, deviation, and the layer's own note |
 | `voices.js` | what should sound, from the layers' snapshots. Pure, tested |
 | `sound.js` | the Web Audio skeleton: a channel per layer with a faint carrier, a bus for the layer's own voice, a mute |
 | `motion.js` | `prefers-reduced-motion`: `duration(ms)` is 0 when motion is reduced |
@@ -83,4 +90,4 @@ No subresource-integrity hashes yet: they need the files fetched to compute.
 - **The globe.** Everything is built from lon/lat through `ground.projector`;
   a sphere projector plus `ground.setProjector()` is the way in. The flat
   map's materials have depth testing off, which a globe would turn on.
-- **The heartbeat** and every layer's own voice: later steps.
+- **The heartbeat**, and the voices of the layers after routing and outages: later steps.

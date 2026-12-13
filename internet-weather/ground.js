@@ -2,14 +2,16 @@
 //
 //   surface  a lon/lat grid projected through the projector. Its shader
 //            colours sea and land from a land mask (Natural Earth, drawn once
-//            into an equirectangular texture) and lightens the sunlit side,
-//            with a faint line where the sun is on the horizon. The sun's
-//            position comes from the clock (sun.js); setTime() moves it.
+//            into an equirectangular texture) and lightens the sunlit side
+//            through a soft twilight, with no line at the terminator. The
+//            sun's position comes from the clock (sun.js); setTime() moves it.
+//            A second mask, set by a layer through shade(), sinks hurt
+//            countries toward a dark warm tone: lightness and the warm accent only.
 //   coast    hairline segments, from the same Natural Earth land.
 //   weather  an empty group where layer renderers add their marks.
 //
 // No borders: a country's outline appears only while a layer speaks about
-// it (a later step). No submarine cables: the usual source, TeleGeography's
+// it, drawn by that layer into the weather group. No submarine cables: the usual source, TeleGeography's
 // map, is for subscribers only, so cables are left out until an open source
 // is found (see README.md).
 //
@@ -21,7 +23,7 @@ import * as THREE from 'three';
 import { geoEquirectangular, geoPath } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
 import { subsolarPoint, unitVector } from './sun.js';
-import { ground as colours, rgb } from './palette.js';
+import { ground as colours, accent, rgb } from './palette.js';
 import { surfaceGrid, coastSegments } from './geometry.js';
 
 export const LAND_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-50m.json';
@@ -44,24 +46,23 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uSea;
   uniform vec3 uLandColour;
   uniform float uDayLift;
-  uniform float uLineLift;
+  uniform sampler2D uShade;
+  uniform vec3 uDim;
   varying vec2 vLonLat;
 
   void main() {
     vec2 uv = vec2((vLonLat.x + 180.0) / 360.0, (vLonLat.y + 90.0) / 180.0);
     float land = texture2D(uLand, uv).r;
     vec3 colour = mix(uSea, uLandColour, land);
+    colour = mix(colour, uDim, texture2D(uShade, uv).r * land);
 
     float lon = radians(vLonLat.x);
     float lat = radians(vLonLat.y);
     vec3 here = vec3(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat));
     float s = dot(here, uSun); // sine of the sun's elevation
 
-    // Lighter in daylight, shading through twilight down to -18 degrees.
-    colour += uDayLift * smoothstep(-0.309, 0.0, s);
-    // A faint line where the sun is on the horizon, about a pixel wide.
-    float w = max(fwidth(s), 1e-5);
-    colour += uLineLift * (1.0 - smoothstep(0.0, 1.2 * w, abs(s)));
+    // Lighter in daylight, a soft gradient from -18 degrees (night) to the sun 7 degrees up.
+    colour += uDayLift * smoothstep(-0.309, 0.122, s);
 
     // A fixed, per-pixel dither so the slow gradients do not band. It does not move.
     float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
@@ -88,9 +89,8 @@ function buildCoast(lines, projector) {
   return geometry;
 }
 
-/** Land drawn once into an equirectangular mask: white land, black sea. */
-function landMask(land, maxTextureSize) {
-  const width = Math.min(4096, maxTextureSize);
+/** Shapes drawn into an equirectangular mask, each at its amount 0..1 of white, on black. */
+function equirectangularMask(shapes, width) {
   const height = width / 2;
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -102,10 +102,14 @@ function landMask(land, maxTextureSize) {
     .scale(width / (2 * Math.PI))
     .translate([width / 2, height / 2])
     .precision(0.1);
-  ctx.beginPath();
-  geoPath(projection, ctx)(land);
-  ctx.fillStyle = '#fff';
-  ctx.fill();
+  const path = geoPath(projection, ctx);
+  for (const { shape, amount } of shapes) {
+    const v = Math.round(255 * Math.max(0, Math.min(1, amount)));
+    ctx.beginPath();
+    path(shape);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fill();
+  }
   return canvas;
 }
 
@@ -142,7 +146,8 @@ export function createGround({ canvas, projector, padding = () => ({ top: 0, rig
     uSea: { value: new THREE.Vector3(...rgb(colours.sea)) },
     uLandColour: { value: new THREE.Vector3(...rgb(colours.land)) },
     uDayLift: { value: colours.dayLift },
-    uLineLift: { value: colours.terminatorLift },
+    uShade: { value: blank },
+    uDim: { value: new THREE.Vector3(...rgb(colours.dim)) },
   };
   const surface = new THREE.Mesh(
     buildSurface(projector),
@@ -222,11 +227,37 @@ export function createGround({ canvas, projector, padding = () => ({ top: 0, rig
     const topology = await response.json();
     const land = feature(topology, topology.objects.land);
     coastLines = mesh(topology, topology.objects.land).coordinates;
-    const max = renderer.capabilities.maxTextureSize;
-    uniforms.uLand.value = maskTexture(landMask(land, max), renderer);
+    const width = Math.min(4096, renderer.capabilities.maxTextureSize);
+    uniforms.uLand.value = maskTexture(equirectangularMask([{ shape: land, amount: 1 }], width), renderer);
     coast.geometry.dispose();
     coast.geometry = buildCoast(coastLines, projector);
     requestRender();
+  }
+
+  /** Sink places toward the dim tone: [{ shape (GeoJSON), amount 0..1 }]; [] clears. */
+  function shade(shapes) {
+    const old = uniforms.uShade.value;
+    uniforms.uShade.value = shapes.length ? maskTexture(equirectangularMask(shapes, 2048), renderer) : blank;
+    if (old !== blank) old.dispose();
+    requestRender();
+  }
+
+  /** A place's outline as hairlines in the weather group, in an accent ('warm' or 'cool'). Returns it with dispose(). */
+  function outline(rings, tone) {
+    const line = new THREE.LineSegments(
+      buildCoast(rings, projector),
+      new THREE.LineBasicMaterial({ color: accent[tone], transparent: true, opacity: 0.8, depthTest: false, depthWrite: false }),
+    );
+    line.renderOrder = 3;
+    line.dispose = () => {
+      line.removeFromParent();
+      line.geometry.dispose();
+      line.material.dispose();
+      requestRender();
+    };
+    weather.add(line);
+    requestRender();
+    return line;
   }
 
   /** The seam for the globe: rebuild everything from lon/lat through another projector. */
@@ -244,6 +275,8 @@ export function createGround({ canvas, projector, padding = () => ({ top: 0, rig
 
   return {
     loadLand,
+    shade,
+    outline,
     setTime,
     setProjector,
     requestRender,

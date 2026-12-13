@@ -10,8 +10,9 @@
 <!-- Type: Inter (grotesque, tabular figures) from its maker's CDN, and IBM Plex Mono from Fontsource on jsDelivr. Both SIL Open Font License 1.1. -->
 <link rel="preconnect" href="https://rsms.me/">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/400.css">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/400.css" crossorigin>
 <link rel="stylesheet" href="style.css">
 
 <!-- The map's libraries, pinned: three.js r170, d3-geo 3.1.1, topojson-client 3.1.0. -->
@@ -36,11 +37,21 @@
 
   <header id="top">
     <h1>the internet weather</h1>
-    <time id="clock" class="figures"></time>
+    <div id="top-right">
+      <time id="clock" class="figures"></time>
+      <details id="about">
+        <summary>about this data</summary>
+        <div class="about-body">
+          <p><b>Routing.</b> Every BGP announcement heard by RIPE RIS's rrc00 collector in Amsterdam, live from RIS Live: about 500 a second, so the rain is thinned and the ratio is shown. Each drop falls in its origin network's <i>registered</i> country, from the regional registries' statistics, which is approximate: where a network is registered is not always where it is used. As many drops fall as usual when the rate is usual for this hour of the week, more when it is busier, fewer when quieter. That usual is the median of the same hour over up to four weeks, counted by the page's scheduled job from RIS's own five-minute dumps; for the weeks before the job began it counts one dump per hour. The freshness line says how many weeks this hour holds. A squall, in the cool accent, is one country or one network announcing far above its own rate over the minutes this page has been listening.</p>
+          <p><b>Outages.</b> IODA (Georgia Tech) measures each country three ways: its networks visible in BGP, its networks answering active probes, and the unsolicited traffic it sends to a darknet telescope. Each is set against the country's own last 24 hours, and a country sinks toward a dark warm tone by its largest fall. BGP and active probing count in full. The darknet counts at 0.4 of its fall, and only once it falls by a quarter, because for small countries it sees few sources and swings by chance. A signal whose usual is under 20 is not read. A country is dark, outlined and named, from a weighted fall of 10%. IODA's data runs 20 to 40 minutes behind, and the job reads it every 30 minutes.</p>
+          <p><b>Sound.</b> Routing is granular rain panned by longitude, its density following the same ratio to the usual as the drops. Each dark country holds a low bell with its own pitch. Each layer has a faint carrier while its data is fresh, and falls silent when it is not.</p>
+        </div>
+      </details>
+    </div>
   </header>
 
   <section id="layers" aria-label="Layers, their sources and when each was last heard">
-    <p id="status">No layers are live yet.</p>
+    <p id="status">No layer is live yet.</p>
     <ol id="freshness"></ol>
     <p id="notice" hidden></p>
   </section>
@@ -52,9 +63,12 @@
   </section>
 
   <footer id="credits">
-    Land and coastlines: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public domain, via <a href="https://github.com/topojson/world-atlas">world-atlas</a>.
-    Equal Earth projection. Day and night from your clock.
-    Type: <a href="https://rsms.me/inter/">Inter</a> and <a href="https://github.com/IBM/plex">IBM Plex Mono</a>, SIL Open Font License.
+    <a href="https://ris-live.ripe.net/">RIPE NCC RIS</a> ·
+    AFRINIC, APNIC, ARIN, LACNIC, RIPE NCC statistics ·
+    <a href="https://ioda.inetintel.cc.gatech.edu/">IODA</a>, Georgia Tech ·
+    <a href="https://www.naturalearthdata.com/">Natural Earth</a> via <a href="https://github.com/topojson/world-atlas">world-atlas</a> ·
+    Equal Earth · day and night from your clock ·
+    <a href="https://rsms.me/inter/">Inter</a>, <a href="https://github.com/IBM/plex">IBM Plex Mono</a>
   </footer>
 </main>
 <noscript><p class="noscript">This page draws with JavaScript and WebGL; with scripts off there is nothing to draw.</p></noscript>

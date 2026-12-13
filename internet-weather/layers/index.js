@@ -1,7 +1,6 @@
 // The layers of the page, in the order they are drawn, heard and listed.
 //
-// None is live yet: this step builds the ground only. Each later layer is
-// one module beside this file, added to the list below, shaped like this:
+// Each layer is one module beside this file, added to the list below, shaped like this:
 //
 //   // layers/routing.js
 //   export const definition = {          // given to defineLayer() in ../layers.js
@@ -26,4 +25,7 @@
 // Only real data from the named source ever reaches a layer. Nothing here
 // generates, samples or replays data.
 
-export const layerModules = [];
+import * as routing from './routing.js';
+import * as outages from './outages.js';
+
+export const layerModules = [routing, outages];

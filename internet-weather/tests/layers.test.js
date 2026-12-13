@@ -170,6 +170,27 @@ test('events reach subscribers with their real time and are counted', () => {
   assert.equal(layer.snapshot().value.current, 3 / 1, 'three events over the first second of hearing');
 });
 
+test('heard again after a failure, the rate starts afresh, and is judged once its window is full', () => {
+  const now = clock();
+  const layer = createLayer(config({ baseline: { slots: 1 } }), { now });
+  layer.baseline.supply([{ expected: 100, spread: 5 }]);
+  for (let i = 0; i < 60; i++) {
+    layer.count(100);
+    now.advance(SECOND);
+  }
+  assert.equal(layer.snapshot().deviation.direction, Direction.USUAL);
+  layer.fail('connection lost');
+  now.advance(40 * SECOND);
+  layer.count(100);
+  assert.equal(layer.snapshot().value.current, 100, 'not the 100 a second before the gap, nor a rate diluted by it');
+  assert.equal(layer.snapshot().deviation.direction, Direction.UNKNOWN, 'one second is not yet a rate');
+  for (let i = 0; i < 60; i++) {
+    now.advance(SECOND);
+    layer.count(100);
+  }
+  assert.equal(layer.snapshot().deviation.direction, Direction.USUAL);
+});
+
 test('thinning is stated when fewer events are drawn than counted', () => {
   const now = clock();
   const layer = createLayer(config(), { now });

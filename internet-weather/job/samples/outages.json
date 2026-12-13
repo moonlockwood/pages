@@ -3,13 +3,13 @@
  "about": "IODA (Georgia Tech) signals per country. For each signal: value is the newest real point and at the time it refers to; baseline and spread are the median and 1.4826 x median absolute deviation of the same series' earlier points in the last 24 hours; ratio is value / baseline. bgp: routed /24 networks seen in BGP. ping-slash24: /24 networks answering active probes. merit-nt: unique sources seen by the Merit network telescope (darknet).",
  "ok": true,
  "error": null,
- "attemptedAt": "2026-12-13T10:38:27Z",
- "fetchedAt": "2026-12-13T10:38:27Z",
- "refersTo": "2026-12-13T09:55:00Z",
+ "attemptedAt": "2026-12-13T11:06:49Z",
+ "fetchedAt": "2026-12-13T11:06:49Z",
+ "refersTo": "2026-12-13T10:35:00Z",
  "signalsReferTo": {
-  "bgp": "2026-12-13T09:55:00Z",
-  "ping-slash24": "2026-12-13T10:20:00Z",
-  "merit-nt": "2026-12-13T09:55:00Z"
+  "bgp": "2026-12-13T10:35:00Z",
+  "ping-slash24": "2026-12-13T10:50:00Z",
+  "merit-nt": "2026-12-13T10:55:00Z"
  },
  "countries": {
   "AD": {
@@ -17,17 +17,17 @@
    "signals": {
     "bgp": {
      "value": 300,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 300.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 189,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 193,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 191,
      "spread": 1.483,
-     "ratio": 0.9895
+     "ratio": 1.0105
     },
     "merit-nt": {
      "value": 0,
@@ -43,24 +43,24 @@
    "signals": {
     "bgp": {
      "value": 22153,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 22154.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 5680,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 5681,
-     "spread": 20.756,
-     "ratio": 0.9998
+     "value": 5695,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 5680,
+     "spread": 22.239,
+     "ratio": 1.0026
     },
     "merit-nt": {
-     "value": 1,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 3.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 2.6,
      "spread": 1.186,
-     "ratio": 0.3846
+     "ratio": 1.4615
     }
    }
   },
@@ -69,14 +69,14 @@
    "signals": {
     "bgp": {
      "value": 645,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 645.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 278,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 275,
      "spread": 4.448,
      "ratio": 1.0109
@@ -95,24 +95,24 @@
    "signals": {
     "bgp": {
      "value": 159,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 159.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 69,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 66,
      "spread": 1.483,
      "ratio": 1.0455
     },
     "merit-nt": {
-     "value": 0.25,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.25,
      "spread": 0.222,
-     "ratio": 1.0
+     "ratio": 0.0
     }
    }
   },
@@ -121,14 +121,14 @@
    "signals": {
     "bgp": {
      "value": 30,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 30.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 6,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 6,
      "spread": 0.0,
      "ratio": 1.0
@@ -147,24 +147,24 @@
    "signals": {
     "bgp": {
      "value": 1517,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1517.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 737,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 739,
+     "value": 738,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 738,
      "spread": 4.448,
-     "ratio": 0.9973
+     "ratio": 1.0
     },
     "merit-nt": {
-     "value": 17.6,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 17.6,
-     "spread": 3.262,
-     "ratio": 1.0
+     "value": 17.2,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 17.5,
+     "spread": 3.113,
+     "ratio": 0.9829
     }
    }
   },
@@ -173,24 +173,24 @@
    "signals": {
     "bgp": {
      "value": 2312,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 2312.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 582,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 578,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 580,
      "spread": 4.448,
-     "ratio": 1.0034
+     "ratio": 0.9966
     },
     "merit-nt": {
-     "value": 17.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 18.1,
-     "spread": 2.224,
-     "ratio": 0.9834
+     "value": 19.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 18.0,
+     "spread": 2.372,
+     "ratio": 1.0889
     }
    }
   },
@@ -199,21 +199,21 @@
    "signals": {
     "bgp": {
      "value": 5061,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 5061.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 901,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 910,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 913,
      "spread": 5.93,
-     "ratio": 0.9869
+     "ratio": 0.9967
     },
     "merit-nt": {
      "value": 0.75,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.4,
      "spread": 0.297,
      "ratio": 1.875
@@ -225,17 +225,17 @@
    "signals": {
     "bgp": {
      "value": 32,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 32.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 13,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 15,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 15,
      "spread": 0.0,
-     "ratio": 0.8667
+     "ratio": 1.0
     }
    }
   },
@@ -243,25 +243,25 @@
    "name": "Argentina",
    "signals": {
     "bgp": {
-     "value": 74156,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 74159,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 74165.0,
      "spread": 5.93,
      "ratio": 0.9999
     },
     "ping-slash24": {
-     "value": 26402,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 26415,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 26522,
-     "spread": 68.2,
-     "ratio": 0.9955
+     "spread": 71.165,
+     "ratio": 0.996
     },
     "merit-nt": {
-     "value": 695,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 747.3,
-     "spread": 60.49,
-     "ratio": 0.93
+     "value": 697.4,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 746.0,
+     "spread": 60.787,
+     "ratio": 0.9349
     }
    }
   },
@@ -270,17 +270,17 @@
    "signals": {
     "bgp": {
      "value": 58,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 58.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 11,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 14,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 13,
      "spread": 1.483,
-     "ratio": 0.8462
+     "ratio": 1.0769
     }
    }
   },
@@ -289,24 +289,24 @@
    "signals": {
     "bgp": {
      "value": 43314,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 43314.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 16350,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 16319,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 16248,
-     "spread": 108.23,
-     "ratio": 1.0063
+     "spread": 109.712,
+     "ratio": 1.0044
     },
     "merit-nt": {
-     "value": 4.2,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 2.8,
+     "value": 1.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 3.0,
      "spread": 1.186,
-     "ratio": 1.5
+     "ratio": 0.5333
     }
    }
   },
@@ -314,25 +314,25 @@
    "name": "Australia",
    "signals": {
     "bgp": {
-     "value": 184847,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 184846,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 184851.0,
      "spread": 1.483,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 31907,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 31916,
-     "spread": 57.821,
-     "ratio": 0.9997
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 31914,
+     "spread": 56.339,
+     "ratio": 0.9998
     },
     "merit-nt": {
-     "value": 36.8,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 43.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 41.6,
-     "spread": 3.855,
-     "ratio": 0.8846
+     "spread": 3.706,
+     "ratio": 1.0385
     }
    }
   },
@@ -341,24 +341,24 @@
    "signals": {
     "bgp": {
      "value": 343,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 343.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 157,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 154,
      "spread": 1.483,
      "ratio": 1.0195
     },
     "merit-nt": {
-     "value": 0.5,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 0.5,
-     "spread": 0.445,
-     "ratio": 1.0
+     "value": 0.75,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 0.4,
+     "spread": 0.297,
+     "ratio": 1.875
     }
    }
   },
@@ -367,17 +367,17 @@
    "signals": {
     "bgp": {
      "value": 214,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 214.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 84,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 83,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 84,
      "spread": 0.0,
-     "ratio": 1.0
+     "ratio": 0.9881
     }
    }
   },
@@ -386,24 +386,24 @@
    "signals": {
     "bgp": {
      "value": 2684,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 2684.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 591,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 586,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 591,
      "spread": 7.413,
-     "ratio": 1.0
+     "ratio": 0.9915
     },
     "merit-nt": {
-     "value": 5.8,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 4.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 4.2,
      "spread": 1.779,
-     "ratio": 1.381
+     "ratio": 1.0952
     }
    }
   },
@@ -412,21 +412,21 @@
    "signals": {
     "bgp": {
      "value": 3218,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 3218.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 1684,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 1686,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 1701,
      "spread": 13.343,
-     "ratio": 0.99
+     "ratio": 0.9912
     },
     "merit-nt": {
      "value": 3.6,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 3.4,
      "spread": 1.186,
      "ratio": 1.0588
@@ -438,21 +438,21 @@
    "signals": {
     "bgp": {
      "value": 386,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 386.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 160,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 165,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 162,
      "spread": 4.448,
-     "ratio": 0.9877
+     "ratio": 1.0185
     },
     "merit-nt": {
      "value": 0,
-     "at": "2026-12-13T06:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0,
      "spread": 0.0,
      "ratio": null
@@ -464,24 +464,24 @@
    "signals": {
     "bgp": {
      "value": 7243,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 7242.0,
      "spread": 4.448,
      "ratio": 1.0001
     },
     "ping-slash24": {
      "value": 3999,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 4001,
-     "spread": 19.274,
-     "ratio": 0.9995
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 4000,
+     "spread": 17.791,
+     "ratio": 0.9998
     },
     "merit-nt": {
-     "value": 156.4,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 153.1,
-     "spread": 14.826,
-     "ratio": 1.0216
+     "value": 167.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 153.8,
+     "spread": 13.492,
+     "ratio": 1.0897
     }
    }
   },
@@ -489,25 +489,25 @@
    "name": "Belgium",
    "signals": {
     "bgp": {
-     "value": 46157,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 46156,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 46157.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 26019,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 26025,
+     "value": 26069,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 26024,
      "spread": 31.135,
-     "ratio": 0.9998
+     "ratio": 1.0017
     },
     "merit-nt": {
-     "value": 15.2,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 15.6,
+     "value": 12.4,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 15.4,
      "spread": 2.076,
-     "ratio": 0.9744
+     "ratio": 0.8052
     }
    }
   },
@@ -516,24 +516,24 @@
    "signals": {
     "bgp": {
      "value": 1207,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1207.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 190,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 185,
+     "value": 188,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 186,
      "spread": 2.965,
-     "ratio": 1.027
+     "ratio": 1.0108
     },
     "merit-nt": {
-     "value": 14.6,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 16.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 19.4,
-     "spread": 1.779,
-     "ratio": 0.7526
+     "spread": 2.076,
+     "ratio": 0.8557
     }
    }
   },
@@ -542,24 +542,24 @@
    "signals": {
     "bgp": {
      "value": 16714,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 16714.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 8550,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 8574,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 8619,
      "spread": 31.135,
-     "ratio": 0.992
+     "ratio": 0.9948
     },
     "merit-nt": {
-     "value": 6,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 6.699999999999999,
-     "spread": 1.334,
-     "ratio": 0.8955
+     "value": 6.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 6.6,
+     "spread": 1.186,
+     "ratio": 1.0
     }
    }
   },
@@ -568,24 +568,24 @@
    "signals": {
     "bgp": {
      "value": 3500,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 3500.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 682,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 677,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 673,
      "spread": 4.448,
-     "ratio": 1.0134
+     "ratio": 1.0059
     },
     "merit-nt": {
-     "value": 9,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 12.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 10.0,
      "spread": 1.483,
-     "ratio": 0.9
+     "ratio": 1.22
     }
    }
   },
@@ -594,24 +594,24 @@
    "signals": {
     "bgp": {
      "value": 146,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 146.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 59,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 58,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 58,
      "spread": 1.483,
-     "ratio": 1.0172
+     "ratio": 1.0
     },
     "merit-nt": {
-     "value": 0.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.2,
      "spread": 0.297,
-     "ratio": 1.0
+     "ratio": 0.0
     }
    }
   },
@@ -620,24 +620,24 @@
    "signals": {
     "bgp": {
      "value": 590,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 590.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 176,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 173,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 175,
      "spread": 2.965,
-     "ratio": 1.0057
+     "ratio": 0.9886
     },
     "merit-nt": {
-     "value": 0.25,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1.25,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.8,
      "spread": 0.89,
-     "ratio": 0.3125
+     "ratio": 1.5625
     }
    }
   },
@@ -646,14 +646,14 @@
    "signals": {
     "bgp": {
      "value": 31,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 31.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 9,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 9,
      "spread": 0.0,
      "ratio": 1.0
@@ -665,17 +665,17 @@
    "signals": {
     "bgp": {
      "value": 388,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 388.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 132,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 129,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 129,
      "spread": 1.483,
-     "ratio": 1.0233
+     "ratio": 1.0
     }
    }
   },
@@ -684,24 +684,24 @@
    "signals": {
     "bgp": {
      "value": 544,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 544.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 97,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 93,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 96,
      "spread": 1.483,
-     "ratio": 1.0104
+     "ratio": 0.9688
     },
     "merit-nt": {
-     "value": 1.5,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 0.3333333333333333,
-     "spread": 0.395,
-     "ratio": 4.5
+     "value": 0,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 0.4,
+     "spread": 0.297,
+     "ratio": 0.0
     }
    }
   },
@@ -710,24 +710,24 @@
    "signals": {
     "bgp": {
      "value": 4747,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 4747.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 900,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 907,
+     "value": 902,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 906,
      "spread": 5.93,
-     "ratio": 0.9923
+     "ratio": 0.9956
     },
     "merit-nt": {
-     "value": 6.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 6.4,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 5.2,
      "spread": 1.779,
-     "ratio": 1.1923
+     "ratio": 1.2308
     }
    }
   },
@@ -736,17 +736,17 @@
    "signals": {
     "bgp": {
      "value": 114,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 114.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 56,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 52,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 56,
      "spread": 1.483,
-     "ratio": 1.0
+     "ratio": 0.9286
     }
    }
   },
@@ -754,25 +754,25 @@
    "name": "Brazil",
    "signals": {
     "bgp": {
-     "value": 332775,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 332781,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 332840.0,
      "spread": 10.378,
      "ratio": 0.9998
     },
     "ping-slash24": {
-     "value": 76743,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 76937,
-     "spread": 148.26,
-     "ratio": 0.9975
+     "value": 76937,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 76931,
+     "spread": 151.225,
+     "ratio": 1.0001
     },
     "merit-nt": {
-     "value": 246,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 267.1,
-     "spread": 36.324,
-     "ratio": 0.921
+     "value": 244.4,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 264.20000000000005,
+     "spread": 33.358,
+     "ratio": 0.9251
     }
    }
   },
@@ -781,17 +781,17 @@
    "signals": {
     "bgp": {
      "value": 644,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 644.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 236,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 231,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 233,
      "spread": 2.965,
-     "ratio": 1.0129
+     "ratio": 0.9914
     },
     "merit-nt": {
      "value": 0,
@@ -807,21 +807,21 @@
    "signals": {
     "bgp": {
      "value": 201,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 201.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 120,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 118,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 119,
      "spread": 1.483,
-     "ratio": 1.0084
+     "ratio": 0.9916
     },
     "merit-nt": {
      "value": 0,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.2,
      "spread": 0.297,
      "ratio": 0.0
@@ -833,24 +833,24 @@
    "signals": {
     "bgp": {
      "value": 671,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 672.0,
      "spread": 0.0,
      "ratio": 0.9985
     },
     "ping-slash24": {
-     "value": 221,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 218,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 221,
      "spread": 2.965,
-     "ratio": 1.0
+     "ratio": 0.9864
     },
     "merit-nt": {
-     "value": 4.6,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 3.4,
-     "spread": 1.186,
-     "ratio": 1.3529
+     "value": 3.4,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 3.3,
+     "spread": 1.038,
+     "ratio": 1.0303
     }
    }
   },
@@ -859,24 +859,24 @@
    "signals": {
     "bgp": {
      "value": 7134,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 7134.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 3085,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 3066,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 3065,
      "spread": 16.309,
-     "ratio": 1.0065
+     "ratio": 1.0003
     },
     "merit-nt": {
-     "value": 5.4,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 6.2,
+     "value": 7.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 6.0,
      "spread": 2.076,
-     "ratio": 0.871
+     "ratio": 1.2667
     }
    }
   },
@@ -885,24 +885,24 @@
    "signals": {
     "bgp": {
      "value": 473,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 473.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 229,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 221,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 226,
      "spread": 2.965,
-     "ratio": 1.0133
+     "ratio": 0.9779
     },
     "merit-nt": {
-     "value": 0.25,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.4,
      "spread": 0.297,
-     "ratio": 0.625
+     "ratio": 0.5
     }
    }
   },
@@ -910,25 +910,25 @@
    "name": "Canada",
    "signals": {
     "bgp": {
-     "value": 233013,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 233014,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 233015.0,
      "spread": 1.483,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 73127,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 73155,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 73200,
      "spread": 143.812,
-     "ratio": 0.999
+     "ratio": 0.9994
     },
     "merit-nt": {
-     "value": 138.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 140.2,
-     "spread": 4.893,
-     "ratio": 0.99
+     "value": 131,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 140.1,
+     "spread": 4.596,
+     "ratio": 0.935
     }
    }
   },
@@ -936,22 +936,22 @@
    "name": "Democratic Republic Of The Congo",
    "signals": {
     "bgp": {
-     "value": 464,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 467,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 467.0,
      "spread": 1.483,
-     "ratio": 0.9936
+     "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 188,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 191,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 186,
      "spread": 2.965,
-     "ratio": 1.0108
+     "ratio": 1.0269
     },
     "merit-nt": {
      "value": 0.25,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.0,
      "spread": 0.593,
      "ratio": 0.25
@@ -963,14 +963,14 @@
    "signals": {
     "bgp": {
      "value": 50,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 50.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 14,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 15,
      "spread": 1.483,
      "ratio": 0.9333
@@ -982,21 +982,21 @@
    "signals": {
     "bgp": {
      "value": 564,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 564.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 106,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 101,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 104,
      "spread": 1.483,
-     "ratio": 1.0192
+     "ratio": 0.9712
     },
     "merit-nt": {
      "value": 0,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.0,
      "spread": 0.0,
      "ratio": null
@@ -1008,24 +1008,24 @@
    "signals": {
     "bgp": {
      "value": 72436,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 72436.0,
-     "spread": 1.483,
+     "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 20496,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 20455,
-     "spread": 23.722,
-     "ratio": 1.002
+     "value": 20443,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 20456,
+     "spread": 25.204,
+     "ratio": 0.9994
     },
     "merit-nt": {
-     "value": 17,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 13.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 16.0,
      "spread": 1.779,
-     "ratio": 1.0625
+     "ratio": 0.85
     }
    }
   },
@@ -1034,24 +1034,24 @@
    "signals": {
     "bgp": {
      "value": 5180,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 5180.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 545,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 533,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 537,
      "spread": 5.93,
-     "ratio": 1.0149
+     "ratio": 0.9926
     },
     "merit-nt": {
-     "value": 3.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 3.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 3.2,
      "spread": 1.186,
-     "ratio": 1.0
+     "ratio": 1.125
     }
    }
   },
@@ -1060,24 +1060,24 @@
    "signals": {
     "bgp": {
      "value": 66,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 66.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 14,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 15,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 15,
      "spread": 1.483,
-     "ratio": 0.9333
+     "ratio": 1.0
     },
     "merit-nt": {
-     "value": 0,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.4,
      "spread": 0.297,
-     "ratio": 0.0
+     "ratio": 2.5
     }
    }
   },
@@ -1086,24 +1086,24 @@
    "signals": {
     "bgp": {
      "value": 37232,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 37232.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 8672,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 8685,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 8679,
      "spread": 23.722,
-     "ratio": 0.9992
+     "ratio": 1.0007
     },
     "merit-nt": {
-     "value": 161.4,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 159.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 174.0,
      "spread": 17.05,
-     "ratio": 0.9276
+     "ratio": 0.9149
     }
    }
   },
@@ -1112,24 +1112,24 @@
    "signals": {
     "bgp": {
      "value": 1811,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1816.0,
      "spread": 1.483,
      "ratio": 0.9972
     },
     "ping-slash24": {
-     "value": 217,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 213,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 214,
      "spread": 4.448,
-     "ratio": 1.014
+     "ratio": 0.9953
     },
     "merit-nt": {
-     "value": 4.6,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 3.2,
+     "value": 3.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 3.4,
      "spread": 0.89,
-     "ratio": 1.4375
+     "ratio": 1.0588
     }
    }
   },
@@ -1138,24 +1138,24 @@
    "signals": {
     "bgp": {
      "value": 1091888,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1091889.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 313472,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 313417,
-     "spread": 6142.412,
-     "ratio": 1.0002
+     "value": 313374,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 313461,
+     "spread": 6185.407,
+     "ratio": 0.9997
     },
     "merit-nt": {
-     "value": 1871.6,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 1688.2,
-     "spread": 250.263,
-     "ratio": 1.1086
+     "value": 1837.2,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 1695.5,
+     "spread": 232.323,
+     "ratio": 1.0836
     }
    }
   },
@@ -1163,25 +1163,25 @@
    "name": "Colombia",
    "signals": {
     "bgp": {
-     "value": 66369,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 66371,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 66389.0,
      "spread": 1.483,
      "ratio": 0.9997
     },
     "ping-slash24": {
-     "value": 13742,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 13755,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 13783,
-     "spread": 48.926,
-     "ratio": 0.997
+     "spread": 50.408,
+     "ratio": 0.998
     },
     "merit-nt": {
-     "value": 87.6,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 116.2,
-     "spread": 18.829,
-     "ratio": 0.7539
+     "value": 87.2,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 116.0,
+     "spread": 19.719,
+     "ratio": 0.7517
     }
    }
   },
@@ -1190,24 +1190,24 @@
    "signals": {
     "bgp": {
      "value": 8875,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 8875.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 1813,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 1818,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 1822,
      "spread": 8.896,
-     "ratio": 0.9951
+     "ratio": 0.9978
     },
     "merit-nt": {
-     "value": 9.2,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 14.5,
-     "spread": 1.927,
-     "ratio": 0.6345
+     "value": 10.8,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 14.4,
+     "spread": 2.076,
+     "ratio": 0.75
     }
    }
   },
@@ -1216,22 +1216,22 @@
    "signals": {
     "bgp": {
      "value": 784,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 784.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 249,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 251,
+     "value": 243,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 250,
      "spread": 4.448,
-     "ratio": 0.992
+     "ratio": 0.972
     },
     "merit-nt": {
      "value": 0,
-     "at": "2026-12-13T08:55:00Z",
-     "baseline": 0,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 0.0,
      "spread": 0.0,
      "ratio": null
     }
@@ -1242,17 +1242,17 @@
    "signals": {
     "bgp": {
      "value": 194,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 194.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 108,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 113,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 111,
      "spread": 2.965,
-     "ratio": 0.973
+     "ratio": 1.018
     },
     "merit-nt": {
      "value": 0,
@@ -1268,24 +1268,24 @@
    "signals": {
     "bgp": {
      "value": 719,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 719.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 309,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 306,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 310,
      "spread": 2.965,
-     "ratio": 0.9968
+     "ratio": 0.9871
     },
     "merit-nt": {
-     "value": 1.4,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.4,
      "spread": 0.593,
-     "ratio": 1.0
+     "ratio": 0.7143
     }
    }
   },
@@ -1294,24 +1294,24 @@
    "signals": {
     "bgp": {
      "value": 3879,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 3879.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 1928,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 1908,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 1917,
      "spread": 7.413,
-     "ratio": 1.0057
+     "ratio": 0.9953
     },
     "merit-nt": {
-     "value": 0.75,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.4,
      "spread": 0.593,
-     "ratio": 1.875
+     "ratio": 0.5
     }
    }
   },
@@ -1320,24 +1320,24 @@
    "signals": {
     "bgp": {
      "value": 33296,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 33295.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 12982,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 13001,
+     "value": 13040,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 12997,
      "spread": 45.961,
-     "ratio": 0.9985
+     "ratio": 1.0033
     },
     "merit-nt": {
-     "value": 4,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 4.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 3.4,
      "spread": 1.186,
-     "ratio": 1.1765
+     "ratio": 1.4118
     }
    }
   },
@@ -1345,25 +1345,25 @@
    "name": "Germany",
    "signals": {
     "bgp": {
-     "value": 511253,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 511251,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 511255.0,
      "spread": 1.483,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 182002,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 181749,
-     "spread": 154.19,
-     "ratio": 1.0014
+     "value": 182209,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 181756,
+     "spread": 157.156,
+     "ratio": 1.0025
     },
     "merit-nt": {
-     "value": 351,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 317.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 325.3,
-     "spread": 91.328,
-     "ratio": 1.079
+     "spread": 91.476,
+     "ratio": 0.9751
     }
    }
   },
@@ -1372,14 +1372,14 @@
    "signals": {
     "bgp": {
      "value": 278,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 278.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 41,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 41,
      "spread": 1.483,
      "ratio": 1.0
@@ -1398,21 +1398,21 @@
    "signals": {
     "bgp": {
      "value": 48888,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 48890.0,
      "spread": 1.483,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 12077,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 12090,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 12055,
-     "spread": 44.478,
-     "ratio": 1.0018
+     "spread": 42.995,
+     "ratio": 1.0029
     },
     "merit-nt": {
      "value": 1,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.2,
      "spread": 0.297,
      "ratio": 5.0
@@ -1424,17 +1424,17 @@
    "signals": {
     "bgp": {
      "value": 127,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 127.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 55,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 56,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 54,
      "spread": 1.483,
-     "ratio": 1.0185
+     "ratio": 1.037
     }
    }
   },
@@ -1443,24 +1443,24 @@
    "signals": {
     "bgp": {
      "value": 7469,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 7469.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 1190,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 1200,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 1193,
      "spread": 7.413,
-     "ratio": 0.9975
+     "ratio": 1.0059
     },
     "merit-nt": {
-     "value": 24.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 23.9,
+     "value": 25.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 24.0,
      "spread": 3.706,
-     "ratio": 1.0377
+     "ratio": 1.0667
     }
    }
   },
@@ -1469,24 +1469,24 @@
    "signals": {
     "bgp": {
      "value": 18628,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 18628.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 9354,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 9342,
+     "value": 9375,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 9343,
      "spread": 31.135,
-     "ratio": 1.0013
+     "ratio": 1.0034
     },
     "merit-nt": {
-     "value": 39,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 21.9,
-     "spread": 6.672,
-     "ratio": 1.7808
+     "value": 41.8,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 22.299999999999997,
+     "spread": 7.265,
+     "ratio": 1.8744
     }
    }
   },
@@ -1495,24 +1495,24 @@
    "signals": {
     "bgp": {
      "value": 9473,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 9473.0,
      "spread": 1.483,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 4496,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 4546,
+     "value": 4539,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 4545,
      "spread": 13.343,
-     "ratio": 0.989
+     "ratio": 0.9987
     },
     "merit-nt": {
-     "value": 23.2,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 39.9,
-     "spread": 9.044,
-     "ratio": 0.5815
+     "value": 21.4,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 39.400000000000006,
+     "spread": 9.489,
+     "ratio": 0.5431
     }
    }
   },
@@ -1521,24 +1521,24 @@
    "signals": {
     "bgp": {
      "value": 6213,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 6213.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 2878,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 2897,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 2886,
      "spread": 10.378,
-     "ratio": 0.9972
+     "ratio": 1.0038
     },
     "merit-nt": {
-     "value": 1,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1.4,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.8,
      "spread": 0.297,
-     "ratio": 1.25
+     "ratio": 1.75
     }
    }
   },
@@ -1547,24 +1547,24 @@
    "signals": {
     "bgp": {
      "value": 93394,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 93394.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 5669,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 5761,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 5734,
-     "spread": 66.717,
-     "ratio": 0.9887
+     "spread": 68.2,
+     "ratio": 1.0047
     },
     "merit-nt": {
-     "value": 50,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 30.299999999999997,
-     "spread": 11.268,
-     "ratio": 1.6502
+     "value": 58.8,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 30.4,
+     "spread": 11.416,
+     "ratio": 1.9342
     }
    }
   },
@@ -1573,17 +1573,17 @@
    "signals": {
     "bgp": {
      "value": 48,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 48.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 17,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 18,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 17,
      "spread": 1.483,
-     "ratio": 1.0
+     "ratio": 1.0588
     }
    }
   },
@@ -1592,24 +1592,24 @@
    "signals": {
     "bgp": {
      "value": 136829,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 136834.0,
      "spread": 1.483,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 44665,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 44717,
-     "spread": 68.2,
-     "ratio": 0.9988
+     "value": 44733,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 44713,
+     "spread": 69.682,
+     "ratio": 1.0004
     },
     "merit-nt": {
-     "value": 37,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 38.3,
-     "spread": 4.3,
-     "ratio": 0.9661
+     "value": 37.4,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 38.2,
+     "spread": 3.855,
+     "ratio": 0.9791
     }
    }
   },
@@ -1618,24 +1618,24 @@
    "signals": {
     "bgp": {
      "value": 4641,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 4641.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 44,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 46,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 46,
      "spread": 1.483,
-     "ratio": 0.9565
+     "ratio": 1.0
     },
     "merit-nt": {
-     "value": 13.4,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 9.4,
-     "spread": 5.634,
-     "ratio": 1.4255
+     "value": 13.8,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 9.6,
+     "spread": 5.93,
+     "ratio": 1.4375
     }
    }
   },
@@ -1644,24 +1644,24 @@
    "signals": {
     "bgp": {
      "value": 53036,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 53036.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 12519,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 12530,
-     "spread": 47.443,
-     "ratio": 0.9991
+     "value": 12503,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 12529,
+     "spread": 44.478,
+     "ratio": 0.9979
     },
     "merit-nt": {
-     "value": 1.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.8,
-     "spread": 0.667,
-     "ratio": 1.5
+     "spread": 0.852,
+     "ratio": 1.25
     }
    }
   },
@@ -1670,24 +1670,24 @@
    "signals": {
     "bgp": {
      "value": 580,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 580.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 110,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 111,
      "spread": 2.965,
      "ratio": 0.991
     },
     "merit-nt": {
-     "value": 0.25,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.2,
      "spread": 0.297,
-     "ratio": 1.25
+     "ratio": 5.0
     }
    }
   },
@@ -1696,14 +1696,14 @@
    "signals": {
     "bgp": {
      "value": 26,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 26.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 5,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 5,
      "spread": 0.0,
      "ratio": 1.0
@@ -1715,17 +1715,17 @@
    "signals": {
     "bgp": {
      "value": 76,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 76.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 29,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 30,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 30,
      "spread": 1.483,
-     "ratio": 0.9667
+     "ratio": 1.0
     }
    }
   },
@@ -1734,17 +1734,17 @@
    "signals": {
     "bgp": {
      "value": 203,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 203.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 102,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 96,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 96,
      "spread": 2.965,
-     "ratio": 1.0625
+     "ratio": 1.0
     }
    }
   },
@@ -1752,25 +1752,25 @@
    "name": "France",
    "signals": {
     "bgp": {
-     "value": 293346,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 293345,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 293352.0,
      "spread": 1.483,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 49433,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 49446,
-     "spread": 139.364,
-     "ratio": 0.9997
+     "value": 49586,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 49442,
+     "spread": 133.434,
+     "ratio": 1.0029
     },
     "merit-nt": {
-     "value": 215.6,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 255.7,
-     "spread": 21.349,
-     "ratio": 0.8432
+     "value": 256.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 255.5,
+     "spread": 20.905,
+     "ratio": 1.0043
     }
    }
   },
@@ -1779,24 +1779,24 @@
    "signals": {
     "bgp": {
      "value": 1267,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1267.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 216,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 245,
+     "value": 210,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 244,
      "spread": 4.448,
-     "ratio": 0.8816
+     "ratio": 0.8607
     },
     "merit-nt": {
-     "value": 3.4,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 7.4,
-     "spread": 3.262,
-     "ratio": 0.4595
+     "value": 2.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 7.300000000000001,
+     "spread": 3.41,
+     "ratio": 0.3562
     }
    }
   },
@@ -1804,25 +1804,25 @@
    "name": "United Kingdom",
    "signals": {
     "bgp": {
-     "value": 318626,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 318608,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 318638.0,
      "spread": 4.448,
-     "ratio": 1.0
+     "ratio": 0.9999
     },
     "ping-slash24": {
-     "value": 95646,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 95742,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 95645,
      "spread": 131.951,
-     "ratio": 1.0
+     "ratio": 1.001
     },
     "merit-nt": {
-     "value": 876.4,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 964.7,
-     "spread": 457.53,
-     "ratio": 0.9085
+     "value": 523,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 964.1,
+     "spread": 447.3,
+     "ratio": 0.5425
     }
    }
   },
@@ -1831,14 +1831,14 @@
    "signals": {
     "bgp": {
      "value": 100,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 100.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 31,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 31,
      "spread": 1.483,
      "ratio": 1.0
@@ -1857,24 +1857,24 @@
    "signals": {
     "bgp": {
      "value": 4986,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 4987.0,
      "spread": 0.0,
      "ratio": 0.9998
     },
     "ping-slash24": {
-     "value": 1595,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 1586,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 1592,
      "spread": 4.448,
-     "ratio": 1.0019
+     "ratio": 0.9962
     },
     "merit-nt": {
-     "value": 7.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 9.4,
      "spread": 1.483,
-     "ratio": 0.766
+     "ratio": 0.8511
     }
    }
   },
@@ -1883,21 +1883,21 @@
    "signals": {
     "bgp": {
      "value": 233,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 233.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 30,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 27,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 29,
      "spread": 1.483,
-     "ratio": 1.0345
+     "ratio": 0.931
     },
     "merit-nt": {
      "value": 1,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.0,
      "spread": 0.297,
      "ratio": 1.0
@@ -1909,22 +1909,22 @@
    "signals": {
     "bgp": {
      "value": 254,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 254.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 130,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 127,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 129,
      "spread": 1.483,
-     "ratio": 1.0078
+     "ratio": 0.9845
     },
     "merit-nt": {
      "value": 0,
      "at": "2026-12-13T08:55:00Z",
-     "baseline": 0.0,
+     "baseline": 0,
      "spread": 0.0,
      "ratio": null
     }
@@ -1935,21 +1935,21 @@
    "signals": {
     "bgp": {
      "value": 6003,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 5993.0,
      "spread": 7.413,
      "ratio": 1.0017
     },
     "ping-slash24": {
-     "value": 532,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 548,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 545,
      "spread": 5.93,
-     "ratio": 0.9761
+     "ratio": 1.0055
     },
     "merit-nt": {
      "value": 2,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 2.8,
      "spread": 0.89,
      "ratio": 0.7143
@@ -1961,17 +1961,17 @@
    "signals": {
     "bgp": {
      "value": 338,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 338.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 136,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 135,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 134,
      "spread": 1.483,
-     "ratio": 1.0149
+     "ratio": 1.0075
     }
    }
   },
@@ -1980,17 +1980,17 @@
    "signals": {
     "bgp": {
      "value": 177,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 177.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 48,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 47,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 46,
      "spread": 1.483,
-     "ratio": 1.0435
+     "ratio": 1.0217
     }
    }
   },
@@ -1999,24 +1999,24 @@
    "signals": {
     "bgp": {
      "value": 1074,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1074.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 79,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 78,
      "spread": 1.483,
      "ratio": 1.0128
     },
     "merit-nt": {
-     "value": 3,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 2.0,
+     "value": 2.4,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 2.2,
      "spread": 0.89,
-     "ratio": 1.5
+     "ratio": 1.0909
     }
    }
   },
@@ -2025,24 +2025,24 @@
    "signals": {
     "bgp": {
      "value": 148,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 148.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 55,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 58,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 57,
      "spread": 1.483,
-     "ratio": 0.9649
+     "ratio": 1.0175
     },
     "merit-nt": {
-     "value": 0,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 0,
-     "spread": 0.0,
-     "ratio": null
+     "value": 1,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 0.2,
+     "spread": 0.297,
+     "ratio": 5.0
     }
    }
   },
@@ -2051,17 +2051,17 @@
    "signals": {
     "bgp": {
      "value": 874,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 874.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 340,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 339,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 350,
      "spread": 7.413,
-     "ratio": 0.9714
+     "ratio": 0.9686
     },
     "merit-nt": {
      "value": 0.25,
@@ -2077,24 +2077,24 @@
    "signals": {
     "bgp": {
      "value": 114,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 114.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 41,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 40,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 41,
      "spread": 0.0,
-     "ratio": 1.0
+     "ratio": 0.9756
     },
     "merit-nt": {
-     "value": 1.4,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.0,
      "spread": 0.297,
-     "ratio": 1.4
+     "ratio": 0.8
     }
    }
   },
@@ -2102,25 +2102,25 @@
    "name": "Greece",
    "signals": {
     "bgp": {
-     "value": 22481,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 22482,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 22482.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 6969,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 6906,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 6955,
-     "spread": 22.239,
-     "ratio": 1.002
+     "spread": 23.722,
+     "ratio": 0.993
     },
     "merit-nt": {
-     "value": 8.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 9,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 8.4,
      "spread": 1.483,
-     "ratio": 0.9762
+     "ratio": 1.0714
     }
    }
   },
@@ -2129,14 +2129,14 @@
    "signals": {
     "bgp": {
      "value": 11,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 11.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 1,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 1,
      "spread": 0.0,
      "ratio": 1.0
@@ -2148,24 +2148,24 @@
    "signals": {
     "bgp": {
      "value": 2801,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 2801.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 882,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 885,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 888,
-     "spread": 7.413,
-     "ratio": 0.9932
+     "spread": 8.896,
+     "ratio": 0.9966
     },
     "merit-nt": {
-     "value": 8.2,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 9.7,
-     "spread": 1.334,
-     "ratio": 0.8454
+     "value": 9,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 9.8,
+     "spread": 1.483,
+     "ratio": 0.9184
     }
    }
   },
@@ -2174,24 +2174,24 @@
    "signals": {
     "bgp": {
      "value": 1031,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1031.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 335,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 337,
      "spread": 5.93,
      "ratio": 0.9941
     },
     "merit-nt": {
-     "value": 0.25,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.5,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.2,
      "spread": 0.297,
-     "ratio": 1.25
+     "ratio": 2.5
     }
    }
   },
@@ -2200,14 +2200,14 @@
    "signals": {
     "bgp": {
      "value": 55,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 55.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 18,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 18,
      "spread": 0.0,
      "ratio": 1.0
@@ -2219,24 +2219,24 @@
    "signals": {
     "bgp": {
      "value": 301,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 301.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 100,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 97,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 97,
      "spread": 2.965,
-     "ratio": 1.0309
+     "ratio": 1.0
     },
     "merit-nt": {
-     "value": 0.6,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 2.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.6,
      "spread": 0.593,
-     "ratio": 0.375
+     "ratio": 1.375
     }
    }
   },
@@ -2245,24 +2245,24 @@
    "signals": {
     "bgp": {
      "value": 80854,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 80855.0,
      "spread": 1.483,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 34667,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 34738,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 34545,
      "spread": 130.469,
-     "ratio": 1.0035
+     "ratio": 1.0056
     },
     "merit-nt": {
-     "value": 393.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 451.4,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 432.4,
-     "spread": 9.044,
-     "ratio": 0.9093
+     "spread": 9.489,
+     "ratio": 1.0439
     }
    }
   },
@@ -2271,24 +2271,24 @@
    "signals": {
     "bgp": {
      "value": 1901,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1901.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 786,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 784,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 788,
      "spread": 5.93,
-     "ratio": 0.9975
+     "ratio": 0.9949
     },
     "merit-nt": {
-     "value": 5.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 6.8,
+     "value": 6.4,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 6.6,
      "spread": 2.372,
-     "ratio": 0.8529
+     "ratio": 0.9697
     }
    }
   },
@@ -2297,24 +2297,24 @@
    "signals": {
     "bgp": {
      "value": 9408,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 9408.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 1921,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 1919,
+     "value": 1934,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 1920,
      "spread": 10.378,
-     "ratio": 1.001
+     "ratio": 1.0073
     },
     "merit-nt": {
-     "value": 13.6,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 13.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 14.4,
      "spread": 2.076,
-     "ratio": 0.9444
+     "ratio": 0.9167
     }
    }
   },
@@ -2323,17 +2323,17 @@
    "signals": {
     "bgp": {
      "value": 652,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 652.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 244,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 242,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 243,
      "spread": 4.448,
-     "ratio": 1.0041
+     "ratio": 0.9959
     },
     "merit-nt": {
      "value": 0,
@@ -2349,24 +2349,24 @@
    "signals": {
     "bgp": {
      "value": 23274,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 23274.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 10700,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 10706,
-     "spread": 29.652,
-     "ratio": 0.9994
+     "value": 10753,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 10705,
+     "spread": 31.135,
+     "ratio": 1.0045
     },
     "merit-nt": {
-     "value": 0.6,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1.25,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.0,
      "spread": 0.593,
-     "ratio": 0.6
+     "ratio": 1.25
     }
    }
   },
@@ -2374,25 +2374,25 @@
    "name": "Indonesia",
    "signals": {
     "bgp": {
-     "value": 51520,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 51511,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 51516.0,
      "spread": 4.448,
-     "ratio": 1.0001
+     "ratio": 0.9999
     },
     "ping-slash24": {
-     "value": 18817,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 18836,
-     "spread": 37.065,
-     "ratio": 0.999
+     "value": 18861,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 18835,
+     "spread": 35.582,
+     "ratio": 1.0014
     },
     "merit-nt": {
-     "value": 105.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 98.6,
-     "spread": 15.419,
-     "ratio": 1.073
+     "value": 117.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 98.9,
+     "spread": 15.864,
+     "ratio": 1.1891
     }
    }
   },
@@ -2401,24 +2401,24 @@
    "signals": {
     "bgp": {
      "value": 62955,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 62960.0,
      "spread": 0.0,
      "ratio": 0.9999
     },
     "ping-slash24": {
-     "value": 21392,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 21295,
-     "spread": 108.23,
-     "ratio": 1.0046
+     "value": 21376,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 21294,
+     "spread": 106.747,
+     "ratio": 1.0039
     },
     "merit-nt": {
-     "value": 6.6,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 5.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 6.4,
      "spread": 0.89,
-     "ratio": 1.0312
+     "ratio": 0.9062
     }
    }
   },
@@ -2427,24 +2427,24 @@
    "signals": {
     "bgp": {
      "value": 32631,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 32640.0,
      "spread": 1.483,
      "ratio": 0.9997
     },
     "ping-slash24": {
-     "value": 4590,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 4643,
-     "spread": 34.1,
-     "ratio": 0.9886
+     "value": 4584,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 4642,
+     "spread": 37.065,
+     "ratio": 0.9875
     },
     "merit-nt": {
-     "value": 29,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 28.9,
-     "spread": 3.41,
-     "ratio": 1.0035
+     "value": 30.2,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 28.8,
+     "spread": 3.558,
+     "ratio": 1.0486
     }
    }
   },
@@ -2453,17 +2453,17 @@
    "signals": {
     "bgp": {
      "value": 451,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 451.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 250,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 252,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 254,
      "spread": 2.965,
-     "ratio": 0.9843
+     "ratio": 0.9921
     }
    }
   },
@@ -2471,25 +2471,25 @@
    "name": "India",
    "signals": {
     "bgp": {
-     "value": 153702,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 153698,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 153717.0,
      "spread": 19.274,
      "ratio": 0.9999
     },
     "ping-slash24": {
-     "value": 49958,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 50088,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 49727,
      "spread": 287.624,
-     "ratio": 1.0046
+     "ratio": 1.0073
     },
     "merit-nt": {
-     "value": 106.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 110.9,
-     "spread": 41.068,
-     "ratio": 0.963
+     "value": 116.4,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 110.30000000000001,
+     "spread": 37.955,
+     "ratio": 1.0553
     }
    }
   },
@@ -2498,7 +2498,7 @@
    "signals": {
     "bgp": {
      "value": 0,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 0.0,
      "spread": 0.0,
      "ratio": null
@@ -2510,24 +2510,24 @@
    "signals": {
     "bgp": {
      "value": 3140,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 3139.0,
      "spread": 0.0,
      "ratio": 1.0003
     },
     "ping-slash24": {
-     "value": 850,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 840,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 835,
      "spread": 7.413,
-     "ratio": 1.018
+     "ratio": 1.006
     },
     "merit-nt": {
-     "value": 8.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 9.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 6.4,
-     "spread": 3.41,
-     "ratio": 1.2812
+     "spread": 3.262,
+     "ratio": 1.4375
     }
    }
   },
@@ -2535,25 +2535,25 @@
    "name": "Iran (Islamic Republic Of)",
    "signals": {
     "bgp": {
-     "value": 41504,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 41501.0,
-     "spread": 2.965,
+     "value": 41506,
+     "at": "2026-12-13T10:35:00Z",
+     "baseline": 41501.5,
+     "spread": 3.706,
      "ratio": 1.0001
     },
     "ping-slash24": {
-     "value": 11182,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 10997,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 11367,
      "spread": 179.395,
-     "ratio": 0.9837
+     "ratio": 0.9674
     },
     "merit-nt": {
-     "value": 36,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 28.8,
-     "spread": 6.672,
-     "ratio": 1.25
+     "value": 26,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 29.4,
+     "spread": 7.116,
+     "ratio": 0.8844
     }
    }
   },
@@ -2562,21 +2562,21 @@
    "signals": {
     "bgp": {
      "value": 3461,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 3461.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 790,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 785,
+     "value": 793,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 786,
      "spread": 10.378,
-     "ratio": 1.0064
+     "ratio": 1.0089
     },
     "merit-nt": {
      "value": 0,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.2,
      "spread": 0.297,
      "ratio": 0.0
@@ -2587,25 +2587,25 @@
    "name": "Italy",
    "signals": {
     "bgp": {
-     "value": 215061,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 215060,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 215062.0,
      "spread": 5.93,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 62845,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 62912,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 62842,
-     "spread": 94.886,
-     "ratio": 1.0
+     "spread": 93.404,
+     "ratio": 1.0011
     },
     "merit-nt": {
-     "value": 60.6,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 56.6,
+     "value": 61,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 56.8,
      "spread": 5.041,
-     "ratio": 1.0707
+     "ratio": 1.0739
     }
    }
   },
@@ -2614,24 +2614,24 @@
    "signals": {
     "bgp": {
      "value": 416,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 416.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 267,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 259,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 261,
      "spread": 4.448,
-     "ratio": 1.023
+     "ratio": 0.9923
     },
     "merit-nt": {
-     "value": 1.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1.4,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.2,
      "spread": 0.297,
-     "ratio": 1.0
+     "ratio": 1.1667
     }
    }
   },
@@ -2640,24 +2640,24 @@
    "signals": {
     "bgp": {
      "value": 1217,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1217.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 765,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 773,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 771,
      "spread": 2.965,
-     "ratio": 0.9922
+     "ratio": 1.0026
     },
     "merit-nt": {
-     "value": 1.8,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 2.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 2.4,
      "spread": 0.593,
-     "ratio": 0.75
+     "ratio": 0.9167
     }
    }
   },
@@ -2666,24 +2666,24 @@
    "signals": {
     "bgp": {
      "value": 2551,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 2551.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 888,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 907,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 894,
      "spread": 7.413,
-     "ratio": 0.9933
+     "ratio": 1.0145
     },
     "merit-nt": {
-     "value": 2.4,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 1.6,
-     "spread": 0.741,
-     "ratio": 1.5
+     "value": 2.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 1.8,
+     "spread": 0.89,
+     "ratio": 1.4444
     }
    }
   },
@@ -2692,24 +2692,24 @@
    "signals": {
     "bgp": {
      "value": 675784,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 675767.0,
-     "spread": 5.189,
+     "at": "2026-12-13T10:35:00Z",
+     "baseline": 675768.0,
+     "spread": 20.756,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 120879,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 121183,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 120609,
      "spread": 314.311,
-     "ratio": 1.0022
+     "ratio": 1.0048
     },
     "merit-nt": {
-     "value": 545.6,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 548.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 548.4,
      "spread": 4.744,
-     "ratio": 0.9949
+     "ratio": 0.9996
     }
    }
   },
@@ -2717,25 +2717,25 @@
    "name": "Kenya",
    "signals": {
     "bgp": {
-     "value": 19146,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 19148,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 19148.0,
      "spread": 0.0,
-     "ratio": 0.9999
+     "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 2470,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 2465,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 2477,
      "spread": 16.309,
-     "ratio": 0.9972
+     "ratio": 0.9952
     },
     "merit-nt": {
-     "value": 94,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 87.2,
+     "value": 94.8,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 88.1,
      "spread": 36.027,
-     "ratio": 1.078
+     "ratio": 1.076
     }
    }
   },
@@ -2744,24 +2744,24 @@
    "signals": {
     "bgp": {
      "value": 1127,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1127.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 342,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 345,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 343,
      "spread": 4.448,
-     "ratio": 0.9971
+     "ratio": 1.0058
     },
     "merit-nt": {
-     "value": 10.6,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 10.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 6.8,
      "spread": 2.076,
-     "ratio": 1.5588
+     "ratio": 1.5
     }
    }
   },
@@ -2770,24 +2770,24 @@
    "signals": {
     "bgp": {
      "value": 1775,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1775.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 832,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 835,
+     "value": 841,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 836,
      "spread": 7.413,
-     "ratio": 0.9964
+     "ratio": 1.006
     },
     "merit-nt": {
-     "value": 7,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 8.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 7.8,
      "spread": 1.483,
-     "ratio": 0.8974
+     "ratio": 1.1282
     }
    }
   },
@@ -2796,14 +2796,14 @@
    "signals": {
     "bgp": {
      "value": 49,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 49.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 15,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 15,
      "spread": 0.0,
      "ratio": 1.0
@@ -2815,14 +2815,14 @@
    "signals": {
     "bgp": {
      "value": 55,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 55.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 19,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 20,
      "spread": 0.0,
      "ratio": 0.95
@@ -2834,17 +2834,17 @@
    "signals": {
     "bgp": {
      "value": 132,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 132.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 57,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 60,
+     "value": 62,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 59,
      "spread": 1.483,
-     "ratio": 0.95
+     "ratio": 1.0508
     },
     "merit-nt": {
      "value": 0,
@@ -2860,14 +2860,14 @@
    "signals": {
     "bgp": {
      "value": 19,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 19.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 1,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 1,
      "spread": 0.0,
      "ratio": 1.0
@@ -2879,24 +2879,24 @@
    "signals": {
     "bgp": {
      "value": 433833,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 433833.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 268163,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 268249,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 267863,
-     "spread": 515.945,
-     "ratio": 1.0011
+     "spread": 508.532,
+     "ratio": 1.0014
     },
     "merit-nt": {
-     "value": 187.8,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 187.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 180.6,
      "spread": 7.413,
-     "ratio": 1.0399
+     "ratio": 1.0388
     }
    }
   },
@@ -2905,24 +2905,24 @@
    "signals": {
     "bgp": {
      "value": 6718,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 6718.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 859,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 878,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 857,
-     "spread": 10.378,
-     "ratio": 1.0023
+     "spread": 11.861,
+     "ratio": 1.0245
     },
     "merit-nt": {
-     "value": 1.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 1.6,
+     "value": 1.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 1.8,
      "spread": 0.593,
-     "ratio": 1.125
+     "ratio": 0.8889
     }
    }
   },
@@ -2931,16 +2931,16 @@
    "signals": {
     "bgp": {
      "value": 266,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 266.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 179,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 180,
-     "spread": 2.965,
+     "spread": 1.483,
      "ratio": 0.9944
     },
     "merit-nt": {
@@ -2957,24 +2957,24 @@
    "signals": {
     "bgp": {
      "value": 12521,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 12520.0,
      "spread": 0.0,
      "ratio": 1.0001
     },
     "ping-slash24": {
-     "value": 7121,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 7142,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 7129,
      "spread": 14.826,
-     "ratio": 0.9989
+     "ratio": 1.0018
     },
     "merit-nt": {
-     "value": 40,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 36.2,
-     "spread": 8.599,
-     "ratio": 1.105
+     "value": 42.8,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 36.6,
+     "spread": 8.896,
+     "ratio": 1.1694
     }
    }
   },
@@ -2983,24 +2983,24 @@
    "signals": {
     "bgp": {
      "value": 367,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 367.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 141,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 138,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 141,
      "spread": 2.965,
-     "ratio": 1.0
+     "ratio": 0.9787
     },
     "merit-nt": {
-     "value": 0.8,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.25,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.8,
      "spread": 0.297,
-     "ratio": 1.0
+     "ratio": 0.3125
     }
    }
   },
@@ -3008,25 +3008,25 @@
    "name": "Lebanon",
    "signals": {
     "bgp": {
-     "value": 2204,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 2210,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 2209.0,
      "spread": 0.0,
-     "ratio": 0.9977
+     "ratio": 1.0005
     },
     "ping-slash24": {
-     "value": 622,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 619,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 620,
      "spread": 5.93,
-     "ratio": 1.0032
+     "ratio": 0.9984
     },
     "merit-nt": {
-     "value": 8.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 4.5,
-     "spread": 2.52,
-     "ratio": 1.9556
+     "value": 7.2,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 4.8,
+     "spread": 2.669,
+     "ratio": 1.5
     }
    }
   },
@@ -3035,17 +3035,17 @@
    "signals": {
     "bgp": {
      "value": 77,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 77.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 24,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 26,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 26,
      "spread": 1.483,
-     "ratio": 0.9231
+     "ratio": 1.0
     },
     "merit-nt": {
      "value": 0,
@@ -3061,17 +3061,17 @@
    "signals": {
     "bgp": {
      "value": 438,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 438.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 182,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 181,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 181,
      "spread": 2.965,
-     "ratio": 1.0055
+     "ratio": 1.0
     }
    }
   },
@@ -3080,24 +3080,24 @@
    "signals": {
     "bgp": {
      "value": 2256,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 2256.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 559,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 560,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 561,
      "spread": 5.93,
-     "ratio": 0.9964
+     "ratio": 0.9982
     },
     "merit-nt": {
-     "value": 1.6,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 2.4,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.8,
      "spread": 1.186,
-     "ratio": 0.8889
+     "ratio": 1.3333
     }
    }
   },
@@ -3106,21 +3106,21 @@
    "signals": {
     "bgp": {
      "value": 177,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 177.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 45,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 50,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 49,
      "spread": 1.483,
-     "ratio": 0.9184
+     "ratio": 1.0204
     },
     "merit-nt": {
      "value": 0,
-     "at": "2026-12-13T08:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.0,
      "spread": 0.0,
      "ratio": null
@@ -3132,24 +3132,24 @@
    "signals": {
     "bgp": {
      "value": 526,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 526.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 54,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 53,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 53,
      "spread": 1.483,
-     "ratio": 1.0189
+     "ratio": 1.0
     },
     "merit-nt": {
-     "value": 1,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1.25,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.2,
      "spread": 0.297,
-     "ratio": 0.8333
+     "ratio": 1.0417
     }
    }
   },
@@ -3158,24 +3158,24 @@
    "signals": {
     "bgp": {
      "value": 10608,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 10611.0,
      "spread": 0.0,
      "ratio": 0.9997
     },
     "ping-slash24": {
-     "value": 4605,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 4611,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 4598,
      "spread": 22.239,
-     "ratio": 1.0015
+     "ratio": 1.0028
     },
     "merit-nt": {
-     "value": 4.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 3.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 3.4,
      "spread": 1.186,
-     "ratio": 1.2353
+     "ratio": 0.9412
     }
    }
   },
@@ -3184,24 +3184,24 @@
    "signals": {
     "bgp": {
      "value": 4902,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 4902.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 982,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 998,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 984,
      "spread": 8.896,
-     "ratio": 0.998
+     "ratio": 1.0142
     },
     "merit-nt": {
-     "value": 0,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.25,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.4,
      "spread": 0.297,
-     "ratio": 0.0
+     "ratio": 0.625
     }
    }
   },
@@ -3210,24 +3210,24 @@
    "signals": {
     "bgp": {
      "value": 7359,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 7359.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 4123,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 4114,
+     "value": 4103,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 4115,
      "spread": 14.826,
-     "ratio": 1.0022
+     "ratio": 0.9971
     },
     "merit-nt": {
-     "value": 9.6,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 9.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 11.0,
-     "spread": 2.965,
-     "ratio": 0.8727
+     "spread": 2.817,
+     "ratio": 0.8909
     }
    }
   },
@@ -3236,24 +3236,24 @@
    "signals": {
     "bgp": {
      "value": 1808,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1808.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 275,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 277,
      "spread": 4.448,
      "ratio": 0.9928
     },
     "merit-nt": {
-     "value": 3.4,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 3.6,
+     "value": 4.8,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 3.8,
      "spread": 1.186,
-     "ratio": 0.9444
+     "ratio": 1.2632
     }
    }
   },
@@ -3262,24 +3262,24 @@
    "signals": {
     "bgp": {
      "value": 48020,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 48020.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 9399,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 9402,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 9417,
      "spread": 14.826,
-     "ratio": 0.9981
+     "ratio": 0.9984
     },
     "merit-nt": {
-     "value": 100.4,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 112.2,
-     "spread": 17.346,
-     "ratio": 0.8948
+     "value": 108.4,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 110.9,
+     "spread": 16.457,
+     "ratio": 0.9775
     }
    }
   },
@@ -3288,17 +3288,17 @@
    "signals": {
     "bgp": {
      "value": 307,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 307.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 168,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 169,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 167,
      "spread": 1.483,
-     "ratio": 1.006
+     "ratio": 1.012
     }
    }
   },
@@ -3307,24 +3307,24 @@
    "signals": {
     "bgp": {
      "value": 4770,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 4770.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 3095,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 3096,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 3087,
-     "spread": 16.309,
-     "ratio": 1.0026
+     "spread": 14.826,
+     "ratio": 1.0029
     },
     "merit-nt": {
-     "value": 13.2,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 13.0,
-     "spread": 5.634,
-     "ratio": 1.0154
+     "value": 12.8,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 12.6,
+     "spread": 5.041,
+     "ratio": 1.0159
     }
    }
   },
@@ -3333,24 +3333,24 @@
    "signals": {
     "bgp": {
      "value": 804,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 804.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 327,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 328,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 335,
      "spread": 5.93,
-     "ratio": 0.9761
+     "ratio": 0.9791
     },
     "merit-nt": {
-     "value": 1,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.75,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.6,
      "spread": 0.297,
-     "ratio": 1.6667
+     "ratio": 1.25
     }
    }
   },
@@ -3359,24 +3359,24 @@
    "signals": {
     "bgp": {
      "value": 157,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 157.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 47,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 45,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 46,
      "spread": 1.483,
-     "ratio": 1.0217
+     "ratio": 0.9783
     },
     "merit-nt": {
-     "value": 1,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.8,
      "spread": 0.297,
-     "ratio": 1.25
+     "ratio": 1.0
     }
    }
   },
@@ -3385,24 +3385,24 @@
    "signals": {
     "bgp": {
      "value": 2597,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 2597.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 275,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 281,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 275,
      "spread": 2.965,
-     "ratio": 1.0
+     "ratio": 1.0218
     },
     "merit-nt": {
-     "value": 3.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 2.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.6,
      "spread": 0.593,
-     "ratio": 2.0
+     "ratio": 1.75
     }
    }
   },
@@ -3411,17 +3411,17 @@
    "signals": {
     "bgp": {
      "value": 44,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 44.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 16,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 15,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 16,
      "spread": 0.0,
-     "ratio": 1.0
+     "ratio": 0.9375
     }
    }
   },
@@ -3430,24 +3430,24 @@
    "signals": {
     "bgp": {
      "value": 2713,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 2713.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 1328,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 1315,
+     "value": 1329,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 1316,
      "spread": 13.343,
      "ratio": 1.0099
     },
     "merit-nt": {
-     "value": 1,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.0,
      "spread": 0.89,
-     "ratio": 1.0
+     "ratio": 0.6
     }
    }
   },
@@ -3456,24 +3456,24 @@
    "signals": {
     "bgp": {
      "value": 347,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 347.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 171,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 169,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 171,
      "spread": 1.483,
-     "ratio": 1.0
+     "ratio": 0.9883
     },
     "merit-nt": {
-     "value": 0.4,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.5,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.4,
      "spread": 0.297,
-     "ratio": 1.0
+     "ratio": 1.25
     }
    }
   },
@@ -3481,25 +3481,25 @@
    "name": "Myanmar",
    "signals": {
     "bgp": {
-     "value": 902,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 901,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 902.0,
      "spread": 0.0,
-     "ratio": 1.0
+     "ratio": 0.9989
     },
     "ping-slash24": {
-     "value": 330,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 332,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 329,
      "spread": 4.448,
-     "ratio": 1.003
+     "ratio": 1.0091
     },
     "merit-nt": {
-     "value": 125,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 104.9,
-     "spread": 30.542,
-     "ratio": 1.1916
+     "value": 140,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 105.4,
+     "spread": 31.283,
+     "ratio": 1.3283
     }
    }
   },
@@ -3508,24 +3508,24 @@
    "signals": {
     "bgp": {
      "value": 716,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 716.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 315,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 307,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 313,
      "spread": 2.965,
-     "ratio": 1.0064
+     "ratio": 0.9808
     },
     "merit-nt": {
-     "value": 1.75,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 2.0,
      "spread": 1.186,
-     "ratio": 0.875
+     "ratio": 1.0
     }
    }
   },
@@ -3534,24 +3534,24 @@
    "signals": {
     "bgp": {
      "value": 1473,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1473.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 842,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 830,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 826,
      "spread": 10.378,
-     "ratio": 1.0194
+     "ratio": 1.0048
     },
     "merit-nt": {
-     "value": 3.4,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 3.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 3.2,
      "spread": 0.593,
-     "ratio": 1.0625
+     "ratio": 1.0
     }
    }
   },
@@ -3560,14 +3560,14 @@
    "signals": {
     "bgp": {
      "value": 25,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 25.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 3,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 3,
      "spread": 0.0,
      "ratio": 1.0
@@ -3579,21 +3579,21 @@
    "signals": {
     "bgp": {
      "value": 1039,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1039.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 375,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 370,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 370,
      "spread": 4.448,
-     "ratio": 1.0135
+     "ratio": 1.0
     },
     "merit-nt": {
      "value": 0.8,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.4,
      "spread": 0.593,
      "ratio": 0.5714
@@ -3605,24 +3605,24 @@
    "signals": {
     "bgp": {
      "value": 210,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 210.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 65,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 64,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 64,
      "spread": 1.483,
-     "ratio": 1.0156
+     "ratio": 1.0
     },
     "merit-nt": {
-     "value": 1.4,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 2.4,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 2.0,
      "spread": 0.593,
-     "ratio": 0.7
+     "ratio": 1.2
     }
    }
   },
@@ -3631,14 +3631,14 @@
    "signals": {
     "bgp": {
      "value": 29,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 29.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 6,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 6,
      "spread": 0.0,
      "ratio": 1.0
@@ -3650,17 +3650,17 @@
    "signals": {
     "bgp": {
      "value": 2543,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 2543.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 751,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 739,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 743,
      "spread": 7.413,
-     "ratio": 1.0108
+     "ratio": 0.9946
     },
     "merit-nt": {
      "value": 0,
@@ -3676,24 +3676,24 @@
    "signals": {
     "bgp": {
      "value": 8922,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 8922.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 1265,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 1270,
+     "value": 1267,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 1269,
      "spread": 7.413,
-     "ratio": 0.9961
+     "ratio": 0.9984
     },
     "merit-nt": {
-     "value": 5.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 5.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 6.2,
      "spread": 0.89,
-     "ratio": 0.8387
+     "ratio": 0.9032
     }
    }
   },
@@ -3702,24 +3702,24 @@
    "signals": {
     "bgp": {
      "value": 388,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 388.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 143,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 142,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 144,
      "spread": 1.483,
-     "ratio": 0.9931
+     "ratio": 0.9861
     },
     "merit-nt": {
-     "value": 1.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.6,
      "spread": 0.593,
-     "ratio": 0.75
+     "ratio": 1.0
     }
    }
   },
@@ -3728,21 +3728,21 @@
    "signals": {
     "bgp": {
      "value": 951,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 951.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 107,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 108,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 111,
      "spread": 2.965,
-     "ratio": 0.964
+     "ratio": 0.973
     },
     "merit-nt": {
      "value": 0,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0,
      "spread": 0.0,
      "ratio": null
@@ -3754,24 +3754,24 @@
    "signals": {
     "bgp": {
      "value": 96583,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 96590.0,
      "spread": 4.448,
      "ratio": 0.9999
     },
     "ping-slash24": {
-     "value": 47310,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 47322,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 47295,
      "spread": 40.03,
-     "ratio": 1.0003
+     "ratio": 1.0006
     },
     "merit-nt": {
-     "value": 256.4,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 260.2,
-     "spread": 16.605,
-     "ratio": 0.9854
+     "value": 262.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 259.9,
+     "spread": 15.864,
+     "ratio": 1.0104
     }
    }
   },
@@ -3780,24 +3780,24 @@
    "signals": {
     "bgp": {
      "value": 26798,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 26798.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 7247,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 7283,
-     "spread": 252.042,
-     "ratio": 0.9951
+     "value": 7291,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 7280,
+     "spread": 253.525,
+     "ratio": 1.0015
     },
     "merit-nt": {
-     "value": 478.2,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 473.0,
-     "spread": 7.858,
-     "ratio": 1.011
+     "value": 475.8,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 473.1,
+     "spread": 7.413,
+     "ratio": 1.0057
     }
    }
   },
@@ -3806,24 +3806,24 @@
    "signals": {
     "bgp": {
      "value": 1884,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1884.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 496,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 497,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 490,
      "spread": 5.93,
-     "ratio": 1.0122
+     "ratio": 1.0143
     },
     "merit-nt": {
-     "value": 2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.4,
      "spread": 0.593,
-     "ratio": 1.4286
+     "ratio": 1.2857
     }
    }
   },
@@ -3832,17 +3832,17 @@
    "signals": {
     "bgp": {
      "value": 1648,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1648.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 440,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 444,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 443,
      "spread": 2.965,
-     "ratio": 0.9932
+     "ratio": 1.0023
     }
    }
   },
@@ -3851,22 +3851,22 @@
    "signals": {
     "bgp": {
      "value": 583,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 583.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 320,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 319,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 319,
      "spread": 2.965,
-     "ratio": 1.0031
+     "ratio": 1.0
     },
     "merit-nt": {
      "value": 0,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 0.0,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 0,
      "spread": 0.0,
      "ratio": null
     }
@@ -3877,21 +3877,21 @@
    "signals": {
     "bgp": {
      "value": 192,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 192.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 44,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 51,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 49,
      "spread": 1.483,
-     "ratio": 0.898
+     "ratio": 1.0408
     },
     "merit-nt": {
      "value": 1,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.2,
      "spread": 0.593,
      "ratio": 0.8333
@@ -3903,14 +3903,14 @@
    "signals": {
     "bgp": {
      "value": 28,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 28.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 7,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 7,
      "spread": 0.0,
      "ratio": 1.0
@@ -3921,25 +3921,25 @@
    "name": "Nigeria",
    "signals": {
     "bgp": {
-     "value": 9904,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 9908.0,
-     "spread": 81.543,
-     "ratio": 0.9996
+     "value": 9840,
+     "at": "2026-12-13T10:35:00Z",
+     "baseline": 9907.5,
+     "spread": 82.284,
+     "ratio": 0.9932
     },
     "ping-slash24": {
-     "value": 1609,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 1635,
-     "spread": 32.617,
-     "ratio": 0.9841
+     "value": 1626,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 1632,
+     "spread": 34.1,
+     "ratio": 0.9963
     },
     "merit-nt": {
-     "value": 62.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 55.8,
-     "spread": 20.312,
-     "ratio": 1.1254
+     "value": 74.2,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 56.8,
+     "spread": 20.608,
+     "ratio": 1.3063
     }
    }
   },
@@ -3948,24 +3948,24 @@
    "signals": {
     "bgp": {
      "value": 1498,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1498.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 320,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 326,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 326,
      "spread": 2.965,
-     "ratio": 0.9816
+     "ratio": 1.0
     },
     "merit-nt": {
-     "value": 0.75,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 1.225,
-     "spread": 0.63,
-     "ratio": 0.6122
+     "value": 1,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 1.2,
+     "spread": 0.593,
+     "ratio": 0.8333
     }
    }
   },
@@ -3973,25 +3973,25 @@
    "name": "Netherlands",
    "signals": {
     "bgp": {
-     "value": 185505,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 185508.5,
-     "spread": 5.189,
+     "value": 185500,
+     "at": "2026-12-13T10:35:00Z",
+     "baseline": 185507.0,
+     "spread": 5.93,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 66225,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 66179,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 66152,
      "spread": 84.508,
-     "ratio": 1.0011
+     "ratio": 1.0004
     },
     "merit-nt": {
-     "value": 68.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 72.69999999999999,
-     "spread": 10.23,
-     "ratio": 0.9464
+     "value": 70.4,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 73.0,
+     "spread": 10.082,
+     "ratio": 0.9644
     }
    }
   },
@@ -4000,24 +4000,24 @@
    "signals": {
     "bgp": {
      "value": 59293,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 59293.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 9744,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 9725,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 9723,
      "spread": 37.065,
-     "ratio": 1.0022
+     "ratio": 1.0002
     },
     "merit-nt": {
-     "value": 1.6,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.6,
      "spread": 0.593,
-     "ratio": 1.0
+     "ratio": 1.125
     }
    }
   },
@@ -4026,24 +4026,24 @@
    "signals": {
     "bgp": {
      "value": 2425,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 2425.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 850,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 849,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 850,
      "spread": 5.93,
-     "ratio": 1.0
+     "ratio": 0.9988
     },
     "merit-nt": {
-     "value": 26.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 30,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 33.4,
      "spread": 3.855,
-     "ratio": 0.7844
+     "ratio": 0.8982
     }
    }
   },
@@ -4052,17 +4052,17 @@
    "signals": {
     "bgp": {
      "value": 65,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 65.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 13,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 12,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 13,
      "spread": 0.0,
-     "ratio": 1.0
+     "ratio": 0.9231
     }
    }
   },
@@ -4071,14 +4071,14 @@
    "signals": {
     "bgp": {
      "value": 29,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 29.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 7,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 7,
      "spread": 0.0,
      "ratio": 1.0
@@ -4090,24 +4090,24 @@
    "signals": {
     "bgp": {
      "value": 20227,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 20227.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 3571,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 3578,
+     "value": 3599,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 3577,
      "spread": 17.791,
-     "ratio": 0.998
+     "ratio": 1.0062
     },
     "merit-nt": {
-     "value": 2.4,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 2.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 4.2,
      "spread": 1.186,
-     "ratio": 0.5714
+     "ratio": 0.619
     }
    }
   },
@@ -4116,24 +4116,24 @@
    "signals": {
     "bgp": {
      "value": 3988,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 3988.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 1683,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 1677,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 1682,
      "spread": 4.448,
-     "ratio": 1.0006
+     "ratio": 0.997
     },
     "merit-nt": {
-     "value": 19.6,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 14.3,
-     "spread": 2.224,
-     "ratio": 1.3706
+     "value": 15,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 14.4,
+     "spread": 2.076,
+     "ratio": 1.0417
     }
    }
   },
@@ -4142,24 +4142,24 @@
    "signals": {
     "bgp": {
      "value": 6984,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 6984.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 1975,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 1987,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 2003,
-     "spread": 19.274,
-     "ratio": 0.986
+     "spread": 20.756,
+     "ratio": 0.992
     },
     "merit-nt": {
-     "value": 6.4,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 4.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 9.2,
-     "spread": 2.076,
-     "ratio": 0.6957
+     "spread": 2.224,
+     "ratio": 0.5217
     }
    }
   },
@@ -4168,24 +4168,24 @@
    "signals": {
     "bgp": {
      "value": 13983,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 13984.0,
      "spread": 0.0,
      "ratio": 0.9999
     },
     "ping-slash24": {
-     "value": 3081,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 3073,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 3085,
      "spread": 11.861,
-     "ratio": 0.9987
+     "ratio": 0.9961
     },
     "merit-nt": {
-     "value": 5.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 10.9,
-     "spread": 2.224,
-     "ratio": 0.5321
+     "value": 7,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 10.8,
+     "spread": 2.372,
+     "ratio": 0.6481
     }
    }
   },
@@ -4194,17 +4194,17 @@
    "signals": {
     "bgp": {
      "value": 328,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 328.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 219,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 221,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 221,
      "spread": 1.483,
-     "ratio": 0.991
+     "ratio": 1.0
     }
    }
   },
@@ -4213,24 +4213,24 @@
    "signals": {
     "bgp": {
      "value": 306,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 306.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 110,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 118,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 114,
      "spread": 2.965,
-     "ratio": 0.9649
+     "ratio": 1.0351
     },
     "merit-nt": {
-     "value": 1,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.4,
      "spread": 0.519,
-     "ratio": 2.5
+     "ratio": 2.0
     }
    }
   },
@@ -4239,24 +4239,24 @@
    "signals": {
     "bgp": {
      "value": 26718,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 26718.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 7516,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 7486,
+     "value": 7439,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 7484,
      "spread": 16.309,
-     "ratio": 1.004
+     "ratio": 0.994
     },
     "merit-nt": {
-     "value": 82,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 63.3,
-     "spread": 30.838,
-     "ratio": 1.2954
+     "value": 102.8,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 64.7,
+     "spread": 30.097,
+     "ratio": 1.5889
     }
    }
   },
@@ -4265,24 +4265,24 @@
    "signals": {
     "bgp": {
      "value": 20920,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 20920.0,
      "spread": 2.965,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 6385,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 6386,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 6382,
-     "spread": 62.269,
-     "ratio": 1.0005
+     "spread": 60.787,
+     "ratio": 1.0006
     },
     "merit-nt": {
-     "value": 564.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 543.1,
-     "spread": 32.024,
-     "ratio": 1.04
+     "value": 571,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 543.7,
+     "spread": 31.283,
+     "ratio": 1.0502
     }
    }
   },
@@ -4290,25 +4290,25 @@
    "name": "Poland",
    "signals": {
     "bgp": {
-     "value": 77993,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 77991.5,
-     "spread": 6.672,
+     "value": 77994,
+     "at": "2026-12-13T10:35:00Z",
+     "baseline": 77992.0,
+     "spread": 5.93,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 27717,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 27681,
-     "spread": 80.06,
-     "ratio": 1.0013
+     "value": 27722,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 27679,
+     "spread": 74.13,
+     "ratio": 1.0016
     },
     "merit-nt": {
-     "value": 8.6,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 8.2,
-     "spread": 2.076,
-     "ratio": 1.0488
+     "value": 7.4,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 8.3,
+     "spread": 1.927,
+     "ratio": 0.8916
     }
    }
   },
@@ -4317,17 +4317,17 @@
    "signals": {
     "bgp": {
      "value": 55,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 55.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 21,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 22,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 21,
      "spread": 1.483,
-     "ratio": 1.0
+     "ratio": 1.0476
     }
    }
   },
@@ -4335,25 +4335,25 @@
    "name": "Puerto Rico",
    "signals": {
     "bgp": {
-     "value": 4501,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 4503,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 4502.0,
      "spread": 0.0,
-     "ratio": 0.9998
+     "ratio": 1.0002
     },
     "ping-slash24": {
-     "value": 1205,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 1184,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 1202,
      "spread": 8.896,
-     "ratio": 1.0025
+     "ratio": 0.985
     },
     "merit-nt": {
-     "value": 4.8,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 3.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 3.2,
      "spread": 0.593,
-     "ratio": 1.5
+     "ratio": 1.0
     }
    }
   },
@@ -4362,24 +4362,24 @@
    "signals": {
     "bgp": {
      "value": 3110,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 3111.0,
      "spread": 0.0,
      "ratio": 0.9997
     },
     "ping-slash24": {
-     "value": 1442,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 1443,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 1443,
-     "spread": 10.378,
-     "ratio": 0.9993
+     "spread": 8.896,
+     "ratio": 1.0
     },
     "merit-nt": {
-     "value": 17.4,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 16.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 21.6,
      "spread": 2.669,
-     "ratio": 0.8056
+     "ratio": 0.7685
     }
    }
   },
@@ -4388,24 +4388,24 @@
    "signals": {
     "bgp": {
      "value": 26872,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 26873.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 9807,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 9813,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 9797,
-     "spread": 34.1,
-     "ratio": 1.001
+     "spread": 32.617,
+     "ratio": 1.0016
     },
     "merit-nt": {
-     "value": 44,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 38.7,
-     "spread": 3.706,
-     "ratio": 1.137
+     "value": 42.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 38.8,
+     "spread": 3.855,
+     "ratio": 1.0979
     }
    }
   },
@@ -4414,14 +4414,14 @@
    "signals": {
     "bgp": {
      "value": 53,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 53.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 20,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 20,
      "spread": 0.0,
      "ratio": 1.0
@@ -4433,24 +4433,24 @@
    "signals": {
     "bgp": {
      "value": 4611,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 4611.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 1498,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 1427,
-     "spread": 81.543,
-     "ratio": 1.0498
+     "value": 1478,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 1430,
+     "spread": 80.06,
+     "ratio": 1.0336
     },
     "merit-nt": {
-     "value": 15.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 16.4,
-     "spread": 2.076,
-     "ratio": 0.9634
+     "value": 16.8,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 16.2,
+     "spread": 1.779,
+     "ratio": 1.037
     }
    }
   },
@@ -4459,24 +4459,24 @@
    "signals": {
     "bgp": {
      "value": 5287,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 5287.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 1474,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 1475,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 1479,
      "spread": 8.896,
-     "ratio": 0.9966
+     "ratio": 0.9973
     },
     "merit-nt": {
-     "value": 11.6,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 12.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 11.0,
      "spread": 2.076,
-     "ratio": 1.0545
+     "ratio": 1.1091
     }
    }
   },
@@ -4485,24 +4485,24 @@
    "signals": {
     "bgp": {
      "value": 2467,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 2467.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 667,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 683,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 679,
-     "spread": 7.413,
-     "ratio": 0.9823
+     "spread": 8.896,
+     "ratio": 1.0059
     },
     "merit-nt": {
-     "value": 10.6,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 10.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 10.0,
      "spread": 1.186,
-     "ratio": 1.06
+     "ratio": 1.02
     }
    }
   },
@@ -4511,24 +4511,24 @@
    "signals": {
     "bgp": {
      "value": 27494,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 27495.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 10512,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 10604,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 10543,
      "spread": 28.169,
-     "ratio": 0.9971
+     "ratio": 1.0058
     },
     "merit-nt": {
-     "value": 7.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 12.8,
-     "spread": 2.669,
-     "ratio": 0.6094
+     "value": 11.2,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 12.7,
+     "spread": 2.817,
+     "ratio": 0.8819
     }
    }
   },
@@ -4536,25 +4536,25 @@
    "name": "Serbia",
    "signals": {
     "bgp": {
-     "value": 9127,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 9128,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 9128.0,
      "spread": 0.0,
-     "ratio": 0.9999
+     "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 2672,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 2691,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 2686,
      "spread": 11.861,
-     "ratio": 0.9948
+     "ratio": 1.0019
     },
     "merit-nt": {
-     "value": 6.6,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 7.0,
+     "value": 8.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 7.2,
      "spread": 1.483,
-     "ratio": 0.9429
+     "ratio": 1.1944
     }
    }
   },
@@ -4562,25 +4562,25 @@
    "name": "Russian Federation",
    "signals": {
     "bgp": {
-     "value": 170994,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 171006.0,
+     "value": 170993,
+     "at": "2026-12-13T10:35:00Z",
+     "baseline": 171005.5,
      "spread": 3.706,
      "ratio": 0.9999
     },
     "ping-slash24": {
-     "value": 92195,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 91887,
-     "spread": 373.615,
-     "ratio": 1.0034
+     "value": 92063,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 91925,
+     "spread": 354.341,
+     "ratio": 1.0015
     },
     "merit-nt": {
-     "value": 68.2,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 68.69999999999999,
-     "spread": 3.41,
-     "ratio": 0.9927
+     "value": 67.2,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 68.8,
+     "spread": 3.262,
+     "ratio": 0.9767
     }
    }
   },
@@ -4589,24 +4589,24 @@
    "signals": {
     "bgp": {
      "value": 1175,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1175.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 320,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 316,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 316,
      "spread": 4.448,
-     "ratio": 1.0127
+     "ratio": 1.0
     },
     "merit-nt": {
-     "value": 0,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.25,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.2,
      "spread": 0.297,
-     "ratio": 0.0
+     "ratio": 1.25
     }
    }
   },
@@ -4615,17 +4615,17 @@
    "signals": {
     "bgp": {
      "value": 57506,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 57503.0,
      "spread": 0.0,
      "ratio": 1.0001
     },
     "ping-slash24": {
-     "value": 7194,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 7181,
-     "spread": 17.791,
-     "ratio": 1.0018
+     "value": 7187,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 7182,
+     "spread": 19.274,
+     "ratio": 1.0007
     }
    }
   },
@@ -4634,17 +4634,17 @@
    "signals": {
     "bgp": {
      "value": 97,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 97.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 31,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 28,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 29,
      "spread": 1.483,
-     "ratio": 1.069
+     "ratio": 0.9655
     },
     "merit-nt": {
      "value": 0,
@@ -4660,22 +4660,22 @@
    "signals": {
     "bgp": {
      "value": 517,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 517.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 94,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 96,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 94,
      "spread": 1.483,
-     "ratio": 1.0
+     "ratio": 1.0213
     },
     "merit-nt": {
-     "value": 0,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 0,
+     "value": 1.25,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 0.0,
      "spread": 0.0,
      "ratio": null
     }
@@ -4686,24 +4686,24 @@
    "signals": {
     "bgp": {
      "value": 3113,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 3113.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 117,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 113,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 116,
      "spread": 1.483,
-     "ratio": 1.0086
+     "ratio": 0.9741
     },
     "merit-nt": {
-     "value": 1.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.0,
      "spread": 0.297,
-     "ratio": 1.2
+     "ratio": 1.8
     }
    }
   },
@@ -4712,24 +4712,24 @@
    "signals": {
     "bgp": {
      "value": 108553,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 108556.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 26993,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 27079,
-     "spread": 117.125,
-     "ratio": 0.9968
+     "value": 27093,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 27076,
+     "spread": 118.608,
+     "ratio": 1.0006
     },
     "merit-nt": {
-     "value": 1.8,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1.2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 2.4,
      "spread": 0.89,
-     "ratio": 0.75
+     "ratio": 0.5
     }
    }
   },
@@ -4738,24 +4738,24 @@
    "signals": {
     "bgp": {
      "value": 73696,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 73695.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 24678,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 24695,
-     "spread": 57.821,
-     "ratio": 0.9993
+     "value": 24834,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 24700,
+     "spread": 54.856,
+     "ratio": 1.0054
     },
     "merit-nt": {
-     "value": 57.4,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 63.9,
-     "spread": 5.486,
-     "ratio": 0.8983
+     "value": 58,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 63.4,
+     "spread": 5.634,
+     "ratio": 0.9148
     }
    }
   },
@@ -4764,14 +4764,14 @@
    "signals": {
     "bgp": {
      "value": 12,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 12.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 2,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 2,
      "spread": 0.0,
      "ratio": 1.0
@@ -4783,24 +4783,24 @@
    "signals": {
     "bgp": {
      "value": 10274,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 10274.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 3672,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 3686,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 3686,
      "spread": 22.239,
-     "ratio": 0.9962
+     "ratio": 1.0
     },
     "merit-nt": {
-     "value": 1,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 2.0,
-     "spread": 0.89,
-     "ratio": 0.5
+     "value": 0.75,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 1.9,
+     "spread": 1.038,
+     "ratio": 0.3947
     }
    }
   },
@@ -4809,24 +4809,24 @@
    "signals": {
     "bgp": {
      "value": 11169,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 11169.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 4755,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 4737,
+     "value": 4728,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 4738,
      "spread": 20.756,
-     "ratio": 1.0038
+     "ratio": 0.9979
     },
     "merit-nt": {
-     "value": 1.4,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.6,
      "spread": 0.593,
-     "ratio": 0.875
+     "ratio": 0.375
     }
    }
   },
@@ -4835,24 +4835,24 @@
    "signals": {
     "bgp": {
      "value": 304,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 304.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 55,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 54,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 53,
      "spread": 1.483,
-     "ratio": 1.0377
+     "ratio": 1.0189
     },
     "merit-nt": {
-     "value": 0.4,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.2,
      "spread": 0.297,
-     "ratio": 0.3333
+     "ratio": 0.5
     }
    }
   },
@@ -4861,17 +4861,17 @@
    "signals": {
     "bgp": {
      "value": 159,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 159.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 65,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 63,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 64,
      "spread": 1.483,
-     "ratio": 1.0156
+     "ratio": 0.9844
     }
    }
   },
@@ -4880,24 +4880,24 @@
    "signals": {
     "bgp": {
      "value": 1629,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1629.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 911,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 921,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 918,
      "spread": 4.448,
-     "ratio": 0.9924
+     "ratio": 1.0033
     },
     "merit-nt": {
-     "value": 7.6,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 14.6,
-     "spread": 4.151,
-     "ratio": 0.5205
+     "value": 12.4,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 14.5,
+     "spread": 4.003,
+     "ratio": 0.8552
     }
    }
   },
@@ -4906,24 +4906,24 @@
    "signals": {
     "bgp": {
      "value": 197,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 197.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 65,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 62,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 65,
      "spread": 1.483,
-     "ratio": 1.0
+     "ratio": 0.9538
     },
     "merit-nt": {
-     "value": 0.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 0.45,
-     "spread": 0.482,
-     "ratio": 1.7778
+     "value": 1.2,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 0.55,
+     "spread": 0.519,
+     "ratio": 2.1818
     }
    }
   },
@@ -4932,21 +4932,21 @@
    "signals": {
     "bgp": {
      "value": 356,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 356.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 25,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 25,
      "spread": 1.483,
      "ratio": 1.0
     },
     "merit-nt": {
      "value": 0,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.2,
      "spread": 0.297,
      "ratio": 0.0
@@ -4958,14 +4958,14 @@
    "signals": {
     "bgp": {
      "value": 108,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 108.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 52,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 51,
      "spread": 1.483,
      "ratio": 1.0196
@@ -4977,21 +4977,21 @@
    "signals": {
     "bgp": {
      "value": 83,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 83.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 36,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 36,
      "spread": 0.0,
      "ratio": 1.0
     },
     "merit-nt": {
      "value": 0,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.4,
      "spread": 0.297,
      "ratio": 0.0
@@ -5003,24 +5003,24 @@
    "signals": {
     "bgp": {
      "value": 2285,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 2285.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 575,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 599,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 594,
      "spread": 7.413,
-     "ratio": 0.968
+     "ratio": 1.0084
     },
     "merit-nt": {
-     "value": 4.8,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 6.4,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 8.6,
      "spread": 1.779,
-     "ratio": 0.5581
+     "ratio": 0.7442
     }
    }
   },
@@ -5029,17 +5029,17 @@
    "signals": {
     "bgp": {
      "value": 119,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 119.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 59,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 62,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 60,
      "spread": 1.483,
-     "ratio": 0.9833
+     "ratio": 1.0333
     },
     "merit-nt": {
      "value": 0,
@@ -5055,24 +5055,24 @@
    "signals": {
     "bgp": {
      "value": 4653,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 4673.0,
      "spread": 0.0,
      "ratio": 0.9957
     },
     "ping-slash24": {
-     "value": 595,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 594,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 595,
-     "spread": 13.343,
-     "ratio": 1.0
+     "spread": 11.861,
+     "ratio": 0.9983
     },
     "merit-nt": {
-     "value": 7.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 7.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 5.4,
      "spread": 1.483,
-     "ratio": 1.3333
+     "ratio": 1.4444
     }
    }
   },
@@ -5081,14 +5081,14 @@
    "signals": {
     "bgp": {
      "value": 260,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 260.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 104,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 100,
      "spread": 2.965,
      "ratio": 1.04
@@ -5107,17 +5107,17 @@
    "signals": {
     "bgp": {
      "value": 90,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 90.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 41,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 42,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 41,
      "spread": 1.483,
-     "ratio": 1.0
+     "ratio": 1.0244
     }
    }
   },
@@ -5126,17 +5126,17 @@
    "signals": {
     "bgp": {
      "value": 85,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 85.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 35,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 37,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 36,
      "spread": 1.483,
-     "ratio": 0.9722
+     "ratio": 1.0278
     },
     "merit-nt": {
      "value": 0,
@@ -5152,24 +5152,24 @@
    "signals": {
     "bgp": {
      "value": 1095,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1095.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 139,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 137,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 137,
      "spread": 1.483,
-     "ratio": 1.0146
+     "ratio": 1.0
     },
     "merit-nt": {
-     "value": 9.4,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 9.8,
+     "value": 11,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 9.6,
      "spread": 1.483,
-     "ratio": 0.9592
+     "ratio": 1.1458
     }
    }
   },
@@ -5177,25 +5177,25 @@
    "name": "Thailand",
    "signals": {
     "bgp": {
-     "value": 35798,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 35799,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 35799.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 11406,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 11409,
+     "value": 11342,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 11407,
      "spread": 54.856,
-     "ratio": 0.9997
+     "ratio": 0.9943
     },
     "merit-nt": {
-     "value": 91.4,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 118.5,
-     "spread": 8.451,
-     "ratio": 0.7713
+     "value": 124,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 118.4,
+     "spread": 8.896,
+     "ratio": 1.0473
     }
    }
   },
@@ -5204,24 +5204,24 @@
    "signals": {
     "bgp": {
      "value": 358,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 358.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 134,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 129,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 134,
      "spread": 2.965,
-     "ratio": 1.0
+     "ratio": 0.9627
     },
     "merit-nt": {
-     "value": 4.6,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 4.4,
      "spread": 1.779,
-     "ratio": 1.0455
+     "ratio": 1.3636
     }
    }
   },
@@ -5230,14 +5230,14 @@
    "signals": {
     "bgp": {
      "value": 34,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 34.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 6,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 6,
      "spread": 0.0,
      "ratio": 1.0
@@ -5249,17 +5249,17 @@
    "signals": {
     "bgp": {
      "value": 108,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 108.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 38,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 40,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 40,
      "spread": 1.483,
-     "ratio": 0.95
+     "ratio": 1.0
     },
     "merit-nt": {
      "value": 0,
@@ -5275,24 +5275,24 @@
    "signals": {
     "bgp": {
      "value": 154,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 154.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 62,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 65,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 65,
      "spread": 1.483,
-     "ratio": 0.9538
+     "ratio": 1.0
     },
     "merit-nt": {
-     "value": 0,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 0.25,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 0.2,
      "spread": 0.297,
-     "ratio": 0.0
+     "ratio": 1.25
     }
    }
   },
@@ -5301,24 +5301,24 @@
    "signals": {
     "bgp": {
      "value": 28972,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 28972.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 3835,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 3862,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 3854,
      "spread": 17.791,
-     "ratio": 0.9951
+     "ratio": 1.0021
     },
     "merit-nt": {
-     "value": 134.4,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 158.6,
-     "spread": 16.605,
-     "ratio": 0.8474
+     "value": 139.4,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 158.2,
+     "spread": 17.198,
+     "ratio": 0.8812
     }
    }
   },
@@ -5327,17 +5327,17 @@
    "signals": {
     "bgp": {
      "value": 74,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 74.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 18,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 20,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 19,
      "spread": 1.483,
-     "ratio": 0.9474
+     "ratio": 1.0526
     }
    }
   },
@@ -5345,25 +5345,25 @@
    "name": "Turkey",
    "signals": {
     "bgp": {
-     "value": 63694,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 63695,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 63706.0,
      "spread": 1.483,
      "ratio": 0.9998
     },
     "ping-slash24": {
-     "value": 9277,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 9291,
-     "spread": 80.06,
-     "ratio": 0.9985
+     "value": 9363,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 9289,
+     "spread": 77.095,
+     "ratio": 1.008
     },
     "merit-nt": {
-     "value": 37.4,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 40.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 38.2,
      "spread": 4.151,
-     "ratio": 0.9791
+     "ratio": 1.0628
     }
    }
   },
@@ -5372,24 +5372,24 @@
    "signals": {
     "bgp": {
      "value": 2105,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 2105.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 828,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 834,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 820,
      "spread": 7.413,
-     "ratio": 1.0098
+     "ratio": 1.0171
     },
     "merit-nt": {
-     "value": 2.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 2,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 2.0,
      "spread": 0.593,
-     "ratio": 1.1
+     "ratio": 1.0
     }
    }
   },
@@ -5398,14 +5398,14 @@
    "signals": {
     "bgp": {
      "value": 76,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 76.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 7,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 7,
      "spread": 0.0,
      "ratio": 1.0
@@ -5417,24 +5417,24 @@
    "signals": {
     "bgp": {
      "value": 136327,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 136325.0,
      "spread": 1.483,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 30778,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 30717,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 30452,
      "spread": 256.49,
-     "ratio": 1.0107
+     "ratio": 1.0087
     },
     "merit-nt": {
-     "value": 78.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 72.2,
-     "spread": 8.303,
-     "ratio": 1.0914
+     "value": 80.2,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 72.4,
+     "spread": 8.451,
+     "ratio": 1.1077
     }
    }
   },
@@ -5443,24 +5443,24 @@
    "signals": {
     "bgp": {
      "value": 2677,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 2677.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 748,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 738,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 745,
      "spread": 7.413,
-     "ratio": 1.004
+     "ratio": 0.9906
     },
     "merit-nt": {
-     "value": 1.8,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 1.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 2.2,
      "spread": 1.186,
-     "ratio": 0.8182
+     "ratio": 0.7273
     }
    }
   },
@@ -5468,25 +5468,25 @@
    "name": "Ukraine",
    "signals": {
     "bgp": {
-     "value": 35181,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 35177,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 35156.0,
      "spread": 20.756,
-     "ratio": 1.0007
+     "ratio": 1.0006
     },
     "ping-slash24": {
-     "value": 16101,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 15994,
-     "spread": 201.634,
-     "ratio": 1.0067
+     "value": 16017,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 16009,
+     "spread": 203.116,
+     "ratio": 1.0005
     },
     "merit-nt": {
-     "value": 588.6,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 551.5,
-     "spread": 67.607,
-     "ratio": 1.0673
+     "value": 608,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 554.2,
+     "spread": 66.569,
+     "ratio": 1.0971
     }
    }
   },
@@ -5494,25 +5494,25 @@
    "name": "Uganda",
    "signals": {
     "bgp": {
-     "value": 3600,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 3602,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 3594.0,
      "spread": 1.483,
-     "ratio": 1.0017
+     "ratio": 1.0022
     },
     "ping-slash24": {
-     "value": 551,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 549,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 552,
      "spread": 5.93,
-     "ratio": 0.9982
+     "ratio": 0.9946
     },
     "merit-nt": {
-     "value": 2.4,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 3.6,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.8,
      "spread": 0.89,
-     "ratio": 1.3333
+     "ratio": 2.0
     }
    }
   },
@@ -5520,25 +5520,25 @@
    "name": "United States",
    "signals": {
     "bgp": {
-     "value": 4906564,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 4906511,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 4906592.0,
-     "spread": 74.871,
+     "spread": 69.682,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 785348,
-     "at": "2026-12-13T10:20:00Z",
-     "baseline": 785943,
-     "spread": 1169.771,
-     "ratio": 0.9992
+     "value": 785499,
+     "at": "2026-12-13T10:50:00Z",
+     "baseline": 785927,
+     "spread": 1177.184,
+     "ratio": 0.9995
     },
     "merit-nt": {
-     "value": 4547.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 4173.799999999999,
-     "spread": 259.603,
-     "ratio": 1.0896
+     "value": 4354.6,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 4183.2,
+     "spread": 269.833,
+     "ratio": 1.041
     }
    }
   },
@@ -5547,24 +5547,24 @@
    "signals": {
     "bgp": {
      "value": 9702,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 9702.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 4477,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 4467,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 4483,
-     "spread": 22.239,
-     "ratio": 0.9987
+     "spread": 20.756,
+     "ratio": 0.9964
     },
     "merit-nt": {
-     "value": 14.6,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 16.0,
-     "spread": 2.669,
-     "ratio": 0.9125
+     "value": 12.8,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 15.9,
+     "spread": 2.52,
+     "ratio": 0.805
     }
    }
   },
@@ -5573,24 +5573,24 @@
    "signals": {
     "bgp": {
      "value": 1388,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 1388.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 693,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 678,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 669,
      "spread": 5.93,
-     "ratio": 1.0359
+     "ratio": 1.0135
     },
     "merit-nt": {
-     "value": 55.4,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 54.1,
+     "value": 52.2,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 54.6,
      "spread": 10.378,
-     "ratio": 1.024
+     "ratio": 0.956
     }
    }
   },
@@ -5599,17 +5599,17 @@
    "signals": {
     "bgp": {
      "value": 122,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 122.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 9,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 10,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 9,
      "spread": 1.483,
-     "ratio": 1.0
+     "ratio": 1.1111
     }
    }
   },
@@ -5618,17 +5618,17 @@
    "signals": {
     "bgp": {
      "value": 153,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 153.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 24,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 23,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 24,
      "spread": 1.483,
-     "ratio": 1.0
+     "ratio": 0.9583
     }
    }
   },
@@ -5636,25 +5636,25 @@
    "name": "Venezuela",
    "signals": {
     "bgp": {
-     "value": 25570,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 25571,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 25570.0,
      "spread": 4.448,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 8403,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 8440,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 8166,
-     "spread": 200.151,
-     "ratio": 1.029
+     "spread": 206.081,
+     "ratio": 1.0336
     },
     "merit-nt": {
-     "value": 110.8,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 127.9,
-     "spread": 14.826,
-     "ratio": 0.8663
+     "value": 124.2,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 127.6,
+     "spread": 15.419,
+     "ratio": 0.9734
     }
    }
   },
@@ -5663,17 +5663,17 @@
    "signals": {
     "bgp": {
      "value": 155,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 155.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 71,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 73,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 71,
      "spread": 1.483,
-     "ratio": 1.0
+     "ratio": 1.0282
     },
     "merit-nt": {
      "value": 0,
@@ -5689,22 +5689,22 @@
    "signals": {
     "bgp": {
      "value": 581,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 581.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 134,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 134,
      "spread": 4.448,
      "ratio": 1.0
     },
     "merit-nt": {
      "value": 1,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 1.0,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 1,
      "spread": 0.0,
      "ratio": 1.0
     }
@@ -5715,24 +5715,24 @@
    "signals": {
     "bgp": {
      "value": 63634,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 63633.0,
      "spread": 2.965,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 34362,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 34405,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 34326,
      "spread": 78.578,
-     "ratio": 1.001
+     "ratio": 1.0023
     },
     "merit-nt": {
-     "value": 80.2,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 75.0,
+     "value": 78.8,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 74.6,
      "spread": 9.192,
-     "ratio": 1.0693
+     "ratio": 1.0563
     }
    }
   },
@@ -5741,24 +5741,24 @@
    "signals": {
     "bgp": {
      "value": 95,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 95.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 27,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 28,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 27,
      "spread": 1.483,
-     "ratio": 1.0
+     "ratio": 1.037
     },
     "merit-nt": {
-     "value": 0.25,
-     "at": "2026-12-13T08:55:00Z",
-     "baseline": 0.0,
-     "spread": 0.0,
-     "ratio": null
+     "value": 0,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 0.2,
+     "spread": 0.297,
+     "ratio": 0.0
     }
    }
   },
@@ -5767,17 +5767,17 @@
    "signals": {
     "bgp": {
      "value": 37,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 37.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 11,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 12,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 11,
      "spread": 0.0,
-     "ratio": 1.0
+     "ratio": 1.0909
     }
    }
   },
@@ -5786,17 +5786,17 @@
    "signals": {
     "bgp": {
      "value": 111,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 111.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 30,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 32,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 31,
      "spread": 1.483,
-     "ratio": 0.9677
+     "ratio": 1.0323
     },
     "merit-nt": {
      "value": 0,
@@ -5812,22 +5812,22 @@
    "signals": {
     "bgp": {
      "value": 955,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 955.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 21,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 19,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 20,
      "spread": 1.483,
-     "ratio": 1.05
+     "ratio": 0.95
     },
     "merit-nt": {
      "value": 0,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 0,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 0.0,
      "spread": 0.0,
      "ratio": null
     }
@@ -5838,22 +5838,22 @@
    "signals": {
     "bgp": {
      "value": 148,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 148.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
      "value": 14,
-     "at": "2026-12-13T10:20:00Z",
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 14,
      "spread": 1.483,
      "ratio": 1.0
     },
     "merit-nt": {
      "value": 0,
-     "at": "2026-12-13T09:55:00Z",
-     "baseline": 0,
+     "at": "2026-12-13T10:55:00Z",
+     "baseline": 0.0,
      "spread": 0.0,
      "ratio": null
     }
@@ -5863,25 +5863,25 @@
    "name": "South Africa",
    "signals": {
     "bgp": {
-     "value": 97318,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 97317,
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 97317.0,
      "spread": 1.483,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 15091,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 15110,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 15080,
-     "spread": 62.269,
-     "ratio": 1.0007
+     "spread": 54.856,
+     "ratio": 1.002
     },
     "merit-nt": {
-     "value": 143.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 156,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 147.8,
-     "spread": 31.728,
-     "ratio": 0.9689
+     "spread": 31.135,
+     "ratio": 1.0555
     }
    }
   },
@@ -5890,24 +5890,24 @@
    "signals": {
     "bgp": {
      "value": 3618,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 3618.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 284,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 290,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 286,
      "spread": 4.448,
-     "ratio": 0.993
+     "ratio": 1.014
     },
     "merit-nt": {
-     "value": 0.8,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 2.8,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 1.0,
      "spread": 0.593,
-     "ratio": 0.8
+     "ratio": 2.8
     }
    }
   },
@@ -5916,24 +5916,24 @@
    "signals": {
     "bgp": {
      "value": 968,
-     "at": "2026-12-13T09:55:00Z",
+     "at": "2026-12-13T10:35:00Z",
      "baseline": 968.0,
      "spread": 0.0,
      "ratio": 1.0
     },
     "ping-slash24": {
-     "value": 440,
-     "at": "2026-12-13T10:20:00Z",
+     "value": 419,
+     "at": "2026-12-13T10:50:00Z",
      "baseline": 434,
      "spread": 5.93,
-     "ratio": 1.0138
+     "ratio": 0.9654
     },
     "merit-nt": {
-     "value": 2.2,
-     "at": "2026-12-13T09:55:00Z",
+     "value": 3,
+     "at": "2026-12-13T10:55:00Z",
      "baseline": 2.4,
-     "spread": 0.89,
-     "ratio": 0.9167
+     "spread": 0.741,
+     "ratio": 1.25
     }
    }
   }
