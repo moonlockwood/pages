@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What makes four objects? · Six channels and a change of arithmetic</title>
+<style>
+:root{--paper:#fffef9;--ink:#152e32;--muted:#485f61;--a:#066863;--b:#a74423;--rule:#cdd6d0;--pale:#eff4f0;--warm:#fbefe5;--mono:Consolas,"Courier New",monospace;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#e9ede9;color:var(--ink);font:17px/1.55 "Segoe UI",Arial,sans-serif}
+button,select{font:inherit;color:inherit;border:1px solid #a1afaa;background:var(--paper);border-radius:6px;cursor:pointer;padding:.35em .7em;min-height:39px}
+button:hover,select:hover{border-color:var(--a);background:var(--pale)}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #268cc1;outline-offset:3px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}a{color:var(--a);text-underline-offset:.19em;text-decoration-thickness:1px}
+header{display:flex;max-width:950px;align-items:center;margin:auto;padding:18px 12px;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}nav a{color:var(--ink);text-decoration:none}nav a:hover{text-decoration:underline}
+section{max-width:950px;margin:0 auto 26px;background:var(--paper);padding:42px clamp(20px,6.2vw,80px) 40px;box-shadow:0 5px 20px #102e310a}
+.top,footer{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:12px;border-bottom:1px solid var(--ink);margin-bottom:26px}
+.meta,.top,footer,.tag{font:600 13px/1.35 var(--mono);letter-spacing:.095em;text-transform:uppercase;color:var(--a)}
+.top span:last-child,footer span:last-child{color:var(--muted);white-space:nowrap}
+footer{border:0;border-top:1px solid var(--rule);padding:14px 0 0;margin:30px 0 0;font-size:12px}
+h1,h2,h3,p,figure{margin:0}h1,h2{font:400 clamp(35px,5.5vw,58px)/1.07 var(--serif);letter-spacing:-.038em;margin:0 0 16px}
+h2{font-size:clamp(31px,4.4vw,45px)}h3{font-size:1.05em;margin:22px 0 5px;font-weight:650}
+p+p{margin-top:.7em}.lead{font:normal 1.27em/1.42 var(--serif);color:#23464a;margin:0 0 20px}.math,em{font-family:var(--serif)}.math{font-size:1.12em}.formula{padding:12px 0;text-align:center;font:normal 1.23em/1.5 var(--serif)}
+sub,sup{line-height:0}code,.code{font:1em var(--mono);font-variant-numeric:tabular-nums}.small,figcaption,.sources{font-size:.88em;line-height:1.45;color:var(--muted)}
+figcaption{margin:12px 0 0}figure{margin:18px 0 20px}.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;font-size:.92em}
+.controls label{font-weight:600;margin-right:5px}.controls .group{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.plate{background:var(--pale);padding:16px 18px;border-radius:6px;min-width:0}.alt{background:var(--warm)}.alt .tag,.rust{color:var(--b)}
+svg{display:block;width:100%;max-height:255px;margin:auto}svg text{font-family:var(--mono)}
+.pattern{display:flex;justify-content:center;gap:6px;font:600 20px/1.25 var(--mono);letter-spacing:.025em}.pattern span{padding:2px 5px;color:var(--muted)}
+.pattern .on{color:white;background:var(--a);border-radius:3px}.alt .on{background:var(--b)}
+.plate .tag{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}.callout{margin:18px 0 0;padding:3px 0 3px 17px;border-left:3px solid var(--a)}
+.words{display:flex;gap:5px 16px;flex-wrap:wrap;font:normal 16px/1.5 var(--mono);margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.927em;line-height:1.43}td,th{padding:9px 7px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}th{font-weight:600;background:var(--pale)}
+td:first-child,th:first-child{padding-left:10px}.tablewrap{overflow-x:auto;margin:14px 0}
+.steps{padding-left:1.3em;margin:.7em 0}li+li{margin-top:.45em}li::marker{color:var(--a);font-weight:600}
+.grouping{border-block:1px solid var(--rule);padding:8px 0;margin:14px 0}.grouping .controls{margin:4px 0}
+.matrices{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:13px 0}.matrices .plate{padding:14px}.matrices svg{max-height:226px;margin:5px auto}.readout{font-size:.95em;line-height:1.4}.readout strong{font-size:1.2em;font-variant-numeric:tabular-nums}
+#verdict{font-weight:600}.sources{list-style:none;padding:0;margin:7px 0 0}.sources li{padding-left:36px;position:relative}.sources b{position:absolute;left:0;font:1em var(--mono);top:3px}
+.proof{font-family:var(--serif);font-size:1.065em;line-height:1.5}.proof h3{font:600 .91em/1.4 "Segoe UI",Arial,sans-serif}
+.top a,footer a{text-decoration:none}strong{font-weight:650}
+.moves{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px}.moves p{margin-top:9px}.moves td,.moves th{font-family:var(--mono);text-align:center;padding:7px!important}.moves .marked{background:var(--a);color:white;font-weight:bold}
+@media(max-width:650px){.moves{grid-template-columns:1fr;gap:14px}body{font-size:16px}header{padding:14px 19px}nav{gap:10px 16px}section{padding:23px 19px;margin-bottom:12px}footer,.top,.meta,.tag{font-size:11px}.top{margin-bottom:20px}h1{font-size:40px}
+.duo,.matrices{gap:6px}.plate,.matrices .plate{padding:10px}.plate .tag{font-size:11px;letter-spacing:.04em}.pattern{gap:2px;font-size:16px}.pattern span{padding:1px 3px}.readout{font-size:14px}
+.words{font-size:14px}.matrices{grid-template-columns:1fr}button,select{min-height:44px}.controls{gap:7px}.controls label{width:100%}.tablewrap{font-size:.93em}td,th{padding:7px 4px}svg{max-height:220px}}
+@media(max-width:420px){.duo{grid-template-columns:1fr}.plate svg{max-height:187px}}
+@page{size:A4;margin:0}
+@media print{
+html,body{background:white;font-size:11.35pt;line-height:1.47;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+header,.controls,.screen{display:none!important}section{background:white;box-shadow:none;max-width:none;margin:0;padding:16mm 18mm 19mm;height:297mm;break-after:page;position:relative}
+section:last-of-type{break-after:auto}footer{position:absolute;bottom:12mm;left:18mm;right:18mm;padding-top:9px;font-size:9pt}
+h1{font-size:34pt}h2{font-size:27pt}h3{margin-top:15px}.lead{font-size:14.3pt;margin-bottom:13px}.top{margin-bottom:19px;font-size:9pt}
+figure{margin:12px 0}.plate{padding:12px 15px}.tag{font-size:9pt}.words{font-size:10pt}.proof{font-size:11.7pt;line-height:1.435}svg{max-height:225px}.matrices svg{max-height:215px}.matrices .plate{padding:10px}
+td,th{padding:7px 6px}.tablewrap{overflow:visible}.small,figcaption,.sources{font-size:9.55pt}p+p{margin-top:7px}.callout{margin-top:12px}.grouping{margin:10px 0}.formula{padding:10px 0}
+}
+</style></head>
+<body>
+<header><nav aria-label="Sections"><a href="#one">Six channels</a><a href="#two">Fourier</a><a href="#three">Experiment</a><a href="#four">Proof</a><a href="#five">Limits</a><a href="#six">Without labels</a></nav><button onclick="window.print()">Print / PDF</button></header>
+<section id="one">
+<div class="top"><span>Relational structure &nbsp; / &nbsp; 01</span><span>13 Dec 2026</span></div>
+<h1>What makes four objects?</h1>
+<p class="lead">Six channels let us reconstruct four junctions. A change of basis turns a pattern of junctions into a pattern of loops. Which distinctions can we still recover?</p>
+<p>Take eight possible readings of six binary channels. A 1 marks a channel that differs from the all-zero reading. For now the channels have numbers and nothing else.</p>
+<div id="readings" class="words"></div>
+<p>The smallest nonzero changes affect three channels. Read off the positions of their 1s to get <strong>123, 145, 246 and 356</strong>. Call these A, B, C and D. Each channel belongs to exactly two of them. Connect those two roles with that channel and a tetrahedron appears.</p>
+<p>Give each junction an on/off switch. Each channel shows 1 when its two ends disagree. Flipping any one switch toggles its three channels. These four switches generate exactly the eight readings above. Reversing all four leaves every comparison unchanged.</p>
+<figure>
+<div class="controls" id="vertices"><label>Choose a junction</label><div class="group" id="choices"></div></div>
+<div class="duo">
+<div class="plate"><div class="tag">Junction <span id="leftname"></span></div><div id="star"></div><div class="pattern" id="word1"></div></div>
+<div class="plate alt"><div class="tag">Opposite loop <span id="rightname"></span></div><div id="loop"></div><div class="pattern" id="word2"></div></div>
+</div>
+<figcaption id="explain1" aria-live="polite"></figcaption>
+</figure>
+<h3>The rival explanation</h3>
+<p>The four right-hand patterns are the shortest loops of the same tetrahedron. Take all four of them, all three four-edge loops and the empty pattern. That makes a second eight-word rulebook. It too reconstructs four roles. Each face becomes a junction in the dual tetrahedron.</p>
+<div class="callout"><strong>The question is about the original six channels.</strong> Both reconstructions have the same abstract shape. They disagree about which triples belong to a single object. We will keep the channel labels fixed throughout the test.</div>
+<footer><span>Six channels · two rulebooks</span><span>01 / 06</span></footer>
+</section>
+<section id="two">
+<div class="top"><span>Same measurement &nbsp; / &nbsp; 02</span><span>Local changes</span></div>
+<h2>What the prism cannot see</h2>
+<p class="lead">Change the way each channel is read, independently. Over the real numbers, six tiny Fourier transforms turn the entire first rulebook into the second.</p>
+<h3>First decide what can change</h3>
+<p>Represent a rulebook by a table of 64 entries, one per possible six-bit string. Each of the eight allowed entries has value 1. The rest are 0. This is a tensor with six two-dimensional factors. Its entries are coefficients. A change of basis can give negative coefficients, so this operation is different from flipping switches or relabelling outcomes.</p>
+<p>At each channel, replace the two coefficients by their sum and their difference, then divide both by √2. This reversible local operation is the Hadamard transform. After all six operations the new coefficient at a pattern <em>y</em> is</p>
+<div class="formula">[even overlaps with <em>y</em> − odd overlaps with <em>y</em>] / 8.</div>
+<p>Count the overlap of two patterns by counting positions where both have a 1. A loop enters and leaves each vertex in pairs, so its overlap with every junction is even. Otherwise a junction with odd overlap pairs up the eight terms with opposite signs. They cancel.</p>
+<div class="grouping">
+<div class="controls"><label for="mask">Test an output pattern</label><select id="mask"></select></div>
+<div id="signs" class="words"></div>
+<p id="sum" aria-live="polite"></p>
+</div>
+<h3>Why every geometric placement agrees</h3>
+<p>The geometric price in the tensor papers cannot increase under separate linear maps at the sites. The inverse maps are also local, so the price cannot decrease either. The junction and loop tensors therefore have exactly the same price for <em>every</em> placement. This argument covers every invariant under reversible local basis changes over the reals. [1–3]</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Test on six labelled channels</th><th>What survives</th></tr></thead>
+<tbody><tr><td>Read the literal binary patterns</td><td>24 permutations preserve the first rulebook.</td></tr>
+<tr><td>Measure rank across all 31 nontrivial splits</td><td>48 permutations preserve the results. Half exchange the two rulebooks.</td></tr>
+<tr><td>Try all 1,395 three-dimensional binary linear codes</td><td>Exactly two match every rank. They are the two rulebooks above.</td></tr></tbody></table></div>
+<p class="small">A split groups some channels as rows and the rest as columns. Swapping rows and columns gives the same rank. The counts are exact enumerations, with binary linear codes as the candidate class. The general equality of geometric prices follows from the reversible transform.</p>
+<footer><span>Fourier duality · measured ambiguity</span><span>02 / 06</span></footer></section>
+<section id="three">
+<div class="top"><span>Experiment &nbsp; / &nbsp; 03</span><span>Three against three</span></div>
+<h2>What changes at two?</h2>
+<p class="lead">Modulo two, addition and subtraction coincide. The sum-and-difference matrix loses its inverse. That alone proves very little. Could a different local transform still work?</p>
+<p>Choose three channels. Put their eight possible patterns down the rows and the complementary three across the columns. Each column shows a response on the chosen triple. Combine the columns using the chosen arithmetic to get the full space of possible responses.</p>
+<div class="controls">
+<div class="group"><label for="triple">Row channels</label><select id="triple"></select></div>
+<div class="group"><label for="field">Arithmetic</label><select id="field"><option value="2">Modulo 2</option><option value="3">Modulo 3</option></select></div>
+<button id="mix">Remix each site</button><button id="reset">Reset</button>
+</div>
+<div class="small" id="settings"></div>
+<div class="matrices">
+<div class="plate"><div class="tag">Junction tensor</div><div id="m0"></div><div class="readout" id="r0"></div></div>
+<div class="plate alt"><div class="tag">Loop tensor</div><div id="m1"></div><div class="readout" id="r1"></div></div>
+</div>
+<p id="verdict" aria-live="polite"></p>
+<p class="small screen">Try 123, then 124, then 125. Remix applies an invertible two-by-two matrix separately to each site. The entries change while both dimensions stay fixed. Changing the arithmetic resets the remix.</p>
+<h3>What is the second number?</h3>
+<p>A product response can be assembled from three independent two-entry vectors by multiplying the selected entries. The second number measures how many independent directions these products can supply <em>inside the column space</em>. For three binary sites there are just 27 nonzero product vectors to try. Modulo three there are 64 product directions up to scale.</p>
+<p>For rows 123 in the original junction tensor, each pattern is paired with its bitwise complement. Over the two-element field, only one nonzero product response respects all these pairings. In the loop tensor, four individual patterns are available separately. They already span the four-dimensional space.</p>
+<div class="callout"><strong>This rules out every reversible local transformation modulo two.</strong> A local change of basis maps products to products and preserves the dimension they span. It cannot turn one dimension into four. The same test works after any remix.</div>
+<footer><span>Live matrix calculation · exact finite fields</span><span>03 / 06</span></footer></section>
+<section id="four">
+<div class="top"><span>Derivation &nbsp; / &nbsp; 04</span><span>Arbitrary length</span></div>
+<h2>Recovering an entire rulebook</h2>
+<p class="lead">For binary linear codes, the test recovers much more than the four junctions. It identifies the code exactly, except for an unavoidable ambiguity at isolated sites.</p>
+<div class="proof">
+<p><strong>Setting.</strong> A binary linear code <em>C</em> is a set of bit strings containing zero and closed under bitwise XOR. Encode it as <span class="math">T<sub>C</sub> = ∑<sub>x∈C</sub> e<sub>x₁</sub> ⊗ ··· ⊗ e<sub>xₙ</sub></span>. The entries of this array are now read in any field of characteristic two. Keep the sites labelled, but allow any invertible change of basis separately at each site. A <em>free</em> site can flip by itself, so its single-bit word belongs to <em>C</em>.</p>
+<h3>Claim · assume first that no site is free</h3>
+<p>For any nonempty subset <em>S</em>, let <em>W</em> be the column space with <em>S</em> as row indices. Then <em>W</em> is spanned by product vectors on its individual sites <strong>if and only if</strong> no nonzero codeword is supported entirely inside <em>S</em>. This test is invariant under all the allowed basis changes.</p>
+<h3>Proof</h3>
+<p><strong>1.</strong> Changes at complementary sites mix the columns invertibly. Changes within <em>S</em> act on <em>W</em> by a product of invertible maps and preserve which vectors are products. Both dimensions in the experiment are therefore invariant.</p>
+<p><strong>2.</strong> If no such word exists, any two different words must differ somewhere outside <em>S</em>. Each nonempty column contains a single 1. These coordinate vectors are products and span <em>W</em>.</p>
+<p><strong>3.</strong> Otherwise take a nonzero word <em>w</em> supported inside <em>S</em>. Flipping the sites in its support leaves <em>each column</em> fixed, because adding <em>w</em> permutes the allowed words without changing the outside bits. In a fixed nonzero product vector, every flipped local factor must therefore be an eigenvector of the swap matrix. This follows from uniqueness of the factor lines of a nonzero pure tensor.</p>
+<p><strong>4.</strong> In characteristic two the swap has only one eigenline, spanned by (1, 1). Pick a flipped site <em>i</em>. Every product in <em>W</em> has equal entries across each pair of rows differing only at <em>i</em>. So does their span. Yet the column indexed by zeros has value 1 in row zero and 0 in the row with only bit <em>i</em> set, since <em>i</em> is not free. The products cannot span <em>W</em>. &nbsp;∎</p>
+<h3>Reconstruction and the exact exception</h3>
+<p>Take all failing subsets for which every proper subset passes. These give the minimal nonzero word supports. A support determines a binary word. XOR with a minimal word inside a larger support strictly shrinks it, so those minimal words generate the code.</p>
+<p>At a free site the tensor splits off (1, 1). At a site frozen to zero it splits off (1, 0). An invertible local map exchanges these vectors. Freeze every free site to zero, then apply the argument above. Two labelled code tensors are locally equivalent exactly when these reduced codes agree.</p>
+</div>
+<footer><span>Local equivalence · coefficient characteristic two</span><span>04 / 06</span></footer></section>
+<section id="five">
+<div class="top"><span>Interpretation &nbsp; / &nbsp; 05</span><span>What was assumed?</span></div>
+<h2>Which differences count?</h2>
+<p class="lead">The same eight readings support different answers to “where are the objects?” The decisive choice is which operations must keep their meaning.</p>
+<h3>One observation can break the tie</h3>
+<p>Suppose we know the rulebook is one of the two candidates on page 2. In the original measurement basis, ask whether <code>111000</code> is allowed. Yes identifies the junction book. No identifies the loop book. This single test anchors a distinction that every real local-basis invariant must ignore.</p>
+<h3>A change of arithmetic also changes what is protected</h3>
+<p>Over a field where 2 is invertible, the unnormalised Hadamard matrix applied at all six sites gives eight times the dual tensor. Divide one site by eight to compensate. Even the 2-adic <em>field</em> allows that operation. Its ring of integers does not. An invertible integral equivalence with integral inverse would survive reduction modulo two, contradicting page 3.</p>
+<p>This is a local linear-algebra result. It does not establish that a particular adelic price in the abc proof distinguishes these tensors. The comparison with that work is the use of different arithmetic settings to test the same coefficients. [2, 4]</p>
+<h3>What if we also forget which operations are local?</h3>
+<p>For the junction book send <em>(a,b,c,d,e,f)</em> to <em>(a,b,c,a+b+d,a+c+e,b+c+f)</em> with sums modulo two. Apply the same map twice to get the original reading. The eight words become three unconstrained bits followed by three zeros. Flipping the first junction used to change three readings. It now changes one. Counting changed positions silently replaced the original test.</p>
+<div class="callout"><strong>The six sites were supplied. The four roles were inferred.</strong> The proof recovers a code relative to a division into sites and a class of operations. It does not derive either input. For a proposed account of understanding, a harder test is to infer the division from permitted interventions, then predict what a new intervention will change.</div>
+<h3>Methods and further reading</h3>
+<p class="small">The working example, recovery argument and enumerations were developed for this conversation. No priority claim. Run <code>python verify_relations.py --full</code> with Python 3.10+ to reproduce the checks. It tests 3,289 subspaces of lengths 1–6, including free sites, and finds two disjoint six-site binary orbits of 5,832 tensors each. This is an exhaustive teaching example, with no efficiency claim.</p>
+<ul class="sources">
+<li><b>[1]</b><a href="https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/prices.tex">OpenAI · Euclidean geometry in the asymptotic spectrum of tensors, §2</a> — local maps, spectral prices and pseudometrics.</li>
+<li><b>[2]</b><a href="https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L552-L631">OpenAI · Arithmetic tensor geometry</a> — shared labels and distances.</li>
+<li><b>[3]</b><a href="https://iontrap.duke.edu/files/2025/03/Andrew_Steane_1998_Rep._Prog._Phys._61_117.pdf#page=48">A. Steane · Quantum computing (1998)</a> — the Hadamard transform of a linear code.</li>
+<li><b>[4]</b><a href="https://github.com/openai/math/blob/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/build/main.tex#L144-L191">OpenAI · Adelic comparison for tensors and Hodge filtrations</a> — global and local measurements.</li>
+</ul>
+<footer><span>Research note · exploratory mathematics</span><span>05 / 06</span></footer></section>
+<section id="six">
+<div class="top"><span>Second experiment &nbsp; / &nbsp; 06</span><span>Moves without names</span></div>
+<h2>Take the channels away</h2>
+<p class="lead">Suppose you can recognise a whole state when you see it again, and tell which states are a single move apart. Could you infer what moved?</p>
+<p>Assume there are <em>n</em> hidden binary switches. Flipping all of them together leaves every comparison unchanged. Identify each setting with its complete reversal. A single move flips one switch. You receive only the resulting unlabelled transition graph. The task is to group its edges by the switch responsible, up to renaming the switches.</p>
+<h3>Four switches · six consistent assignments</h3>
+<p>Eight states remain. Split them into two groups of four by parity. Each left state reaches every right state in one move. A cell below names the switch that links a row state to a column state. Fix the names in the first row. Across all 24 valid partitions into four matchings, exactly six let every pair of switches commute.</p>
+<div class="controls"><label for="match">Assignment</label><select id="match"></select></div>
+<figure class="moves">
+<div id="matchgrid"></div>
+<div><div class="tag">The same move elsewhere</div><p id="target" aria-live="polite"></p><p class="small">The observed transitions stay fixed. The assignments disagree over which other edges repeat the move L0 ↔ R0. They agree on its name, A.</p></div>
+</figure>
+<h3>Five or more switches · a unique grouping</h3>
+<p>Follow a square of four distinct states back to the start. Each switch must have flipped an even number of times, or every switch must have flipped an odd number of times. The second option needs at least five moves. So a square must alternate two switches. Its opposite edges always represent the same move.</p>
+<p>Join opposite edges of every square and repeat. This connects all copies of any one move, since flipping any other switch takes that edge across a square. Thus each class recovers exactly one switch. For four switches, a square can also use all four once, which breaks the test.</p>
+<p class="callout"><strong>Rebuild a channel.</strong> Choose two recovered moves. Start at 0 and toggle a reading each time either occurs. Every closed walk toggles it evenly, so the reading is path independent. This recovers their comparison up to exchanging 0 and 1.</p>
+<p class="small">This argument assumes the folded-cube model, including what counts as a single change. It derives a stable identity across changes from that relation. See <a href="https://arxiv.org/pdf/1103.4351#page=3">Mirafzal, Lemma 2.1</a> for the square property. His dimension parameter is one less than our switch count. The verifier enumerates all assignments at four and checks square recovery for five through nine.</p>
+<footer><span>Inference from adjacency · folded cubes</span><span>06 / 06</span></footer>
+</section>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const range=n=>Array.from({length:n},(_,i)=>i);
+const bits=x=>range(6).map(i=>(x>>i)&1).join('');
+const who=x=>range(6).filter(i=>x>>i&1).map(i=>i+1).join('');
+const weight=x=>who(x).length;
+const sorted=xs=>xs.sort((x,y)=>bits(x).localeCompare(bits(y)));
+const states=range(64),edges=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+const toggle=x=>edges.reduce((r,[i,j],k)=>r|((((x>>i)^(x>>j))&1)<<k),0);
+const book=sorted([...new Set(range(16).map(toggle))]);
+const dual=sorted(states.filter(y=>book.every(x=>weight(x&y)%2===0)));
+const words=(xs)=>xs.map(x=>'<span>'+x+'</span>').join('');
+$('readings').innerHTML=words(book.map(bits));
+function draw(id,x,col) {
+ const pos=[[160,24],[28,201],[292,201],[160,136]];
+ let content='<svg viewBox="0 0 320 228" role="img" aria-label="Highlighted channels '+who(x)+' on a tetrahedron">';
+ for(const pass of [false,true])edges.forEach(([a,b],i)=>{
+  const on=Boolean(x>>i&1);if(on!==pass)return;
+  content+='<line x1="'+pos[a][0]+'" y1="'+pos[a][1]+'" x2="'+pos[b][0]+'" y2="'+pos[b][1]+'" stroke="'+(on?col:'#9ba8a5')+'" stroke-width="'+(on?4:1.5)+'"/>';
+ });
+ function mark(x,y,r,color,txt,fg,sz){
+   content+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'"/><text x="'+x+'" y="'+(y+sz*.34)+'" text-anchor="middle" fill="'+fg+'" font-size="'+sz+'" font-weight="bold">'+txt+'</text>';
+ }
+ edges.forEach(([a,b],i)=>{const on=x>>i&1;mark((pos[a][0]+pos[b][0])/2,(pos[a][1]+pos[b][1])/2,12,on?col:'#fffef9',i+1,on?'white':'#435c60',16)});
+ pos.forEach(([x,y],i)=>mark(x,y,16,'#152e32','ABCD'[i],'white',18));
+ $(id).innerHTML=content+'</svg>';
+}
+function focusVertex(i){
+ const x=toggle(1<<i),v='ABCD'[i],tri='ABCD'.replace(v,'');
+ for(const b of $('choices').children)b.setAttribute('aria-pressed',String(b.textContent===v));
+ draw('star',x,'#066863');draw('loop',63^x,'#a74423');
+ $('leftname').textContent=v+' · '+who(x);$('rightname').textContent=tri+' · '+who(63^x);
+ [x,63^x].forEach((t,j)=>$('word'+(j+1)).innerHTML=[...bits(t)].map(b=>'<span class="'+(+b?'on':'')+'">'+b+'</span>').join(''));
+ $('explain1').textContent='Channels '+who(x)+' touch '+v+'. The remaining channels '+who(63^x)+' close the triangle '+tri+'. The two sets share no channel.';
+}
+range(4).forEach(i=>{let b=document.createElement('button');b.textContent='ABCD'[i];b.onclick=()=>focusVertex(i);$('choices').appendChild(b)});
+focusVertex(0);
+function fourier(){
+ const y=+$('mask').value,sg=book.map(x=>weight(x&y)%2?-1:1),even=sg.filter(v=>v>0).length;
+ $('signs').innerHTML=words(sg.map((v,i)=>(v>0?'+':'−')+bits(book[i])));
+ $('sum').textContent='Output '+bits(y)+'   ·   '+even+' even, '+(8-even)+' odd. Coefficient '+((even-4)/4)+'.';
+}
+sorted(states.slice()).forEach(x=>$('mask').add(new Option(bits(x),x)));$('mask').value=56;$('mask').onchange=fourier;fourier();
+const triples=states.filter(s=>weight(s)===3).sort((x,y)=>who(x).localeCompare(who(y)));
+for(const x of triples)$('triple').add(new Option(who(x),x));
+const pack=(v,s)=>range(6).filter(i=>s>>i&1).reduce((a,i)=>2*a+(v>>i&1),0);
+function rank(rows,p){
+ const a=rows.map(r=>r.slice());let r=0;
+ for(let i=0;i<8&&r<a.length;i++){
+  const j=a.findIndex((v,t)=>t>=r&&v[i]!==0);if(j<0)continue;
+  [a[r],a[j]]=[a[j],a[r]];
+  const f=a[r][i];a[r]=a[r].map(x=>x*f%p);
+  for(let k=r+1;k<a.length;k++){const z=a[k][i];if(z)a[k]=a[k].map((x,h)=>(x-z*a[r][h]+p*p)%p)}
+  r++;
+ }
+ return r;
+}
+function measure(data,S,p){
+ const m=range(8).map(()=>range(8).map(()=>0));
+ states.forEach(x=>m[pack(x,S)][pack(x,63^S)]=data[x]);
+ const cols=range(8).map(i=>m.map(r=>r[i])),dim=rank(cols,p);
+ const directions=[[1,0],[0,1],[1,1]];if(p===3)directions.push([1,2]);
+ const prods=[];
+ for(const a of directions)for(const b of directions)for(const c of directions){
+  const v=range(8).map(i=>a[i>>2]*b[i>>1&1]*c[i&1]%p);
+  if(rank([...cols,v],p)===dim) prods.push(v);
+ }
+ return {matrix:m,dim:dim,count:prods.length,pdim:rank(prods,p)};
+}
+function matrixHTML(o,col,name){
+ const tr=i=>i.toString(2).padStart(3,'0');let out='<svg viewBox="0 0 270 240" role="img" aria-label="'+name+' matrix. Rank '+o.dim+'. Product span '+o.pdim+'.">';
+ for(let i=0;i<8;i++){
+  out+='<text text-anchor="middle" fill="#405a5a" font-size="13" x="'+(54+27*i)+'" y="15">'+tr(i)+'</text><text text-anchor="end" fill="#405a5a" font-size="13" x="33" y="'+(40+27*i)+'">'+tr(i)+'</text>';
+  for(let j=0;j<8;j++){
+    const value=o.matrix[i][j],x=42+27*j,y=23+27*i;
+    out+='<rect x="'+x+'" y="'+y+'" height="24" width="24" rx="3" fill="'+(value?col:'#fffef9')+'"/>';
+    out+='<text x="'+(x+12)+'" y="'+(y+17)+'" text-anchor="middle" font-size="14" fill="'+(value?'white':'#859592')+'">'+value+'</text>';
+  }
+ }
+ return out+'</svg>';
+}
+const mod=()=>+$('field').value;
+let tensors,round;
+function show(){
+ const S=+$('triple').value,p=mod(),out=tensors.map(t=>measure(t,S,p));
+ $('settings').textContent='Rows '+who(S)+'   /   Columns '+who(63^S)+'   /   Modulo '+p+'   /   '+(round?'Remix '+round:'Original basis');
+ out.forEach((o,k)=>{
+  $('m'+k).innerHTML=matrixHTML(o,k?'#a74423':'#066863',k?'Loop':'Junction');
+  $('r'+k).innerHTML='Rank <strong>'+o.dim+'</strong> &nbsp; · &nbsp; Product span <strong>'+o.pdim+'</strong><br><span class="small">'+o.count+' product direction'+(o.count===1?'':'s')+'</span>';
+ });
+ $('verdict').textContent=out[0].pdim!==out[1].pdim?'Same rank, different product spans. This triple separates the two.':p===3?'Modulo three the Fourier transform is reversible. Both books agree on this test.':'This triple is a path. Both spaces are full. Try 123 or 124.';
+}
+function reset(){
+ tensors=[book,dual].map(b=>states.map(x=>Number(b.includes(x))));round=0;show();
+}
+function mix(){
+ const p=mod();round++;
+ // Each shear and each swap is invertible. Use a repeatable sequence.
+ let seed=12345+round*999;
+ function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed>>>16}
+ for(const t of tensors)for(let i=0;i<6;i++){
+  const h=1<<i,swap=rnd()%2,f=1+rnd()%(p-1);
+  for(let x=0;x<64;x++)if(!(x&h)){
+   let a=t[x],b=t[x+h];if(swap)[a,b]=[b,a];
+   t[x]=(a+f*b)%p;t[x+h]=b;
+  }
+ }
+ show();
+}
+$('triple').onchange=show;$('field').onchange=reset;$('mix').onclick=mix;
+$('reset').onclick=()=>{$('field').value=2;$('triple').value=7;reset()};reset();
+const orderings=[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]];
+for(let t=0;t<6;t++) $('match').add(new Option('Assignment '+(t+1),t));
+function changeAssignment(){
+ const rows=[0,...orderings[+$('match').value]];
+ let grid='<table aria-label="Moves between left and right states"><thead><tr><th></th>'+range(4).map(j=>'<th>R'+j+'</th>').join('')+'</tr></thead><tbody>';
+ rows.forEach((r,i)=>{grid+='<tr><th>L'+i+'</th>'+range(4).map(j=>'<td class="'+(r===j?'marked':'')+'">'+'ABCD'[r^j]+'</td>').join('')+'</tr>'});
+ $('matchgrid').innerHTML=grid+'</tbody></table>';
+ $('target').innerHTML='From L1, move A reaches <strong>R'+rows[1]+'</strong>. From L2 it reaches <strong>R'+rows[2]+'</strong>, and from L3 it reaches <strong>R'+rows[3]+'</strong>.';
+}
+$('match').onchange=changeAssignment;changeAssignment();
+</script>
+</body></html>

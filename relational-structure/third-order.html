@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The same move twice · Unnamed moves</title>
+<style>
+:root{--ink:#172e34;--mute:#445e62;--a:#006c62;--b:#984123;--tint:#e8f1ec;--line:#c6d3cb;--paper:#fbfaf5;--type:Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.53 "Segoe UI",Arial,sans-serif}
+main{margin:auto;width:min(899px,100%);padding:20px clamp(16px,5vw,54px) 50px}
+header,footer,.tag{font:600 13px/1.4 var(--type);letter-spacing:.075em;text-transform:uppercase;color:var(--a)}
+header,footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px;padding:12px 0;border-bottom:1px solid var(--ink)}
+footer{border-top:1px solid var(--line);border-bottom:0;margin-top:35px}
+h1,h2{font:400 clamp(44px,7vw,72px)/1.09 Georgia,serif;letter-spacing:-.042em;margin:25px 0 12px}
+h2{font-size:clamp(28px,4.3vw,41px);margin:9px 0 17px}
+p{margin:11px 0}strong{font-weight:650}
+.lead{font:1.28em/1.44 Georgia,serif;color:#294145;max-width:35em}
+.small,figcaption,details{font-size:.9em;color:var(--mute)}
+section{margin:43px 0}figure{margin:20px 0;background:#fffefa;border:1px solid var(--line);padding:clamp(12px,3vw,24px);border-radius:6px}
+.controls,.legend{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+button,select{cursor:pointer;background:#fffefa;border:1px solid #a5bbb4;color:var(--ink);padding:9px 13px;border-radius:4px;font:600 15px/1.35 "Segoe UI",Arial,sans-serif}
+button[aria-pressed=true]{background:var(--a);border-color:var(--a);color:white}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+.maps{display:flex;align-items:center;justify-content:space-around;gap:8px;margin:14px auto}
+.maps>div{width:min(45%,248px);text-align:center;font:600 15px/1.3 var(--type)}
+canvas{width:100%;aspect-ratio:1;display:block;margin:10px 0}
+#equal{font:34px Georgia,serif}
+.legend{font-size:14px;gap:6px 20px;justify-content:center;margin:8px 0}
+.legend span:before{content:"";display:inline-block;width:12px;height:12px;margin-right:7px;background:var(--a)}
+.legend span+span:before{background:#edcfaa}
+.summary{padding:13px 16px;background:var(--tint);color:var(--a);font-weight:600;margin:16px 0 10px}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{color:var(--a);font-weight:600;cursor:pointer}
+.equation{font:1.03em/1.55 var(--type);color:var(--ink);overflow-wrap:anywhere}
+.line{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:3px 10px;font-size:15px}
+.bar{height:17px;border-radius:2px;background:#edcfaa;overflow:hidden;margin:6px 0 17px}
+.bar i{display:block;background:var(--a);height:100%}
+table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:9px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600}thead th{font-size:.9em;color:var(--mute);vertical-align:bottom}
+caption{text-align:left;margin-bottom:9px;font-weight:600}
+#trials{margin-top:15px}#trials td{text-align:center;border:2px solid #fffefa}
+#trials thead th:not(:first-child){text-align:center}
+#trials tbody th{width:28%}
+#trials td{width:14%}
+.rule{border-left:3px solid var(--a);margin:17px 0;padding-left:17px;font:1.19em/1.4 Georgia,serif}
+ol{padding-left:22px}li{margin:7px 0}
+@media(max-width:560px){body{font-size:16px}button,select{font-size:14px;padding:8px 10px}
+td,th{padding:7px 3px;font-size:13px}#equal{font-size:22px}.maps>div{font-size:12px} .legend{font-size:12px;gap:8px}.maps{gap:6px}}
+@media print{body{font-size:11pt;background:white}figure,table,details{break-inside:avoid}*{print-color-adjust:exact}main{padding:0}}
+</style></head>
+<body><main>
+<header><span>Unnamed moves &nbsp; / &nbsp; 04</span><span>13 December 2026</span></header>
+<h1>The same move twice</h1>
+<p class="lead">Can you tell that the same change happened in two different places before you know what changed?</p>
+<p>Imagine a box with nine hidden switches. The camera sees only which switches agree, so flipping all nine leaves the picture unchanged. There are 256 possible pictures. Each has a scrambled name. Every jump flips either two or three switches. We never see a single switch flip alone.</p>
+<p>In this box there are <strong>960 ways to choose the nine hidden moves</strong> in the coordinate system we tested. They agree perfectly on which jumps are possible. Here we give them identical statistics for every pair of snapshots, too.</p>
+<section><div class="tag">01 &nbsp; / &nbsp; Recognition</div>
+<h2>How a jump divides the world</h2>
+<p>Pick a jump between two pictures. For each of the 256 possible destinations, ask whether the two pictures agree on being able to get there in one jump. Give each destination a colour. Now do it again for a different jump.</p>
+<figure>
+<div class="controls" id="which" aria-label="Choose a second jump">
+<button aria-pressed="true">Another example</button><button aria-pressed="false">Colours exchanged</button><button aria-pressed="false">A different move</button>
+</div>
+<div class="maps">
+<div><span id="name0"></span><canvas width="416" height="416" id="map0" aria-label="Destination partition for the reference jump"></canvas></div>
+<span id="equal"></span>
+<div><span id="name1"></span><canvas width="416" height="416" id="map1" aria-label="Destination partition for the chosen jump"></canvas></div>
+</div>
+<div class="legend"><span>Only one can reach it</span><span>Both or neither</span></div>
+<div id="result" class="summary" aria-live="polite"></div>
+<figcaption>Every square is the same destination in both grids. The positions are scrambled. Try exchanging the colours. The split into two sets survives.</figcaption>
+</figure>
+<p>There are 15,360 possible undirected links between pictures. This one comparison sorts them into <strong>120 groups of 128</strong>. Every group corresponds to exactly one repeated change. We can already recognise a change across contexts. We still have all 960 explanations for what those changes are made of.</p>
+<details><summary>Why matching the two colours literally failed</summary>
+<p>The first implementation found 240 groups of 64. The same move can exchange the two colours completely. Treating a split and its complement as the same fixed the problem. The test code checks both counts.</p>
+<p>Here is the algebra. Write the ninth switch as zero, reversing all nine if necessary. In the remaining eight bits a jump of offset h is legal exactly when q(h) = 1, with q(h) the parity of the number of pairs of set bits. This picks out weights 2, 3, 6 and 7.</p>
+<p>At destination z the disagreement between endpoints u and v is</p>
+<p class="equation">q(u + z) + q(v + z) = q(u) + q(v) + B(u + v, z).</p>
+<p>All additions are modulo two. B is the bilinear form with zeros on the diagonal and ones elsewhere. Its matrix squares to the identity in eight dimensions. The first two terms can swap the colours. The final term uniquely determines the offset u + v. The reader compares the splits directly from the observed links, without seeing these coordinates.</p>
+</details>
+</section>
+<section><div class="tag">02 &nbsp; / &nbsp; Identification</div>
+<h2>What the third picture adds</h2>
+<p>Each independent trip is a film with three frames. Choose a starting picture at random and take two uniformly random legal jumps. We can show the film forwards or backwards. We set a small preference for one direction on some trips.</p>
+<p>If the jumps are of different sizes and a direct shortcut between the ends is legal, we favour showing the two-switch jump first. With no shortcut we favour it last. If both jumps are the same size we flip a fair coin.</p>
+<figure>
+<div class="line"><label for="bias"><strong>Direction bias</strong></label><select id="bias"><option value="0">0 · fair coin</option><option value=".1">0.1 · 55 / 45</option><option value=".2">0.2 · 60 / 40</option><option value=".4" selected>0.4 · 70 / 30</option><option value=".8">0.8 · 90 / 10</option></select></div>
+<p class="small">Take this particular film, which has a legal shortcut. Both explanations allow the same three frames. They share none of their nine elementary moves.</p>
+<div class="legend" style="justify-content:space-between"><span>X → Y → Z</span><span>Z → Y → X</span></div>
+<div style="margin-top:14px" class="line"><strong>System A · two then three</strong><span id="ratio0"></span></div><div class="bar"><i id="val0"></i></div>
+<div class="line"><strong>System B · three then two</strong><span id="ratio1"></span></div><div class="bar"><i id="val1"></i></div>
+<div class="summary" id="dir" aria-live="polite"></div>
+<figcaption>The bars condition on seeing this particular film in either direction. Across all films, the first–middle, middle–last and first–last probability tables match exactly in both systems. The distribution of films with their direction erased also matches.</figcaption>
+</figure>
+<p>The useful question is <strong>does a shortcut tend to be possible more often when this jump comes first or when it comes last?</strong> To ask it, you need to keep both jumps of one trip together.</p>
+<table aria-label="Probability of a legal shortcut by order">
+<caption>Chance of a shortcut, averaged over the other jump</caption>
+<thead><tr><th>Hidden jump</th><th>Goes first</th><th>Goes last</th><th>Difference</th></tr></thead>
+<tbody id="rates"></tbody></table>
+<p class="small">The reader can measure these differences for the groups it found. The two-switch groups have a positive difference whenever the bias is positive. The three-switch groups have a negative one. These are exact population values, rounded for display. Differences are in percentage points (pp).</p>
+<details><summary>How every pair of frames can agree</summary>
+<p>For a fixed jump of two switches, 42 of the 84 possible three-switch partners share exactly one switch with it. Only those 42 allow a shortcut. For any three-switch jump the corresponding split is 18 of 36. The bias toward one order on half of the mixed partners cancels the bias against it on the other half.</p>
+<p>So each leg separately is uniform among 120 offsets. Each starting frame is uniform among 256 pictures. Reversing a film swaps the jumps while keeping their combined offset, so the change in the first–last table cancels too. The frames <em>are</em> correlated. Those correlations are identical across all 960 systems.</p>
+<p>More formally, let d(x) be 1 for a two-switch jump and 0 for a three-switch jump. Set Q(x,y) to +1 for a legal shortcut and −1 otherwise. For direction bias ε the probability of an ordered pair of offsets is</p>
+<p class="equation">P(x,y) = [1 + ε (d(x) − d(y)) Q(x,y)] / 14,400.</p>
+<p>The changing part has zero row sums, zero column sums and zero sum at every combined offset. It reverses sign when x and y are exchanged. The code verifies the integer coefficients for all 14,400 ordered pairs in each of the 960 systems. It also checks that each system implies a different recovered set of two-switch jumps.</p>
+<p>For the film above use the eight-bit state numbers X = 0, Y = 3 and Z = 14. The offsets are 3, 13 and 14 (the shortcut). System A is row 0 and B is row 304 of the candidate file, counting from zero. Their two legs use switches ab then acd, or a′c′e′ then d′e′ respectively.</p>
+</details>
+<details><summary>How this recovers a switch that was never seen alone</summary>
+<ol>
+<li>Give the early link a vote of +1 for a shortcut and −1 otherwise. Give the late link the opposite vote. Pool these votes within each group. Mark a group as two-switch if its total is positive.</li>
+<li>Consider two distinct pictures that cannot be linked by a legal jump. They differ by one or four switches, counting a flip of all nine as invisible. Four flips can be split into two doubles through six different intermediate pictures. A single flip has no such intermediate picture.</li>
+<li>Connect each unlinked pair with zero shared double-jump neighbours. This estimates the graph of single flips. Label its nine edges at one picture in an arbitrary order. Opposite sides of each four-edge square carry the same flip, so the labels can propagate. Four steps cannot reverse all nine switches, which makes this rule unambiguous in the true graph.</li>
+<li>Check global consistency. Each move must undo itself and every pair of moves must commute. The reader abstains if the checks fail. The scorer compares the proposed moves with the true destination for every switch at every picture, allowing a permutation of the switch names.</li>
+</ol>
+</details></section>
+<section><div class="tag">03 &nbsp; / &nbsp; Fresh data</div>
+<h2>What did the grouping buy us?</h2>
+<p>We tested one new sample of 96,000 trips for each of the 960 switch systems. Every sample had new, scrambled picture names. The readers saw the very same trips within each condition. They differed only in which links could share evidence.</p>
+<figure>
+<table>
+<caption>Exact recoveries out of 960 systems</caption>
+<thead><tr><th>Direction<br>bias</th><th>Each link<br>alone</th><th>Random<br>groups</th><th>Matching<br>splits</th></tr></thead>
+<tbody id="fresh"></tbody>
+</table>
+<p class="small">We shuffled group memberships while preserving the size of every group for the random control. At bias zero, a fair coin decided the orientation of every film. Across this table, all unsuccessful attempts were abstentions. No reader returned a wrong certified set of moves.</p>
+</figure>
+<p>At bias 0.4, the reader recovered <strong>899 of 960 systems (93.6%)</strong>. It succeeded in all 899 samples containing every legal link. It failed in all 61 samples missing at least one. Even a single missing link was enough to break exact matching in 58 samples. Every one of those samples produced 358 groups where we expected 120. Two samples lacked two links and one lacked three.</p>
+<p>We kept those failures in the results. At bias 0.2, full coverage alone did not suffice. Only 481 of the 899 complete samples yielded the right answer.</p>
+<details open><summary>Earlier exploration · same 12 draws at different sample sizes</summary>
+<p>We developed the grouping method after seeing the first reader’s results. We then replayed its data and verified all its scores before testing the method on the fresh samples above.</p>
+<div class="controls" id="reader"><button aria-pressed="true">Matching splits</button><button aria-pressed="false">Each link alone</button></div>
+<table id="trials"><caption id="selection">Exact recoveries out of 12 by direction bias</caption><thead><tr><th>Trips</th><th>0</th><th>0.1</th><th>0.2</th><th>0.4</th><th>0.8</th></tr></thead><tbody id="heat"></tbody></table>
+<p>The columns share exactly the same films before choosing direction. Rows are nested samples. A perfect score requires getting all nine operations right at all 256 pictures. Each cell has only 12 trials, so treat these as exploratory results.</p>
+</details>
+</section>
+<section><div class="tag">04 &nbsp; / &nbsp; Limits</div>
+<h2>What we built in</h2>
+<p>The preference for one order is deliberate. The observer knows how to use that preference and how to check for a system of reversible, commuting moves. It receives scrambled integer IDs, trip boundaries and direction. It gets no switch names, hidden coordinates or candidate list. This is a hand-written statistical test on a synthetic world. We trained no neural network for this experiment.</p>
+<p>There is no contradiction with ordinary probability. Two consecutive jumps already span three pictures. What is invisible in every pair of <em>pictures</em> can be visible in a pair of <em>changes</em>. A different choice of what counts as one observation changes the question.</p>
+<p class="rule">The first layer lets us recognise the same change across contexts. The next lets us infer what that change is made of.</p>
+<p>The open question is whether a learner discovers that intermediate grouping when it has a reason to predict the next picture and nobody supplies the grouping rule. A useful test would ask it to transfer evidence to occurrences of a move that it never saw in that context, then check whether disrupting the inferred grouping selectively breaks that transfer.</p>
+</section>
+<footer><span>Unnamed moves &nbsp; / &nbsp; 04</span><span>Local experiment · 256 pictures</span></footer>
+</main>
+<script>
+const data={"fresh": [[0, 0, 0, 0], [0.2, 0, 0, 481], [0.4, 0, 0, 899]], "results": [[[0, 0, 0, 0, 0], [0, 0, 7, 11, 11], [0, 6, 12, 12, 12], [0, 12, 12, 12, 12], [0, 12, 12, 12, 12]], [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 1], [0, 0, 0, 1, 12]]], "sizes": [24000, 96000, 384000, 1536000, 6144000], "order": [243, 159, 105, 125, 234, 252, 5, 22, 46, 148, 100, 68, 2, 87, 89, 14, 114, 17, 218, 160, 169, 200, 141, 9, 111, 103, 248, 146, 110, 7, 201, 41, 157, 49, 88, 36, 112, 35, 164, 139, 15, 61, 246, 117, 40, 26, 102, 66, 96, 223, 23, 108, 245, 98, 170, 236, 237, 174, 195, 8, 72, 0, 67, 145, 173, 48, 95, 29, 124, 101, 152, 27, 156, 247, 214, 71, 11, 150, 224, 115, 122, 219, 12, 225, 60, 58, 42, 196, 211, 47, 149, 33, 193, 216, 233, 134, 64, 65, 184, 118, 231, 123, 153, 38, 51, 142, 154, 94, 242, 52, 163, 179, 53, 138, 250, 192, 158, 151, 83, 166, 204, 43, 182, 13, 207, 21, 85, 202, 188, 69, 183, 190, 155, 80, 230, 93, 189, 63, 209, 25, 116, 79, 143, 203, 92, 147, 19, 97, 121, 32, 54, 70, 59, 235, 86, 132, 77, 104, 213, 226, 239, 129, 127, 222, 31, 57, 44, 136, 194, 106, 227, 90, 4, 128, 162, 28, 45, 91, 20, 212, 1, 161, 24, 130, 119, 84, 76, 172, 210, 56, 62, 185, 181, 253, 109, 228, 167, 199, 135, 55, 120, 215, 16, 238, 30, 3, 99, 133, 82, 205, 178, 171, 217, 39, 168, 34, 229, 251, 197, 206, 10, 180, 131, 208, 191, 37, 75, 241, 144, 113, 221, 254, 198, 232, 18, 249, 177, 81, 175, 78, 165, 126, 244, 137, 73, 220, 50, 140, 186, 6, 107, 187, 176, 240, 74, 255]};
+const el=id=>document.getElementById(id);
+function tabs(id,draw){
+ const buttons=Array.from(el(id).querySelectorAll('button'));
+ function select(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));draw(i)}
+ buttons.forEach((b,i)=>b.onclick=()=>select(i));select(0)
+}
+const order=data.order;
+function legal(x){const w=x.toString(2).split('1').length-1;return [2,3,6,7].includes(w)}
+function nameOf(i){return 'P'+String(order.indexOf(i)+1).padStart(3,'0')}
+function map(j,a,b){
+ el('name'+j).textContent=nameOf(a)+' ↔ '+nameOf(b);
+ const ctx=el('map'+j).getContext('2d');
+ return order.map((z,k)=>{
+   const mark=legal(z^a)!==legal(z^b);
+   ctx.fillStyle=mark?'#006c62':'#edcfaa';ctx.fillRect(26*(k%16)+1,26*Math.floor(k/16)+1,24,24);
+   return mark;
+ })
+}
+const ref=map(0,0,3);
+tabs('which',i=>{
+ const other=map(1,...[[4,7],[1,2],[3,14]][i]);
+ const n=ref.filter((x,i)=>x===other[i]).length;
+ el('equal').textContent=n===128?'≠':'=';
+ el('result').textContent=n===256?'All 256 colours match. These links are the same change.':n===0?'All 256 colours swap. The split is identical, so this is still the same change.':n+' colours match. Swapping the colours cannot make these the same split.';
+});
+function rate(){
+ const e=+el('bias').value;
+ for (let i=0;i<2;i++){
+  const p=Math.round(50*(1+(i?-e:e)));
+  el('ratio'+i).textContent=p+'%  /  '+(100-p)+'%';
+  el('val'+i).style.width=p+'%';
+ }
+ el('dir').textContent=e?'The two systems favour opposite directions. Every pair of frame positions still has exactly the same probabilities.':'With a fair coin all 960 systems give exactly the same probabilities even for the whole film.';
+ el('rates').innerHTML=[42,-18].map((c,i)=>{
+  const pct=n=>(100*n/120).toFixed(1)+'%';
+  return '<tr><td>'+(i?'Three':'Two')+' switches</td><td>'+pct(56+c*e)+'</td><td>'+pct(56-c*e)+'</td><td>'+(e?(i?'−':'+'):'')+Math.round(Math.abs(200*c*e/120))+' pp</td></tr>'
+ }).join('')
+}
+rate();el('bias').onchange=rate;
+el('fresh').innerHTML=data.fresh.map(r=>'<tr>'+r.map((v,i)=>'<td>'+(i===3?'<strong>'+v+'</strong>':v)+'</td>').join('')+'</tr>').join('');
+tabs('reader',i=>{
+ el('selection').textContent=(i?'Each link alone':'Matching splits')+' · exact recoveries out of 12 by bias';
+ el('heat').innerHTML=data.results[i].map((row,k)=>'<tr><th>'+data.sizes[k].toLocaleString('en-US')+'</th>'+row.map(n=>'<td style="background:rgba(0,108,98,'+(.035+.965*n/12)+');color:'+(n>=8?'white':'#13262b')+'">'+n+'</td>').join('')+'</tr>').join('')
+});
+</script></body></html>
