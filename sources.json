@@ -109,13 +109,55 @@
    "credit": {"text": "CT logs", "links": ["https://certificate.transparency.dev/"]},
    "pages": ["internet-weather"],
    "note": "The internet weather's births layer also reads, from each viewer's browser, the size of up to eight logs that allow any origin, once a minute each. The URLs come from births.json, not from the page's code."
+  },
+  {
+   "id": "dsn-now",
+   "name": "NASA/JPL DSN Now, live state",
+   "endpoint": ["https://eyes.nasa.gov/dsn/data/dsn.xml"],
+   "kind": "polled",
+   "cadence": 480,
+   "etiquette": {
+    "userAgent": "the project's own (not asked for)",
+    "limits": "none published; the DSN Now page asks every few seconds from each viewer; a visit asks the one file (about 8 KB) once for every viewer"
+   },
+   "terms": "NASA/JPL public data; no terms stated. The feed is DSN Now's own and undocumented, so it may change without notice.",
+   "credit": {"text": "NASA/JPL-Caltech Deep Space Network (DSN Now)", "links": ["https://eyes.nasa.gov/dsn/dsn.html"]},
+   "pages": ["solar-system"]
+  },
+  {
+   "id": "dsn-config",
+   "name": "NASA/JPL DSN Now, sites and spacecraft names",
+   "endpoint": ["https://eyes.nasa.gov/dsn/config.xml"],
+   "kind": "polled",
+   "cadence": 86280,
+   "etiquette": {
+    "userAgent": "the project's own (not asked for)",
+    "limits": "none published; a static table (about 19 KB), asked once a day"
+   },
+   "terms": "NASA/JPL public data; no terms stated.",
+   "credit": {"text": "NASA/JPL-Caltech Deep Space Network (DSN Now)", "links": ["https://eyes.nasa.gov/dsn/dsn.html"]},
+   "pages": ["solar-system"]
+  },
+  {
+   "id": "horizons",
+   "name": "JPL Horizons API",
+   "endpoint": ["https://ssd.jpl.nasa.gov/api/horizons.api"],
+   "kind": "polled",
+   "cadence": 3480,
+   "etiquette": {
+    "userAgent": "the project's own (not asked for)",
+    "limits": "none published; JPL asks for one request at a time. A visit asks, one after another, one table of 27 hourly states per body: the eight planets, the Moon, ACE, DSCOVR, Voyager 1, and each spacecraft the last DSN Now file names (about 25 requests an hour)"
+   },
+   "terms": "JPL public data; credited as JPL Horizons.",
+   "credit": {"text": "JPL Horizons, NASA/JPL-Caltech SSD", "links": ["https://ssd.jpl.nasa.gov/horizons/"]},
+   "pages": ["solar-system"]
   }
  ],
  "assets": [
   {
    "url": "https://cdn.jsdelivr.net/npm/",
-   "what": "three.js, d3-geo, topojson-client, world-atlas (Natural Earth land and countries), IBM Plex Mono",
-   "credit": {"text": "Natural Earth via world-atlas; IBM Plex Mono", "links": ["https://www.naturalearthdata.com/", "https://github.com/topojson/world-atlas", "https://github.com/IBM/plex"]}
+   "what": "three.js, d3-geo, topojson-client, world-atlas (Natural Earth land and countries), IBM Plex Mono, Noto Sans, OpenBridge web components 1.0.1 (Apache-2.0)",
+   "credit": {"text": "Natural Earth via world-atlas; IBM Plex Mono; Noto Sans; OpenBridge", "links": ["https://www.naturalearthdata.com/", "https://github.com/topojson/world-atlas", "https://github.com/IBM/plex", "https://www.openbridge.no/", "https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents", "https://www.apache.org/licenses/LICENSE-2.0"]}
   },
   {
    "url": "https://rsms.me/inter/",
