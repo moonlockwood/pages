@@ -54,12 +54,20 @@ def merge(ranges):
 
 
 def update(fetch):
+    """Asks each of the five, even after one fails, and names every one that failed."""
     ends = {}
     ranges = []
+    failed = []
     for registry, url in FILES.items():
-        end, own = parse(fetch(url).decode("utf-8", "replace"))
+        try:
+            end, own = parse(fetch(url).decode("utf-8", "replace"))
+        except Exception as error:
+            failed.append(f"{registry}: {type(error).__name__}: {error}")
+            continue
         ends[registry] = end
         ranges += own
+    if failed:
+        raise RuntimeError("; ".join(failed))
     asn = merge(ranges)
     oldest = min(calendar.timegm(time.strptime(e, "%Y%m%d")) for e in ends.values())
     return {

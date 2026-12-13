@@ -12,12 +12,13 @@ import { SECOND, MINUTE, HOUR, Freshness } from '../layers.js';
 import { bell, bellHz } from '../instruments.js';
 
 // How much each signal's fall counts. The darknet (unsolicited traffic reaching
-// a telescope) counts few sources for small countries and swings by chance,
-// so it weighs below BGP and active probing, and only a large fall is read.
+// a telescope) is background noise whose dip is not an outage, and for small
+// countries it counts few sources and swings by chance: it weighs below BGP
+// and active probing, only a large fall is read, and it is never read alone.
 export const SIGNALS = Object.freeze({
   bgp: { word: 'BGP', weight: 1, noticeable: 0.05 },
   'ping-slash24': { word: 'probing', weight: 1, noticeable: 0.05 },
-  'merit-nt': { word: 'darknet', weight: 0.4, noticeable: 0.25 },
+  'merit-nt': { word: 'darknet', weight: 0.4, noticeable: 0.25, alone: false },
 });
 export const SMALLEST = 20; // a signal with a usual below this is too small to read
 export const DARK = 0.1; // from here a country is dark: outline, name and bell
@@ -27,11 +28,13 @@ const LABELS = 6;
 /**
  * How dark a country is, 0..1: the largest weighted fall of its signals below
  * their own usual, counting a fall only past the signal's noticeable share and
- * three times its spread. A signal whose newest point is over an hour behind
- * the others of its kind has gone quiet and is not read.
+ * three times its spread, and only when BGP or active probing has fallen: the
+ * darknet adds weight beside them, never alone. A signal whose newest point is
+ * over an hour behind the others of its kind has gone quiet and is not read.
  */
 export function darkness(signals, signalsReferTo = {}) {
   let best = { amount: 0, signal: null, fall: 0 };
+  let fallen = false;
   for (const [name, { weight, noticeable }] of Object.entries(SIGNALS)) {
     const s = signals?.[name];
     if (!s || !(s.baseline >= SMALLEST)) continue;
@@ -39,9 +42,10 @@ export function darkness(signals, signalsReferTo = {}) {
     if (newest - Date.parse(s.at) > HOUR) continue;
     const fall = 1 - s.value / s.baseline;
     if (fall < noticeable || s.baseline - s.value <= 3 * (s.spread ?? 0)) continue;
+    if (SIGNALS[name].alone !== false) fallen = true;
     if (weight * fall > best.amount) best = { amount: Math.min(1, weight * fall), signal: name, fall };
   }
-  return best;
+  return fallen ? best : { amount: 0, signal: null, fall: 0 };
 }
 
 /**

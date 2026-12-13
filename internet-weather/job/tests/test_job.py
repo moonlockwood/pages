@@ -266,6 +266,19 @@ class Countries(unittest.TestCase):
         merged = countries.merge([(2500, 2500, "AU"), (2497, 2497, "JP"), (2498, 2499, "JP"), (2600, 2600, "AU")])
         self.assertEqual(merged, [[2497, 2499, "JP"], [2500, 2500, "AU"], [2600, 2600, "AU"]])
 
+    def test_a_failure_names_its_registry_and_the_others_are_still_asked(self):
+        asked = []
+
+        def fetch(url):
+            asked.append(url)
+            if "ripe" in url:
+                raise OSError("[SSL: UNEXPECTED_EOF_WHILE_READING]")
+            return RIR_FILE.encode()
+
+        with self.assertRaisesRegex(RuntimeError, r"^ripencc: OSError: \[SSL: UNEXPECTED_EOF_WHILE_READING\]$"):
+            countries.update(fetch)
+        self.assertEqual(asked, list(countries.FILES.values()))
+
 
 # ---------------------------------------------------------------- a source that fails
 
