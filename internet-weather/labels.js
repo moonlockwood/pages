@@ -24,9 +24,10 @@ export function createLabels(ground) {
      * Show or update a label: tone is 'warm' (hurt), 'cool' (more than usual) or 'plain'.
      * size (px) draws its mark as a circle of that diameter; state ('fresh', 'stale', 'dead')
      * draws an absent mark as the freshness line does: dashed when stale, hatched when dead.
-     * from ([lon, lat]) draws a hairline leader from the label out to that place. Returns the element.
+     * from ([lon, lat]) draws a hairline leader from the label out to that place. stacked puts the value
+     * on a line of its own under the text, aligned to the side the words hang from. Returns the element.
      */
-    set(id, { lon, lat, text, value = '', tone, size = null, state = 'fresh', side = 'right', from = null }) {
+    set(id, { lon, lat, text, value = '', tone, size = null, state = 'fresh', side = 'right', from = null, stacked = false }) {
       let label = shown.get(id);
       if (!label) {
         const el = document.createElement('div');
@@ -36,7 +37,7 @@ export function createLabels(ground) {
         shown.set(id, label);
       }
       Object.assign(label, { lon, lat, from });
-      label.el.className = `label ${tone}${size ? ' sized' : ''}`;
+      label.el.className = `label ${tone}${size ? ' sized' : ''}${stacked ? ` stacked ${side}` : ''}`;
       label.el.dataset.state = state;
       const mark = label.el.querySelector('.mark');
       if (size) Object.assign(mark.style, { width: `${size}px`, height: `${size}px`, left: `${-size / 2}px`, top: `${-size / 2}px` });

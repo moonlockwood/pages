@@ -125,11 +125,18 @@ function tick() {
   $('status').hidden = !summary;
   $('summary').textContent = summary ? '' : summaryText(snapshots);
   sound.sync(snapshots);
-  // No data is never drawn as calm: an absent layer hatches the land (ground.js).
+  // No data is never drawn as calm, and absence is drawn where the layer lives. The land
+  // carries one hatch at a time (ground.js): the most absent of the layers that live on it,
+  // dead before stale, the first in the page's order when equal. The sky carries births'.
+  // The foot names every layer's state.
+  let land = null;
   registry.list().forEach((layer, i) => {
-    const slot = layer.definition.absence?.land;
-    if (slot != null) ground?.setVeil(slot, VEIL[snapshots[i].freshness.state] ?? 0);
+    const level = VEIL[snapshots[i].freshness.state] ?? 0;
+    const { land: slot, sky } = layer.definition.absence ?? {};
+    if (slot != null && level > (land?.level ?? 0)) land = { slot, level };
+    if (sky) root.dataset.sky = ['', 'stale', 'dead'][level];
   });
+  for (let slot = 0; slot < 4; slot++) ground?.setVeil(slot, slot === land?.slot ? land.level : 0);
   const minute = Math.floor(now / 60_000);
   if (minute !== lastMinute) {
     lastMinute = minute;

@@ -126,8 +126,9 @@ export function defineLayer(config) {
       ? { basis: String(config.place.basis), approximate: Boolean(config.place.approximate) }
       : null,
     voice: config.voice ? { degree: config.voice.degree ?? null, pan: config.voice.pan ?? 0 } : null,
-    // How the map shows this layer absent: land: a hatching slot of the ground (0..3), or null when the layer shows it itself.
-    absence: config.absence ? { land: config.absence.land ?? null } : null,
+    // Where the page shows this layer absent: land: a hatching slot of the ground (0..3); sky: the sky around the map.
+    // Neither when the layer shows it on its own marks.
+    absence: config.absence ? { land: config.absence.land ?? null, sky: Boolean(config.absence.sky) } : null,
   };
   Object.defineProperty(definition, DEFINED, { value: true });
   return deepFreeze(definition);

@@ -25,7 +25,7 @@ export const definition = {
   unit: 'entries/s',
   rate: { bucketMs: 10 * SECOND, windowMs: 5 * MINUTE },
   voice: { degree: 3, pan: 0 },
-  absence: { land: 3 }, // the sky has no land: an absent births layer hatches the land upright
+  absence: { sky: true }, // births live in the sky, so their absence hatches the sky, upright
 };
 
 export function start({ layer, ground, sound }) {

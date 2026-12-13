@@ -10,6 +10,7 @@
 //            on the land (setVeil): a hatched outline along the coasts while
 //            a layer is stale or not yet heard, a hatched veil over all land
 //            while it is dead, at one angle per layer, as on the freshness line.
+//            The page sets one layer's veil at a time (main.js).
 //   coast    hairline segments, from the same Natural Earth land.
 //   weather  an empty group where layer renderers add their marks.
 //

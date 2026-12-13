@@ -31,6 +31,9 @@
 html, body { margin: 0; height: 100%; overflow: hidden; }
 
 main { position: fixed; inset: 0; }
+/* Absent births hatch the sky, upright: the map's surface is opaque, so only the sky shows it. */
+:root[data-sky='stale'] main { background: repeating-linear-gradient(90deg, transparent 0 4px, rgba(216, 209, 198, 0.025) 4px 5px); }
+:root[data-sky='dead'] main { background: repeating-linear-gradient(90deg, transparent 0 4px, rgba(216, 209, 198, 0.045) 4px 5px); }
 
 .mono { font-family: var(--mono); font-size: 0.92em; letter-spacing: 0; }
 .figures { font-variant-numeric: tabular-nums; }
@@ -102,6 +105,9 @@ button:hover, button:focus-visible { border-bottom-color: var(--text); outline: 
 .label.sized.cool .mark { border-color: var(--accent-cool); }
 .label.sized.warm .mark { border-color: var(--accent-warm); }
 .label.plain { color: var(--quiet); }
+.label.stacked .words { line-height: 1.15; text-shadow: 0 0 3px var(--page), 0 0 6px var(--page); }
+.label.stacked.left .words { text-align: right; }
+.label.stacked .value { display: block; margin-left: 0; }
 .label[data-state='stale'] .mark { border-style: dashed; }
 .label[data-state='dead'] .mark { background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(216, 209, 198, 0.16) 3px 4px); }
 

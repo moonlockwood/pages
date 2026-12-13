@@ -12,8 +12,13 @@ import { tideBed } from '../instruments.js';
 
 const FULL = 3e12; // bits a second drawn at the largest diameter
 const DIAMETER = { least: 8, most: 38 }; // pixels
-// Where each exchange's words sit, out at sea, far enough apart that they never touch.
-const SEA = { netnod: [3, 67], inex: [-27, 56], lonap: [-22, 46] };
+// Where each exchange's words hang (their top right), over open sea, clear of land and of each
+// other: Netnod's in the Norwegian Sea, INEX's south of Iceland, LONAP's west of Ireland, so no two
+// hairlines cross. Measured 3 px clear of land in windows from 1366 by 768 up; a larger map only
+// gives them more room, and a smaller one crowds Netnod's against Norway. The words are two short lines,
+// the exchange and its rate: the circle already says the rest, its colour against the curve and its
+// outline how fresh, and pointing at it says it in words.
+const SEA = { netnod: [10, 73], inex: [-11.7, 59.1], lonap: [-9.6, 47.8] };
 
 export const definition = {
   id: 'tides',
@@ -75,20 +80,22 @@ export function start({ layer, ground, sound }) {
         state,
       });
       const mark = circle.querySelector('.mark');
+      const words = { more: 'above its usual for this time of day', less: 'below its usual for this time of day', usual: 'usual for this time of day' };
+      const stale = state === Freshness.FRESH ? '' : `, ${state}`;
+      mark.title = `${x.name}, ${x.city}: ${formatBits(x.bitsPerSecond)}, ${words[usual.direction] ?? 'no daily curve yet'}${stale}`;
       mark.onmouseenter = () => (hovered.add(key), draw());
       mark.onmouseleave = () => (hovered.delete(key), draw());
       // Its words come out to open sea, on a hairline, when it departs from its curve or is pointed at.
       if (off || state !== Freshness.FRESH || hovered.has(key)) {
-        const words = { more: 'above its usual for this time of day', less: 'below its usual for this time of day', usual: 'usual for this time of day' };
-        const stale = state === Freshness.FRESH ? '' : `, ${state}`;
         labels.set(`tide-words-${key}`, {
           lon: SEA[key][0],
           lat: SEA[key][1],
           from: [x.lon, x.lat],
           side: 'left',
+          stacked: true,
           tone,
-          text: `${x.name}, ${x.city}`,
-          value: `${formatBits(x.bitsPerSecond)}, ${words[usual.direction] ?? 'no daily curve yet'}${stale}`,
+          text: x.name,
+          value: formatBits(x.bitsPerSecond),
         });
       } else labels.remove(`tide-words-${key}`);
     }
