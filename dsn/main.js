@@ -9,9 +9,9 @@ import * as sky from '../solar-system/sky.js';
 import { SITES, CRAFT, NO_PHOTO } from './pictures.js';
 import { dishShape, mount, project, dot, TO_CAMERA, beamwidth } from './dish.js';
 
-// The solar system job's files. On the bench, the samples beside the job; once
-// published, the data branch: https://raw.githubusercontent.com/moonlockwood/pages/data/solar-system/
-const DATA_URL = new URL('../solar-system/job/samples/', import.meta.url).href;
+// The solar system job's files: the data branch, which raw.githubusercontent.com
+// serves to any origin. On the bench, the samples beside that job: '../solar-system/job/samples/'.
+const DATA_URL = 'https://raw.githubusercontent.com/moonlockwood/pages/data/solar-system/';
 const OB = 'https://cdn.jsdelivr.net/npm/@oicl/openbridge-webcomponents@1.0.1/dist/';
 const FRESH = { dsn: 30 * 60, positions: 2 * 3600, sites: 2 * 86400 };
 const ORDER = ['gdscc', 'mdscc', 'cdscc'];

@@ -9,9 +9,9 @@ import * as THREE from 'three';
 import { feature } from 'topojson-client';
 import * as sky from './sky.js';
 
-// The job's files. On the bench, the samples beside the job; once published,
-// the data branch: https://raw.githubusercontent.com/moonlockwood/pages/data/solar-system/
-const DATA_URL = new URL('./job/samples/', import.meta.url).href;
+// The job's files: the data branch, which raw.githubusercontent.com serves to
+// any origin. On the bench, the samples beside the job: './job/samples/'.
+const DATA_URL = 'https://raw.githubusercontent.com/moonlockwood/pages/data/solar-system/';
 const LAND = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json';
 const OB = 'https://cdn.jsdelivr.net/npm/@oicl/openbridge-webcomponents@1.0.1/dist/';
 
