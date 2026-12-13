@@ -28,7 +28,7 @@
 
   <footer class="toolbar" aria-label="Time">
     <span id="asOf">—</span>
-    <span class="toolbar-note"><span class="key down">━ down from the craft</span> · <span class="key up">━ up from the dish</span> · dishes seen from the south · lines not to scale</span>
+    <span class="toolbar-note"><span class="key down">━ down from the craft</span> · <span class="key up">━ up from the dish</span> · seen from the south, 12° up · each beam along its dish’s boresight</span>
     <span class="toolbar-note right" id="clock"></span>
   </footer>
 
@@ -50,8 +50,10 @@
     <obc-card showtitle>
       <span slot="title">About</span>
       <div class="card-body">
-        <p class="note">Each dish is drawn at its size (70 m or 34 m) and turned to the azimuth and elevation DSN Now reports, in whole degrees, as if seen from the south: a dish facing you shows its bowl, one facing away its back. A dish the feed does not list is idle and its pointing is not reported, so only its mount is drawn.</p>
-        <p class="note">A line joins a dish to each spacecraft it is talking to. Pulses run down from the craft or up from the dish, one a second for every tenfold of the data rate (log<sub>10</sub> of bits per second): 40 b/s gives 1.6 a second, 40 kb/s 4.6, 4 Mb/s 6.6. Their speed along the line is the same for every link and means nothing. A signal with no rate given is a steady line. The lines are not to scale and do not point where the dish points.</p>
+        <p class="note">Each dish is drawn at its size (70 m or 34 m) and turned to the azimuth and elevation DSN Now reports, in whole degrees, as seen from the south and 12° above the horizon: a dish facing you shows its bowl, one facing away its back. A dish the feed does not list is idle and its pointing is not reported, so only its mount is drawn.</p>
+        <p class="note">Each beam leaves its dish’s centre along the boresight, the direction its azimuth and elevation give, and is drawn in the same view as the dish, so the bowl’s axis and the beam are one line. Every beam has the same length in three dimensions: one pointing toward you is short and fades, one pointing across the view is long. A beam is cut where it would leave its band. The spacecraft is named at the beam’s end; it is not at that place on the page.</p>
+        <p class="note">The half-power beamwidth on a dish’s card is computed, about 70 λ/D degrees, with λ from the band (S 2.3, X 8.4, Ka 32 GHz). It is 0.036° for a 70 m dish at X band and 0.074° for a 34 m: at the drawn length that is a hairline, so the beam is drawn as a line, not a cone.</p>
+        <p class="note">Pulses run down from the craft or up from the dish, one a second for every tenfold of the data rate (log<sub>10</sub> of bits per second): 40 b/s gives 1.6 a second, 40 kb/s 4.6, 4 Mb/s 6.6. Their speed along the beam is the same for every link and means nothing. A signal with no rate given is a steady line; a dish assigned to a craft but carrying no signal has a dotted one.</p>
         <p class="note">Range is DSN Now’s, to three figures. One-way light-time is half its round-trip light-time. The pointing check takes the craft’s place from JPL Horizons at the DSN file’s own time and measures the angle between it and the dish’s reported pointing; whole-degree pointing alone allows up to about 0.7°.</p>
         <p class="note">Day or night is the Sun’s elevation at the complex now, from its standard formula; twilight is the Sun between 0.8° and 6° below the horizon.</p>
         <p class="attrib">Dishes and links: NASA/JPL-Caltech Deep Space Network (DSN Now) (<a href="https://eyes.nasa.gov/dsn/dsn.html" rel="noopener">eyes.nasa.gov/dsn</a>), read from this site’s own job, never asked by this page ·

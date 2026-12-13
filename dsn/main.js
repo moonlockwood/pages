@@ -7,6 +7,7 @@
 
 import * as sky from '../solar-system/sky.js';
 import { SITES, CRAFT, NO_PHOTO } from './pictures.js';
+import { dishShape, mount, project, dot, TO_CAMERA, beamwidth } from './dish.js';
 
 // The solar system job's files. On the bench, the samples beside the job; once
 // published, the data branch: https://raw.githubusercontent.com/moonlockwood/pages/data/solar-system/
@@ -81,7 +82,8 @@ function craftName(code, id) {
 const shortName = (t) => {
   const fromDsn = state.data.sites?.spacecraft?.[String(t.name).toLowerCase()];
   const fromHorizons = cleanHorizons(t.id);
-  return [fromDsn, fromHorizons].find((n) => n && n.length <= 16) || t.name;
+  const plain = fromHorizons?.replace(/\s+(Space Telescope|Observatory)$/, ''); // Roman Space Telescope: Roman
+  return [fromDsn, fromHorizons, plain].find((n) => n && n.length <= 16) || t.name;
 };
 const cleanHorizons = (id) => state.data.positions?.bodies?.[String(id)]?.name?.replace(/\s*\([^)]*\)/g, '').replace(/^MPO-/, '').trim();
 
@@ -132,49 +134,7 @@ function localTime(zone, t) {
   return { time, date, offset: offset.replace('GMT', 'UTC').replace('-', '−') };
 }
 
-// ------------------------------------------------------------------ a dish, in three dimensions, seen from the south
-// x is east, y is up, z is north, in metres. The camera looks north and 12° down, orthographically.
-const CAM = 12 * DEG;
-const TO_CAMERA = [0, Math.sin(CAM), -Math.cos(CAM)];
-const LIGHT = norm([-0.45, 0.75, -0.5]);
-function norm(v) { const l = Math.hypot(...v); return v.map((x) => x / l); }
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const axpy = (p, a, s) => [p[0] + a[0] * s, p[1] + a[1] * s, p[2] + a[2] * s];
-const project = (p) => [p[0], p[1] * Math.cos(CAM) + p[2] * Math.sin(CAM), -p[1] * Math.sin(CAM) + p[2] * Math.cos(CAM)];
-
-/** The dish's surfaces and lines, in metres on screen (x right, y up), with the feed's place. */
-function dishShape(D, az, el) {
-  const R = D / 2, f = 0.33 * D, H = 0.56 * D;
-  const a = [Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)];
-  const e1 = [Math.cos(az), 0, -Math.sin(az)];
-  const e2 = [a[1] * e1[2] - a[2] * e1[1], a[2] * e1[0] - a[0] * e1[2], a[0] * e1[1] - a[1] * e1[0]];
-  const vertex = axpy([0, H, 0], a, -0.08 * D);
-  const at = (r, t) => {
-    const radial = [Math.cos(t) * e1[0] + Math.sin(t) * e2[0], Math.cos(t) * e1[1] + Math.sin(t) * e2[1], Math.cos(t) * e1[2] + Math.sin(t) * e2[2]];
-    return { p: axpy(axpy(vertex, a, (r * r) / (4 * f)), radial, r), n: norm(axpy(a, radial, -r / (2 * f))) };
-  };
-  const RINGS = 5, SEGS = 28, faces = [];
-  for (let i = 0; i < RINGS; i++) {
-    for (let j = 0; j < SEGS; j++) {
-      const r0 = (R * i) / RINGS, r1 = (R * (i + 1)) / RINGS, t0 = (2 * Math.PI * j) / SEGS, t1 = (2 * Math.PI * (j + 1)) / SEGS;
-      const corners = [at(r0, t0), at(r1, t0), at(r1, t1), at(r0, t1)];
-      const mid = at((r0 + r1) / 2, (t0 + t1) / 2);
-      const inside = dot(mid.n, TO_CAMERA) > 0; // the bowl's inner face is towards us
-      const normal = inside ? mid.n : mid.n.map((x) => -x);
-      const shade = 0.3 + 0.7 * Math.max(0, dot(normal, LIGHT));
-      faces.push({ pts: corners.map((c) => project(c.p)), depth: project(mid.p)[2], kind: inside ? 'inside' : 'back', shade });
-    }
-  }
-  faces.push({ pts: mount(D), depth: 0, kind: 'mount', shade: 1 });
-  faces.sort((p, q) => q.depth - p.depth);
-  const focus = axpy(vertex, a, f);
-  const legs = [0.25, 0.75, 1.25, 1.75].map((k) => [project(at(R * 0.92, k * Math.PI).p), project(focus)]);
-  const facing = dot(a, TO_CAMERA) > 0;
-  return { faces, legs, feed: project(focus), facing };
-}
-/** The mount: an alidade from the ground to the elevation axis, in the plane through the axis. */
-const mount = (D) => [[-0.21 * D, 0, 0], [-0.11 * D, 0.56 * D, 0], [0.11 * D, 0.56 * D, 0], [0.21 * D, 0, 0]].map(project);
-
+// ------------------------------------------------------------------ colours
 // opaque colours mixed from the palette, so nothing behind shows through
 const probe = document.createElement('span');
 function rgb(name) {
@@ -191,20 +151,20 @@ function mix(over, under, k) {
 // ------------------------------------------------------------------ drawing a complex
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const num = (x) => x.toFixed(1);
+const BEAM = 0.8; // a beam's drawn length in three dimensions, as a share of the band's height; the same for every dish
 
 function drawComplex(cx, W, H) {
   const n = Math.max(1, cx.dishes.length);
   const slot = W / n;
   const top = 64, ground = H - 52;
   const s = Math.max(0.6, Math.min((ground - top - 26) / 76, slot / 80)); // px per metre, the same for every dish here
-  const parts = [`<line x1="0" x2="${W}" y1="${ground}" y2="${ground}" style="stroke:var(--s-rule)"/>`];
-  const hits = [], lines = [], labels = [];
+  const hits = [], behind = [], parts = [`<line x1="0" x2="${W}" y1="${ground}" y2="${ground}" style="stroke:var(--s-rule)"/>`], front = [], labels = [];
   const bg = rgb('--s-space'), light = rgb('--s-text'), dark = rgb('--s-dim'), metal = rgb('--s-metal');
   cx.dishes.forEach((dish, i) => {
     const x0 = slot * (i + 0.5);
     const D = dish.size || 34;
     const on = dish.name === state.sel ? ' on' : '';
-    hits.push(`<rect class="hit${on}" data-dish="${esc(dish.name)}" x="${num(x0 - slot / 2 + 3)}" y="${top - 4}" width="${num(slot - 6)}" height="${H - top}"/>`);
+    hits.push(`<rect class="hit${on}" data-dish="${esc(dish.name)}" x="${num(x0 - slot / 2 + 3)}" y="4" width="${num(slot - 6)}" height="${H - 8}"/>`);
     const g = [`<g class="dish" data-dish="${esc(dish.name)}" tabindex="0" role="button" aria-label="${esc(dish.name)}">`];
     const X = (p) => num(x0 + p[0] * s), Y = (p) => num(ground - p[1] * s);
     const path = (pts) => `M${pts.map((p) => `${X(p)} ${Y(p)}`).join(' L')} Z`;
@@ -213,15 +173,17 @@ function drawComplex(cx, W, H) {
     if (!pose) g.push(`<path d="${path(mount(D))}" style="fill:${mix(metal, bg, k)}"/>`);
     else {
       const shape = dishShape(D, dish.live.az * DEG, dish.live.el * DEG);
-      const legs = shape.legs.map(([p, q]) => `<line x1="${X(p)}" y1="${Y(p)}" x2="${X(q)}" y2="${Y(q)}" style="stroke:${mix(dark, bg, k)};stroke-width:1"/>`).join('');
-      if (!shape.facing) g.push(legs);
-      for (const f of shape.faces) {
-        const fill = f.kind === 'mount' ? mix(metal, bg, k) : f.kind === 'inside' ? mix(light, bg, k * (0.25 + 0.75 * f.shade)) : mix(dark, bg, k * (0.2 + 0.6 * f.shade));
-        g.push(`<path d="${path(f.pts)}" style="fill:${fill};stroke:${fill};stroke-width:0.5"/>`);
+      for (const it of shape.items) {
+        if (it.kind === 'mount') g.push(`<path d="${path(it.pts)}" style="fill:${mix(metal, bg, k)}"/>`);
+        else if (it.kind === 'leg') g.push(`<line x1="${X(it.pts[0])}" y1="${Y(it.pts[0])}" x2="${X(it.pts[1])}" y2="${Y(it.pts[1])}" style="stroke:${mix(dark, bg, k * 0.8)};stroke-width:1"/>`);
+        else if (it.kind === 'feed') g.push(`<circle cx="${X(it.pts[0])}" cy="${Y(it.pts[0])}" r="${num(Math.max(1.5, D * s * 0.03))}" style="fill:${mix(dark, bg, k)}"/>`);
+        else {
+          const fill = it.kind === 'inside' ? mix(light, bg, k * (0.3 + 0.7 * it.shade)) : mix(dark, bg, k * (0.12 + 0.5 * it.shade));
+          g.push(`<path d="${path(it.pts)}" style="fill:${fill};stroke:${fill};stroke-width:0.5"/>`);
+          if (it.rim) g.push(`<line x1="${X(it.pts[1])}" y1="${Y(it.pts[1])}" x2="${X(it.pts[2])}" y2="${Y(it.pts[2])}" style="stroke:${mix(light, bg, k * 0.85)};stroke-width:1"/>`);
+        }
       }
-      if (shape.facing) g.push(legs);
-      g.push(`<circle cx="${X(shape.feed)}" cy="${Y(shape.feed)}" r="${num(Math.max(1.5, D * s * 0.03))}" style="fill:${mix(dark, bg, k)}"/>`);
-      dish.feed = [x0 + shape.feed[0] * s, ground - shape.feed[1] * s];
+      if (dish.targets.length) beam(dish, shape, X, Y, k, shape.facing ? front : behind);
     }
     // its words
     const size = dish.size ? `${dish.size} m${dish.type === '34MHEF' ? ' HEF' : ''}` : 'size unknown';
@@ -231,36 +193,54 @@ function drawComplex(cx, W, H) {
     g.push(`<text x="${num(x0)}" y="${ground + 44}" text-anchor="middle" font-size="11" class="${dish.status === 'talking' ? '' : 'off'}">${esc(trim(word, Math.floor(slot / 6)))}</text>`);
     g.push('</g>');
     parts.push(g.join(''));
-    // its spacecraft, along the top
-    if (dish.feed) {
-      const ts = dish.targets;
-      ts.forEach((t, k) => {
-        const lx = x0 + (k - (ts.length - 1) / 2) * Math.min(slot / ts.length, 110);
-        const active = t.active.length > 0;
-        const dirs = [...new Set(t.active.map((sg) => sg.dir))].sort();
-        const bands = t.active.map((sg) => `${sg.dir === 'down' ? '↓' : '↑'}${sg.band}${sg.dir === 'down' && sg.rate ? ` ${sky.rate(sg.rate)}` : ''}`).join(' ');
-        labels.push(`<text x="${num(lx)}" y="22" text-anchor="middle" font-size="12" font-weight="600" class="${active ? '' : 'off'}" data-dish="${esc(dish.name)}" data-craft="${t.id}" style="cursor:pointer">${esc(shortName(t))}</text>`);
-        labels.push(`<text x="${num(lx)}" y="37" text-anchor="middle" font-size="10.5" class="${active ? 'dim' : 'off'}">${esc(active ? bands : 'no signal')}</text>`);
-        const [fx, fy] = dish.feed;
-        if (!active) {
-          lines.push(`<path class="link quiet" d="M${num(fx)} ${num(fy)} L${num(lx)} ${top - 18}"/>`);
-          return;
-        }
-        dirs.forEach((dir, m) => {
-          const dx = dirs.length > 1 ? (m ? 3 : -3) : 0;
-          const d = `M${num(fx + dx)} ${num(fy)} L${num(lx + dx)} ${top - 18}`;
-          lines.push(`<path class="link ${dir}" d="${d}"/>`);
-          const sg = t.active.find((x) => x.dir === dir && x.rate > 0) || null;
-          if (sg) {
-            const perSecond = Math.max(0.5, Math.log10(sg.rate));
-            const step = PULSE_SPEED / perSecond;
-            lines.push(`<path class="pulse ${dir}" d="${d}" stroke-dasharray="0.01 ${num(step)}" style="--step:${num(step)}px;--period:${(1 / perSecond).toFixed(3)}s"/>`);
-          }
-        });
-      });
-    }
   });
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${hits.join('')}${parts.join('')}${lines.join('')}${labels.join('')}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${hits.join('')}${behind.join('')}${parts.join('')}${front.join('')}${labels.join('')}</svg>`;
+
+  /** The beam: out of the bowl's centre along the boresight, projected like the dish; its craft named at its end. */
+  function beam(dish, shape, X, Y, k, layer) {
+    const sx = Number(X(shape.vertex)), sy = Number(Y(shape.vertex));
+    const p = project(shape.axis);
+    const toward = dot(shape.axis, TO_CAMERA); // 1 is straight at the viewer, -1 straight away
+    let L = BEAM * (ground - top);
+    let ex = sx + L * p[0], ey = sy - L * p[1];
+    // cut where it would leave the band, keeping its direction
+    const cut = Math.min(1, ...[
+      ex < 24 ? (sx - 24) / (sx - ex) : 1, ex > W - 24 ? (W - 24 - sx) / (ex - sx) : 1,
+      ey < 40 ? (sy - 40) / (sy - ey) : 1, ey > ground - 8 ? (ground - 8 - sy) / (ey - sy) : 1,
+    ].filter((v) => v > 0));
+    ex = sx + (ex - sx) * cut; ey = sy + (ey - sy) * cut;
+    const len = Math.hypot(ex - sx, ey - sy);
+    const ux = len > 1 ? (ex - sx) / len : 0, uy = len > 1 ? (ey - sy) / len : -1;
+    const endOpacity = toward > 0 ? Math.max(0.1, 1 - toward) : 1; // a beam coming at you fades as it nears you
+    const active = dish.targets.flatMap((t) => t.active);
+    const dirs = [...new Set(active.map((sg) => sg.dir))].sort();
+    const lines = dirs.length ? dirs : ['quiet'];
+    lines.forEach((dir, m) => {
+      const off = lines.length > 1 ? (m ? 2.5 : -2.5) : 0;
+      const ox = -uy * off, oy = ux * off;
+      const d = `M${num(sx + ox)} ${num(sy + oy)} L${num(ex + ox)} ${num(ey + oy)}`;
+      if (dir === 'quiet') { layer.push(`<path class="link quiet" d="${d}"/>`); return; }
+      const id = `g-${dish.name}-${dir}`;
+      const colour = dir === 'down' ? 'var(--s-down)' : 'var(--s-up)';
+      layer.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${num(sx)}" y1="${num(sy)}" x2="${num(ex)}" y2="${num(ey)}"><stop offset="0" style="stop-color:${colour}"/><stop offset="1" style="stop-color:${colour};stop-opacity:${endOpacity.toFixed(2)}"/></linearGradient>`);
+      layer.push(`<path class="link" d="${d}" style="stroke:url(#${id})"/>`);
+      const sg = active.find((x) => x.dir === dir && x.rate > 0);
+      if (sg) {
+        const perSecond = Math.max(0.5, Math.log10(sg.rate));
+        const step = PULSE_SPEED / perSecond;
+        layer.push(`<path class="pulse ${dir}" d="${d}" stroke-dasharray="0.01 ${num(step)}" style="stroke:url(#${id});--step:${num(step)}px;--period:${(1 / perSecond).toFixed(3)}s"/>`);
+      }
+    });
+    // the label, just past the beam's end
+    const lx = Math.min(W - 60, Math.max(60, ex + ux * 16));
+    const ly = Math.min(ground - 40, Math.max(16, ey + uy * 16 + (uy > 0.3 ? 8 : -12)));
+    const names = dish.targets.map((t) => `<tspan data-dish="${esc(dish.name)}" data-craft="${t.id}" class="${t.active.length ? '' : 'off'}" style="cursor:pointer">${esc(shortName(t))}</tspan>`).join('<tspan class="off"> · </tspan>');
+    const bands = active.map((sg) => `${sg.dir === 'down' ? '↓' : '↑'}${sg.band}${sg.dir === 'down' && sg.rate ? ` ${sky.rate(sg.rate)}` : ''}`).join(' ');
+    const facing = toward > 0.5 ? 'pointing toward you' : toward < -0.5 ? 'pointing away from you' : '';
+    const words = [bands || 'no signal', facing].filter(Boolean).join(' · ');
+    labels.push(`<text x="${num(lx)}" y="${num(ly)}" text-anchor="middle" font-size="12" font-weight="600">${names}</text>`);
+    labels.push(`<text x="${num(lx)}" y="${num(ly + 14)}" text-anchor="middle" font-size="10.5" class="${active.length ? 'dim' : 'off'}">${esc(words)}</text>`);
+  }
 }
 const trim = (s, n) => (s.length > n ? `${s.slice(0, Math.max(3, n - 1))}…` : s);
 
@@ -277,6 +257,7 @@ function renderStage() {
           <div class="local" data-local></div>
           <div class="sky" data-sky></div>
           <div class="sky" data-count></div>
+          ${COMPASS}
           ${pic ? `<figure><img src="${pic.src}" alt="${esc(pic.what)}" loading="eager"><figcaption>${esc(pic.by)} · <a href="${pic.licence.link}" rel="noopener">${esc(pic.licence.text.split(',')[0])}</a></figcaption></figure>` : ''}
         </div>
         <div class="drawing"></div>
@@ -328,6 +309,7 @@ function renderDish() {
   const rows = [
     ['Size', dish.size ? `${dish.size} m${dish.type === '34MHEF' ? ', high-efficiency' : ''}` : 'not known (sites absent)'],
     ['Pointing', dish.live ? `azimuth ${dish.live.az.toFixed(0)}°, elevation ${dish.live.el.toFixed(0)}°` : 'not reported'],
+    ['Beamwidth', widths(dish)],
     ['State', STATUS[dish.status]],
   ];
   if (dish.live?.activity) rows.push(['Activity', dish.live.activity]);
@@ -345,11 +327,19 @@ function renderDish() {
     html += `<dl class="kv"><dt>Range</dt><dd>${range ? `${figures(range)} km${range > 0.05 * sky.AU ? ` · ${Number((range / sky.AU).toPrecision(3))} AU` : ''}` : 'not given'}</dd>`;
     html += `<dt>One-way light</dt><dd>${t.rtlt > 0 ? sky.lightTime(t.rtlt / 2) : 'not given'}</dd></dl>`;
     const check = pointingCheck(dish, t, cx);
-    html += `<p class="check">${check.deg != null ? `The dish points <b>${check.deg.toFixed(1)}°</b> from where Horizons puts it.` : `<span class="note">No pointing check: ${esc(check.why)}.</span>`}</p>`;
+    const narrowest = Math.min(...t.signals.map((sg) => beamwidth(dish.size, sg.band)).filter((w) => w));
+    html += `<p class="check">${check.deg != null ? `The dish points <b>${check.deg.toFixed(1)}°</b> from where Horizons puts it.${isFinite(narrowest) ? ` <span class="note">Its beam is ${narrowest.toFixed(3)}° wide, so the check is only as fine as DSN Now’s whole-degree pointing.</span>` : ''}` : `<span class="note">No pointing check: ${esc(check.why)}.</span>`}</p>`;
     html += '</div>';
   }
   if (!dish.targets.length && dish.status !== 'absent') html += '<p class="note">Talking to nothing.</p>';
   $('dishBody').innerHTML = html;
+}
+/** The half-power beamwidth in each band the dish is using, computed from its size. */
+function widths(dish) {
+  const bands = [...new Set(dish.targets.flatMap((t) => t.signals.map((sg) => sg.band)))];
+  if (!dish.size) return 'not known (size absent)';
+  if (!bands.length) return 'no band in use';
+  return `${bands.map((b) => { const w = beamwidth(dish.size, b); return w ? `${b} ${w.toFixed(3)}°` : `${b} not known`; }).join(', ')} (computed, about 70 λ/D)`;
 }
 const power = (sg) => (sg.power == null ? 'power not given' : sg.dir === 'up' ? `${sg.power} kW sent` : `${String(sg.power).replace('-', '−')} dBm received`);
 const figures = (x) => Number(x.toPrecision(3)).toLocaleString('en-GB');
@@ -384,6 +374,18 @@ function renderCraft() {
     : '<p class="note">Not in the solar system page: Horizons does not place it.</p>';
   $('craftBody').innerHTML = html;
 }
+
+// the view, on the ground: seen from the south, 12° above the horizon, so the ground's compass circle is flat
+const COMPASS = `<svg class="compass" viewBox="0 0 200 40" role="img" aria-label="Seen from the south: north is away, east is right">
+  <ellipse cx="34" cy="20" rx="26" ry="${(26 * Math.sin(12 * Math.PI / 180)).toFixed(1)}" style="fill:none;stroke:var(--s-dim)"/>
+  <line x1="34" y1="20" x2="34" y2="${(20 - 26 * Math.sin(12 * Math.PI / 180)).toFixed(1)}" style="stroke:var(--s-text);stroke-width:1.5"/>
+  <text x="34" y="10" text-anchor="middle" font-size="10" style="fill:var(--s-text)">N</text>
+  <text x="34" y="37" text-anchor="middle" font-size="10" style="fill:var(--s-dim)">S</text>
+  <text x="66" y="24" text-anchor="middle" font-size="10" style="fill:var(--s-text)">E</text>
+  <text x="2" y="24" text-anchor="start" font-size="10" style="fill:var(--s-dim)">W</text>
+  <text x="80" y="17" font-size="10" style="fill:var(--s-dim)">seen from the south:</text>
+  <text x="80" y="30" font-size="10" style="fill:var(--s-dim)">N away, E right</text>
+</svg>`;
 
 // a plain drawing of a spacecraft: a bus, a dish and two panels
 const DRAWING = `<svg viewBox="0 0 320 180" role="img" aria-label="A drawing of a spacecraft, not a photograph">

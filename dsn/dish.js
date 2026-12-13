@@ -1,0 +1,78 @@
+// dish.js: one dish in three dimensions, and its beam. Pure functions, no drawing.
+//
+// x is east, y is up, z is north, in metres. The view is from the south, 12°
+// above the horizon, orthographic: on screen x is east, y is up, and depth
+// runs away from the viewer (north, a little down).
+
+const DEG = Math.PI / 180;
+export const CAM = 12 * DEG;
+export const TO_CAMERA = [0, Math.sin(CAM), -Math.cos(CAM)];
+const LIGHT = norm([-0.75, 0.55, -0.35]); // from the upper west, a little in front
+
+function norm(v) { const l = Math.hypot(...v); return v.map((x) => x / l); }
+export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const axpy = (p, a, s) => [p[0] + a[0] * s, p[1] + a[1] * s, p[2] + a[2] * s];
+
+/** A point in the world to the screen: [x right, y up, depth away]. */
+export const project = (p) => [p[0], p[1] * Math.cos(CAM) + p[2] * Math.sin(CAM), -p[1] * Math.sin(CAM) + p[2] * Math.cos(CAM)];
+
+/** The unit vector a dish points along, at azimuth az and elevation el (radians). */
+export const boresight = (az, el) => [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
+
+/** The height of the elevation axis above the ground, for a dish of diameter D. */
+export const axisHeight = (D) => 0.56 * D;
+
+/**
+ * The dish at azimuth az and elevation el: its bowl, feed legs, feed and mount,
+ * each projected and sorted far to near so they are painted in order; and its
+ * vertex and focus on the boresight, from which the beam leaves.
+ */
+export function dishShape(D, az, el) {
+  const R = D / 2, f = 0.33 * D;
+  const a = boresight(az, el);
+  const e1 = [Math.cos(az), 0, -Math.sin(az)];
+  const e2 = [a[1] * e1[2] - a[2] * e1[1], a[2] * e1[0] - a[0] * e1[2], a[0] * e1[1] - a[1] * e1[0]];
+  const vertex = axpy([0, axisHeight(D), 0], a, -0.08 * D);
+  const at = (r, t) => {
+    const radial = [0, 1, 2].map((k) => Math.cos(t) * e1[k] + Math.sin(t) * e2[k]);
+    return { p: axpy(axpy(vertex, a, (r * r) / (4 * f)), radial, r), n: norm(axpy(a, radial, -r / (2 * f))) };
+  };
+  const RINGS = 6, SEGS = 32, items = [];
+  for (let i = 0; i < RINGS; i++) {
+    for (let j = 0; j < SEGS; j++) {
+      const r0 = (R * i) / RINGS, r1 = (R * (i + 1)) / RINGS, t0 = (2 * Math.PI * j) / SEGS, t1 = (2 * Math.PI * (j + 1)) / SEGS;
+      const corners = [at(r0, t0), at(r1, t0), at(r1, t1), at(r0, t1)];
+      const mid = at((r0 + r1) / 2, (t0 + t1) / 2);
+      const inside = dot(mid.n, TO_CAMERA) > 0; // the bowl's inner face is towards us
+      const normal = inside ? mid.n : mid.n.map((x) => -x);
+      const shade = Math.max(0, dot(normal, LIGHT));
+      items.push({ kind: inside ? 'inside' : 'back', pts: corners.map((c) => project(c.p)), depth: project(mid.p)[2], shade, rim: i === RINGS - 1 });
+    }
+  }
+  const focus = axpy(vertex, a, f);
+  for (const k of [0.25, 0.75, 1.25, 1.75]) {
+    const foot = at(R * 0.92, k * Math.PI).p;
+    // a leg in short pieces, so the bowl hides the part of it behind the bowl
+    for (let i = 0; i < 6; i++) {
+      const p = axpy(foot, [focus[0] - foot[0], focus[1] - foot[1], focus[2] - foot[2]], i / 6);
+      const q = axpy(foot, [focus[0] - foot[0], focus[1] - foot[1], focus[2] - foot[2]], (i + 1) / 6);
+      items.push({ kind: 'leg', pts: [project(p), project(q)], depth: (project(p)[2] + project(q)[2]) / 2 - 0.01 * D });
+    }
+  }
+  items.push({ kind: 'feed', pts: [project(focus)], depth: project(focus)[2] - 0.01 * D });
+  items.push({ kind: 'mount', pts: mount(D), depth: 0 });
+  items.sort((p, q) => q.depth - p.depth);
+  return { items, axis: a, vertex, focus, facing: dot(a, TO_CAMERA) > 0 };
+}
+
+/** The mount: an alidade from the ground to the elevation axis, in the plane through the axis. */
+export const mount = (D) => [[-0.21 * D, 0, 0], [-0.11 * D, axisHeight(D), 0], [0.11 * D, axisHeight(D), 0], [0.21 * D, 0, 0]].map(project);
+
+// ------------------------------------------------------------------ the beam's width
+const C = 299792458; // m/s
+export const BAND_GHZ = { S: 2.3, X: 8.4, Ka: 32 };
+/** The half-power beamwidth in degrees, about 70 λ / D, for a dish of D metres in a band; null if the band is not known. */
+export function beamwidth(D, band) {
+  const ghz = BAND_GHZ[band];
+  return ghz && D ? (70 * (C / (ghz * 1e9))) / D : null;
+}

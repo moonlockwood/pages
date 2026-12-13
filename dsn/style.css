@@ -70,17 +70,17 @@ a { color: var(--s-text); }
   border-bottom: 1px solid var(--s-rule);
 }
 .complex:last-child { border-bottom: 0; }
-.complex .about { padding: 12px; border-right: 1px solid var(--s-rule); display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.complex .about { padding: 10px 12px; border-right: 1px solid var(--s-rule); display: flex; flex-direction: column; gap: 4px; min-height: 0; }
 .complex h2 { margin: 0; font-size: var(--font-size-150, 18px); font-weight: 600; }
 .complex .local { font-size: var(--font-size-200, 24px); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .complex .local span { display: block; font-size: var(--font-size-075, 12px); font-weight: 400; color: var(--s-dim); margin-top: 2px; }
 .complex .sky { color: var(--s-dim); line-height: 1.4; }
 .complex .sky b { color: var(--s-text); font-weight: 600; }
 .complex figure { margin: auto 0 0; }
-.complex figure img { display: block; width: 100%; height: 108px; object-fit: cover; }
+.complex figure img { display: block; width: 100%; height: 84px; object-fit: cover; }
 .complex figcaption { color: var(--s-dim); font-size: 10px; line-height: 1.35; margin-top: 3px; }
 .complex .drawing { position: relative; min-width: 0; }
-.complex svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.complex .drawing svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 svg text { font-family: 'Noto Sans', sans-serif; fill: var(--s-text); }
 svg .dim { fill: var(--s-dim); }
@@ -94,8 +94,8 @@ svg .link.down { stroke: var(--s-down); }
 svg .link.up { stroke: var(--s-up); }
 svg .link.quiet { stroke: var(--s-off); stroke-dasharray: 2 4; stroke-width: 1; }
 svg .pulse { fill: none; stroke-width: 3.5; stroke-linecap: round; }
-svg .pulse.down { stroke: var(--s-down); animation: pulse-down var(--period) linear infinite; }
-svg .pulse.up { stroke: var(--s-up); animation: pulse-up var(--period) linear infinite; }
+svg .pulse.down { animation: pulse-down var(--period) linear infinite; }
+svg .pulse.up { animation: pulse-up var(--period) linear infinite; }
 @keyframes pulse-down { from { stroke-dashoffset: 0; } to { stroke-dashoffset: var(--step); } }
 @keyframes pulse-up { from { stroke-dashoffset: 0; } to { stroke-dashoffset: calc(var(--step) * -1); } }
 @media (prefers-reduced-motion: reduce) { svg .pulse { animation: none; } }
@@ -146,3 +146,5 @@ svg .pulse.up { stroke: var(--s-up); animation: pulse-up var(--period) linear in
 }
 .key.down { color: var(--s-down); }
 .key.up { color: var(--s-up); }
+.complex .compass { width: 172px; height: 35px; display: block; }
+svg.compass text { font-family: 'Noto Sans', sans-serif; }
