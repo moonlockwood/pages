@@ -406,9 +406,10 @@ export function createLayer(config, { now = Date.now, futureToleranceMs = 5 * SE
   function sample(value, t = now()) {
     if (def.measure !== 'level') throw new Error(`layer ${def.id} counts events; use count() or event()`);
     if (!Number.isFinite(value)) throw new TypeError(`layer ${def.id}: a sample is a finite number`);
-    const received = now();
-    heard(received);
-    level = { value, t: placeInTime(t, received) };
+    // A level is heard at the time it measures, so a reading made long ago never looks fresh.
+    const at = placeInTime(t, now());
+    heard(at);
+    level = { value, t: at };
   }
 
   function onEvent(fn) {

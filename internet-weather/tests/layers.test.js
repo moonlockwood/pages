@@ -222,6 +222,14 @@ test('level layers take samples; count layers refuse them, and the reverse', () 
   assert.throws(() => rain.sample(1), /count/);
 });
 
+test('a level is heard at the time it measures, so an old reading is not fresh', () => {
+  const now = clock();
+  const tide = createLayer(config({ id: 'tide', measure: 'level', freshness: { staleAfterMs: MINUTE, deadAfterMs: 5 * MINUTE } }), { now });
+  tide.sample(7, now() - 2 * MINUTE);
+  assert.equal(tide.snapshot().freshness.state, Freshness.STALE);
+  assert.equal(tide.snapshot().value.current, 7);
+});
+
 test('the baseline learns on its own cadence, only from fresh, warmed-up data', () => {
   const now = clock(Date.UTC(2026, 11, 13, 9, 0, 0));
   const layer = createLayer(

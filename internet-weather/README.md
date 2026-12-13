@@ -24,7 +24,7 @@ Offline tests, Node 20 or later, no packages to install:
 | `layers/index.js` | the list of layer modules: routing, then outages |
 | `layers/routing.js` | routing rain: RIS Live (rrc00, announcements only), placed by registered country, density against the job's hour-of-week baseline, squalls, grains |
 | `layers/tides.js` | tides: the job's exchange traffic, a circle per exchange against its own daily curve, a slow filter sweep |
-| `layers/births.js` | births: the job's total over every CT log, and sparks from the fastest browser-readable logs, read by the page once a minute; high ticks |
+| `layers/births.js` | births: the job's total over every CT log, and sparks paced from it, thinned; the page asks no log itself; high ticks |
 | `layers/voices.js` | voices: Wikimedia EventStreams, human edits placed by language, soft lights sized by the edit, plucks |
 | `layers/outages.js` | outages: the job's IODA file, each country's darkness (darknet weighted at 0.4), dims, outlines, names, bells |
 | `data.js` | **the one setting** for where the job's files are read: the samples on the bench, the data branch once published |

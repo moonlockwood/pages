@@ -107,8 +107,7 @@
    },
    "terms": "Public logs, built to be monitored; credited as certificate transparency.",
    "credit": {"text": "CT logs", "links": ["https://certificate.transparency.dev/"]},
-   "pages": ["internet-weather"],
-   "note": "The internet weather's births layer also reads, from each viewer's browser, the size of up to eight logs that allow any origin, once a minute each. The URLs come from births.json, not from the page's code."
+   "pages": ["internet-weather"]
   }
  ],
  "assets": [
@@ -123,13 +122,8 @@
    "credit": {"text": "Inter", "links": ["https://rsms.me/inter/"]}
   },
   {
-   "url": "https://raw.githubusercontent.com/moonlockwood/pages/",
+   "url": "https://raw.githubusercontent.com/moonlockwood/pages/data/",
    "what": "the project's own data branch, which the pages read",
-   "credit": {"text": "this project", "links": []}
-  },
-  {
-   "url": "https://moonlockwood.github.io/",
-   "what": "the project's own site, named as the Origin when the job asks a CT log whether a browser may read it",
    "credit": {"text": "this project", "links": []}
   }
  ]

@@ -65,8 +65,9 @@ page reads the first job's file rather than asking again.
 ## The tests
 
     python -m unittest discover -s jobs/tests
+    node --test jobs/tests/
 
-They fail when:
+The first fail when:
 
 - a page's code holds the address of a polled source;
 - the fetcher would ask a source sooner than its cadence or its backoff, or a
@@ -75,10 +76,12 @@ They fail when:
 - a source in use has no line, a line has no credit, or a line's credit is not
   on its page.
 
-They read addresses written in a page's code. An address a page takes from
-data at run time (as the internet weather's births layer does with CT logs
-named in its job's file) is not seen by them; such a use is said in the
-line's `note`.
+They read the addresses written in the code. The second watches each page
+at run time: it opens the page in headless Edge, muted, for two minutes and
+records every request. It fails if any goes anywhere but a stream's host, the
+page's own files, an asset, or the data branch. A request to anywhere else is
+blocked before it leaves the machine. It catches what the first cannot: an
+address a page takes from data while it runs. It needs Microsoft Edge.
 
 Each page's own tests run beside its code: for the internet weather,
 `python -m unittest discover -s internet-weather/job/tests` and, in

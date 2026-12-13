@@ -351,12 +351,12 @@ class Births(unittest.TestCase):
                                                  {"description": "Old", "monitoring_url": "https://c/", "state": {"readonly": {}}}]}]}
         sizes = {"A": 1000, "B": 50}
 
-        def fetch(url, headers=None, with_headers=False, timeout=None):
+        def fetch(url, timeout=None):
             if url == births.LOG_LIST:
                 return json.dumps(listing).encode()
             if url.endswith("get-sth"):
-                return json.dumps({"tree_size": sizes["A"], "timestamp": now * 1000}).encode(), {"Access-Control-Allow-Origin": "*"}
-            return f"origin\n{sizes['B']}\nhash\n".encode(), {}
+                return json.dumps({"tree_size": sizes["A"], "timestamp": now * 1000}).encode()
+            return f"origin\n{sizes['B']}\nhash\n".encode()
 
         now = T
         first = births.update(None, now, fetch)
@@ -365,4 +365,3 @@ class Births(unittest.TestCase):
         now = T + 600
         second = births.update(first, now, fetch)
         self.assertEqual(second["total"], 1.5)  # (600 + 300) entries over 600 seconds
-        self.assertEqual((second["logs"]["A"]["cors"], second["logs"]["B"]["cors"]), (True, False))

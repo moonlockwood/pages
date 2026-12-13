@@ -32,7 +32,7 @@ worked has no data. Nothing stale is ever restamped as fresh.
 | `routing.json` | RIPE RIS update dumps (`ris-dumps`) | every run | per collector: the latest 5-minute dump's UPDATE counts (all, announcing, withdrawing) and per second; a baseline per hour of the week (median and spread over four weeks); `history`: how many of the last four weeks' 672 hours are counted, and how many are gaps |
 | `outages.json` | IODA, Georgia Tech (`ioda`) | 30 min | per country: BGP, active probing and darknet, each the newest real point with its time, against the median and spread of its own last 24 hours |
 | `tides.json` | Netnod, INEX, LONAP traffic statistics (`ixp-traffic`) | every run (they publish every 5 minutes) | per exchange: the newest bits a second and its time, and its own daily curve (48 half hours, median and spread over the last week's earlier days, remade daily) |
-| `births.json` | every usable or qualified CT log in Google's log list (`ct-logs`) | every run | per log: size, the time it refers to, rate since the last reading, and whether a browser may read it; the total entries a second; an hour-of-day baseline from the job's own last week |
+| `births.json` | every usable or qualified CT log in Google's log list (`ct-logs`) | every run | per log: size, the time it refers to, rate since the last reading; the total entries a second; an hour-of-day baseline from the job's own last week |
 | `countries.json` | the five RIRs' delegated statistics (`rir-delegated`) | daily | registered country per AS, as merged `[first, last, country]` ranges |
 | `meta.json` | | every run | per source: `ok`, `error`, `attemptedAt`, `fetchedAt`, `refersTo`, failures, and when it will next be tried |
 | `state/routing-hours.json` | | every run | the job's own hourly counts for the last four weeks, from which the routing baseline is made |
@@ -67,8 +67,8 @@ past dump RIS lacks is recorded as a gap and not asked for again.
 - RIRs: each file once a day.
 - Exchanges: each one's last day once a run (about 30 to 50 KB), its last week once a day.
   DE-CIX answers this job's named request with 403 and is not asked again.
-- CT logs: the log list and one tree head or checkpoint per log once a run, eight at a time,
-  each asked with the page's origin so the file can say which logs a browser may read.
+- CT logs: the log list and one tree head or checkpoint per log once a run, eight at a time.
+  The page asks no log itself.
 - The fetcher refuses a source until its cadence in `sources.json` has passed
   since it was last asked, across runs: 8 minutes for the every-run sources,
   28 for IODA, 23 hours 58 for the RIRs (the job runs every 10 minutes, 30 and
@@ -97,4 +97,6 @@ week and the job's own first hour make them. `samples/failed/` is the next run, 
 offline from those files with every fetch failing ("network cut for this
 demonstration"): routing and outages say `ok: false` with the error, keep their
 10:35 and 09:55 data times, and back off. Countries was not due, so it is
-unchanged.
+unchanged. They were made before the job stopped saying, per log, whether a
+browser may read it, so their births files still carry a `cors` field that
+nothing reads.
