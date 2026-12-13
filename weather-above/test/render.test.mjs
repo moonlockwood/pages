@@ -42,7 +42,7 @@ const container = {
 
 const statuses = [];
 const interactions = [];
-const { Stage } = await import('../js/render.js');
+const { Stage, REST_MS, GLIDE_MS } = await import('../js/render.js');
 const stage = new Stage(container, { onStatus: (...a) => statuses.push(a), onInteract: (by) => interactions.push(by) });
 let ts = 0;
 const frames = (n) => { for (let k = 0; k < n; k++) { const q = rafQ; rafQ = []; ts += 16.7; q.forEach((f) => f(ts)); } };
@@ -61,7 +61,7 @@ const rot0 = stage.rot[0];
 stage.setField(uniformField(40, 0));
 frames(30);
 assert.equal(stage.rot[0], rot0, 'rests first');
-frames(720); // ~12 s: one rest and one glide
+frames(Math.ceil((REST_MS + GLIDE_MS) / 16.7) - 30); // one rest and one glide
 assert.ok(Math.abs(stage.rot[0] - rot0 - 20) < 0.01, `glided ${(stage.rot[0] - rot0).toFixed(2)}°`);
 console.log(`ok - idle turning: rests, then glides ${(stage.rot[0] - rot0).toFixed(2)}°`);
 

@@ -24,8 +24,9 @@ const KICK_EVERY = 12;
 const CALM_MS = 1.0;                 // below this a particle is a still dot, not a trail
 // Idle turning: rest, then glide a little, and rest again. While it rests the
 // threads are exact; while it glides they fade out fast (GLIDE_FADE per
-// frame), because drawn pixels cannot follow a turning sphere.
-const REST_MS = 9000, GLIDE_MS = 3000, GLIDE_DEG = 20, GLIDE_FADE = 0.86;
+// frame), because drawn pixels cannot follow a turning sphere. They take about
+// five seconds to grow back, so it rests two minutes: rich nearly all the time.
+export const REST_MS = 120000, GLIDE_MS = 3000, GLIDE_DEG = 20, GLIDE_FADE = 0.86;
 // Threads dim toward the globe's edge, where the view is foreshortened: alpha
 // by band of z = cos(angle from the centre of the disc).
 const EDGE_Z = [0.8, 0.6, 0.4, 0.2], EDGE_ALPHA = [1, 0.6, 0.3, 0.15, 0.05], BANDS = EDGE_ALPHA.length;
