@@ -16,8 +16,10 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import common  # noqa: E402
+import births  # noqa: E402
 import countries  # noqa: E402
 import outages  # noqa: E402
+import tides  # noqa: E402
 import routing  # noqa: E402
 from common import from_iso, iso, read_json, write_json  # noqa: E402
 
@@ -39,6 +41,16 @@ SOURCES = {
         "cadence": 1800,
         "source": "IODA, Georgia Tech (api.ioda.inetintel.cc.gatech.edu)",
         "about": outages.ABOUT,
+    },
+    "tides": {
+        "cadence": 600,  # the exchanges publish every 5 minutes; the job runs every 10
+        "source": "Netnod, INEX and LONAP public traffic statistics",
+        "about": tides.ABOUT,
+    },
+    "births": {
+        "cadence": 600,
+        "source": "Certificate transparency logs in Google's log list (each log's operator)",
+        "about": births.ABOUT,
     },
 }
 
@@ -113,6 +125,10 @@ def fetch_source(name, out, now, previous, fetch, cache):
         return countries.update(cached(fetch, cache) if cache else fetch)
     if name == "outages":
         return outages.update(now, fetch)
+    if name == "tides":
+        return tides.update(previous, now, fetch)
+    if name == "births":
+        return births.update(previous, now, fetch)
     hours_path = os.path.join(out, "state", "routing-hours.json")
     data, hours = routing.update(previous, read_json(hours_path), now, fetch)
     write_json(hours_path, hours, compact=True)

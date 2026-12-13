@@ -191,6 +191,15 @@ test('heard again after a failure, the rate starts afresh, and is judged once it
   assert.equal(layer.snapshot().deviation.direction, Direction.USUAL);
 });
 
+test('an event drawn after its source was heard does not keep a silent source fresh', () => {
+  const now = clock();
+  const layer = createLayer(config(), { now });
+  layer.count(60);
+  now.advance(2 * MINUTE);
+  layer.event({ t: now() }, { counted: true, heard: false });
+  assert.notEqual(layer.snapshot().freshness.state, Freshness.FRESH);
+});
+
 test('thinning is stated when fewer events are drawn than counted', () => {
   const now = clock();
   const layer = createLayer(config(), { now });

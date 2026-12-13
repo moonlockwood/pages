@@ -44,8 +44,12 @@ export function darkness(signals, signalsReferTo = {}) {
   return best;
 }
 
-/** How far a country sinks toward darkness: plainly darker once dark, faintly for a smaller dip. */
-const shadeFor = (amount) => (amount >= DARK ? Math.min(1, 0.5 + 2 * amount) : 4 * amount);
+/**
+ * How far a country sinks toward darkness: its weighted fall itself, so a 14%
+ * dip dims by 14% and only signals near zero go near black. The ground mixes
+ * in sRGB-encoded values, which step close to evenly in perceived lightness.
+ */
+const shadeFor = (amount) => amount;
 
 export const definition = {
   id: 'outages',
@@ -55,6 +59,7 @@ export const definition = {
   measure: 'level',
   unit: 'countries dark',
   voice: { degree: 1, pan: 0 },
+  absence: { land: 1 },
 };
 
 export function start({ layer, ground, sound }) {

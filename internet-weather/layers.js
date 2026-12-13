@@ -126,6 +126,8 @@ export function defineLayer(config) {
       ? { basis: String(config.place.basis), approximate: Boolean(config.place.approximate) }
       : null,
     voice: config.voice ? { degree: config.voice.degree ?? null, pan: config.voice.pan ?? 0 } : null,
+    // How the map shows this layer absent: land: a hatching slot of the ground (0..3), or null when the layer shows it itself.
+    absence: config.absence ? { land: config.absence.land ?? null } : null,
   };
   Object.defineProperty(definition, DEFINED, { value: true });
   return deepFreeze(definition);
@@ -382,11 +384,16 @@ export function createLayer(config, { now = Date.now, futureToleranceMs = 5 * SE
     return counted.add(amount, placeInTime(t, received));
   }
 
-  function event(e, { counted: alreadyCounted = false } = {}) {
+  /**
+   * One event. counted: it was already counted (thinning). heard: false when the event is drawn
+   * later than its source was heard (sparks spread over the minute after a reading), so drawing
+   * it never keeps a silent source looking fresh.
+   */
+  function event(e, { counted: alreadyCounted = false, heard: fromSource = true } = {}) {
     if (!e || !isTime(e.t)) throw new TypeError(`layer ${def.id}: an event needs its real time t in milliseconds`);
     const received = now();
     const t = placeInTime(e.t, received);
-    heard(received);
+    if (fromSource) heard(received);
     if (counted && !alreadyCounted) counted.add(1, t);
     shown.add(1, t);
     const out = Object.freeze({ ...e, t, layer: def.id, receivedAt: received });

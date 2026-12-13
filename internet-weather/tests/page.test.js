@@ -21,8 +21,8 @@ function sources(dir = here) {
   return out;
 }
 
-test('the layers are routing and outages, and until one is heard the page says so plainly', () => {
-  assert.deepEqual(layerModules.map((m) => m.definition.id), ['routing', 'outages']);
+test('the five core layers, and until one is heard the page says so plainly', () => {
+  assert.deepEqual(layerModules.map((m) => m.definition.id), ['routing', 'outages', 'tides', 'births', 'voices']);
   assert.match(html, /<p id="status">No layer is live yet\.<\/p>/);
   assert.match(html, /<p id="legend" aria-live="polite">Sound is off\.<\/p>/);
 });
@@ -30,8 +30,10 @@ test('the layers are routing and outages, and until one is heard the page says s
 test('nothing on the page generates data', () => {
   for (const file of sources()) {
     const text = readFileSync(file, 'utf8');
-    // The one use of chance: where on its country's land a real event is drawn (countries.js).
-    if (!file.endsWith('countries.js')) assert.doesNotMatch(text, /Math\.random/, `${file} uses Math.random`);
+    // Chance only places real events: where on its country's land (countries.js), which of a
+    // language's countries (voices.js), and where along the births band and when within the
+    // minute after the reading that counted them (births.js).
+    if (!/(countries|births|voices)\.js$/.test(file)) assert.doesNotMatch(text, /Math\.random/, `${file} uses Math.random`);
     assert.doesNotMatch(text, /\b(fake|mock|dummy|synthetic|lorem)\b/i, `${file} mentions placeholder data`);
   }
 });

@@ -23,12 +23,15 @@ Offline tests, Node 20 or later, no packages to install:
 | `layers.js` | **the shared layer model**: event, rate, baseline, freshness. Pure, tested |
 | `layers/index.js` | the list of layer modules: routing, then outages |
 | `layers/routing.js` | routing rain: RIS Live (rrc00, announcements only), placed by registered country, density against the job's hour-of-week baseline, squalls, grains |
+| `layers/tides.js` | tides: the job's exchange traffic, a circle per exchange against its own daily curve, a slow filter sweep |
+| `layers/births.js` | births: the job's total over every CT log, and sparks from the fastest browser-readable logs, read by the page once a minute; high ticks |
+| `layers/voices.js` | voices: Wikimedia EventStreams, human edits placed by language, soft lights sized by the edit, plucks |
 | `layers/outages.js` | outages: the job's IODA file, each country's darkness (darknet weighted at 0.4), dims, outlines, names, bells |
 | `data.js` | **the one setting** for where the job's files are read: the samples on the bench, the data branch once published |
 | `countries.js` | Natural Earth countries by ISO code, a random point on each one's land (the page's one use of chance: where a real event is drawn), and an AS's registered country |
-| `rain.js` | the rain renderer: a ring of drops falling and fading in one shader |
+| `marks.js` | the one renderer for small short-lived lights: falling streaks (rain), round lights (sparks, plucks) |
 | `labels.js` | words on the data at a place |
-| `instruments.js` | the voices: a grain of rain, a held low bell |
+| `instruments.js` | the voices: a grain of rain, a held low bell, a tide's filter sweep, a tick, a pluck. Written as designed; not yet heard in any test (no audio test without one arranged with Moon) |
 | `freshness.js` | the freshness line, one per layer, with its notes: placement, thinning, deviation, and the layer's own note |
 | `voices.js` | what should sound, from the layers' snapshots. Pure, tested |
 | `sound.js` | the Web Audio skeleton: a channel per layer with a faint carrier, a bus for the layer's own voice, a mute |

@@ -17,17 +17,18 @@ class NotFound(Exception):
     """The server answered 404: the thing is not there (yet)."""
 
 
-def http_get(url, timeout=180):
-    """One GET that names the project, asks for gzip, and returns the body's bytes."""
+def http_get(url, timeout=180, headers=None, with_headers=False):
+    """One GET that names the project, asks for gzip, and returns the body's bytes
+    (with the response's headers too, when asked)."""
     request = urllib.request.Request(
-        url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"}
+        url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip", **(headers or {})}
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             body = response.read()
             if response.headers.get("Content-Encoding") == "gzip":
                 body = gzip.decompress(body)
-            return body
+            return (body, response.headers) if with_headers else body
     except urllib.error.HTTPError as error:
         if error.code == 404:
             raise NotFound(url) from None

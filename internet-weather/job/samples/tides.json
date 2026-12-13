@@ -1,0 +1,776 @@
+{
+ "source": "Netnod, INEX and LONAP public traffic statistics",
+ "about": "Traffic through internet exchanges that publish it: bits a second into the exchange's peering fabric (Netnod's bits_in; IXP Manager's average in for INEX and LONAP), the newest 5-minute point and its time. curve is the exchange's own daily curve: 48 half hours of the UTC day, each the median and spread over the last week's earlier days, given once three days agree; expected and ratio place the newest point on it. DE-CIX refuses this job's named request (403) and is left out; AMS-IX publishes only drawn graphs.",
+ "ok": true,
+ "error": null,
+ "attemptedAt": "2026-12-13T12:01:40Z",
+ "fetchedAt": "2026-12-13T12:01:40Z",
+ "refersTo": "2026-12-13T12:00:00Z",
+ "exchanges": {
+  "netnod": {
+   "name": "Netnod",
+   "city": "Stockholm",
+   "lon": 18.07,
+   "lat": 59.33,
+   "bitsPerSecond": 2694662467940,
+   "at": "2026-12-13T12:00:00Z",
+   "expected": 2667655516513,
+   "spread": 62381164353,
+   "ratio": 1.01,
+   "error": null,
+   "curveMadeAt": "2026-12-13T11:49:27Z",
+   "curve": [
+    {
+     "expected": 1604184111837,
+     "spread": 111724162692,
+     "days": 6
+    },
+    {
+     "expected": 1440956993257,
+     "spread": 108084599803,
+     "days": 6
+    },
+    {
+     "expected": 1316947430180,
+     "spread": 99604712891,
+     "days": 6
+    },
+    {
+     "expected": 1229301887716,
+     "spread": 107132266885,
+     "days": 6
+    },
+    {
+     "expected": 1165656270453,
+     "spread": 104926454842,
+     "days": 6
+    },
+    {
+     "expected": 1180014657540,
+     "spread": 46825164429,
+     "days": 6
+    },
+    {
+     "expected": 1151335212350,
+     "spread": 32445779773,
+     "days": 6
+    },
+    {
+     "expected": 1178867304612,
+     "spread": 31703884857,
+     "days": 6
+    },
+    {
+     "expected": 1225454500635,
+     "spread": 70558094996,
+     "days": 6
+    },
+    {
+     "expected": 1342613609559,
+     "spread": 98532755813,
+     "days": 6
+    },
+    {
+     "expected": 1450779823277,
+     "spread": 103200001309,
+     "days": 6
+    },
+    {
+     "expected": 1606586989715,
+     "spread": 97335688918,
+     "days": 6
+    },
+    {
+     "expected": 1742768478439,
+     "spread": 64344698760,
+     "days": 6
+    },
+    {
+     "expected": 1950527816304,
+     "spread": 72306061794,
+     "days": 6
+    },
+    {
+     "expected": 2057537401228,
+     "spread": 60682550637,
+     "days": 6
+    },
+    {
+     "expected": 2233320777931,
+     "spread": 75543075382,
+     "days": 6
+    },
+    {
+     "expected": 2292173850028,
+     "spread": 61700017696,
+     "days": 6
+    },
+    {
+     "expected": 2446961690329,
+     "spread": 91083164443,
+     "days": 6
+    },
+    {
+     "expected": 2465782200914,
+     "spread": 81050906619,
+     "days": 6
+    },
+    {
+     "expected": 2554692830278,
+     "spread": 107917861575,
+     "days": 6
+    },
+    {
+     "expected": 2557795100597,
+     "spread": 87614577282,
+     "days": 6
+    },
+    {
+     "expected": 2591591776017,
+     "spread": 53840794661,
+     "days": 6
+    },
+    {
+     "expected": 2597669018809,
+     "spread": 44189401201,
+     "days": 6
+    },
+    {
+     "expected": 2619830780084,
+     "spread": 69134893586,
+     "days": 7
+    },
+    {
+     "expected": 2667655516513,
+     "spread": 62381164353,
+     "days": 7
+    },
+    {
+     "expected": 2742049587991,
+     "spread": 63899264077,
+     "days": 7
+    },
+    {
+     "expected": 2778171519154,
+     "spread": 116345775815,
+     "days": 7
+    },
+    {
+     "expected": 2815845507889,
+     "spread": 126303228109,
+     "days": 7
+    },
+    {
+     "expected": 2818034583473,
+     "spread": 111098892014,
+     "days": 7
+    },
+    {
+     "expected": 2885064168958,
+     "spread": 113868542384,
+     "days": 7
+    },
+    {
+     "expected": 2890120316111,
+     "spread": 107164706830,
+     "days": 7
+    },
+    {
+     "expected": 2939880744256,
+     "spread": 94220276433,
+     "days": 7
+    },
+    {
+     "expected": 2954580121052,
+     "spread": 71813437571,
+     "days": 7
+    },
+    {
+     "expected": 2957845577750,
+     "spread": 48576433646,
+     "days": 7
+    },
+    {
+     "expected": 2968739998292,
+     "spread": 53064921944,
+     "days": 7
+    },
+    {
+     "expected": 3045052118144,
+     "spread": 134498918468,
+     "days": 7
+    },
+    {
+     "expected": 3063946709513,
+     "spread": 88237589851,
+     "days": 7
+    },
+    {
+     "expected": 3115869855110,
+     "spread": 94761856178,
+     "days": 7
+    },
+    {
+     "expected": 3133802807910,
+     "spread": 96048360348,
+     "days": 7
+    },
+    {
+     "expected": 3162177910689,
+     "spread": 44308365585,
+     "days": 7
+    },
+    {
+     "expected": 3101674579000,
+     "spread": 88799414095,
+     "days": 7
+    },
+    {
+     "expected": 3073486570262,
+     "spread": 81824319234,
+     "days": 7
+    },
+    {
+     "expected": 2971624502683,
+     "spread": 62093380903,
+     "days": 7
+    },
+    {
+     "expected": 2792388949545,
+     "spread": 49899754857,
+     "days": 7
+    },
+    {
+     "expected": 2593091221267,
+     "spread": 116333793666,
+     "days": 7
+    },
+    {
+     "expected": 2301183789815,
+     "spread": 135369015270,
+     "days": 7
+    },
+    {
+     "expected": 2072148646043,
+     "spread": 156521318928,
+     "days": 7
+    },
+    {
+     "expected": 1778502179846,
+     "spread": 137565433713,
+     "days": 7
+    }
+   ]
+  },
+  "inex": {
+   "name": "INEX",
+   "city": "Dublin",
+   "lon": -6.26,
+   "lat": 53.35,
+   "bitsPerSecond": 873481206648,
+   "at": "2026-12-13T12:01:30Z",
+   "expected": 867295047027,
+   "spread": 66723071898,
+   "ratio": 1.007,
+   "error": null,
+   "curveMadeAt": "2026-12-13T11:49:27Z",
+   "curve": [
+    {
+     "expected": 941444260024,
+     "spread": 82596744512,
+     "days": 7
+    },
+    {
+     "expected": 855438718816,
+     "spread": 75206350876,
+     "days": 7
+    },
+    {
+     "expected": 747959169784,
+     "spread": 55411254887,
+     "days": 7
+    },
+    {
+     "expected": 705273559880,
+     "spread": 65603394956,
+     "days": 7
+    },
+    {
+     "expected": 632809452784,
+     "spread": 64995965410,
+     "days": 7
+    },
+    {
+     "expected": 593551563896,
+     "spread": 47988420730,
+     "days": 7
+    },
+    {
+     "expected": 551931186272,
+     "spread": 39707706959,
+     "days": 7
+    },
+    {
+     "expected": 534819915688,
+     "spread": 19589657188,
+     "days": 7
+    },
+    {
+     "expected": 493718733904,
+     "spread": 12546643663,
+     "days": 8
+    },
+    {
+     "expected": 476017994364,
+     "spread": 19971281247,
+     "days": 8
+    },
+    {
+     "expected": 451270595125,
+     "spread": 18599511219,
+     "days": 8
+    },
+    {
+     "expected": 452321078916,
+     "spread": 31412599379,
+     "days": 8
+    },
+    {
+     "expected": 457792306513,
+     "spread": 51267680959,
+     "days": 8
+    },
+    {
+     "expected": 480618248988,
+     "spread": 58963325798,
+     "days": 8
+    },
+    {
+     "expected": 484905378645,
+     "spread": 44008907204,
+     "days": 8
+    },
+    {
+     "expected": 547975514042,
+     "spread": 90184912670,
+     "days": 8
+    },
+    {
+     "expected": 622249105028,
+     "spread": 122135938514,
+     "days": 8
+    },
+    {
+     "expected": 737899880800,
+     "spread": 132437353729,
+     "days": 8
+    },
+    {
+     "expected": 824076232324,
+     "spread": 120527347048,
+     "days": 8
+    },
+    {
+     "expected": 939405364308,
+     "spread": 156282109652,
+     "days": 8
+    },
+    {
+     "expected": 945692705904,
+     "spread": 163004728500,
+     "days": 8
+    },
+    {
+     "expected": 963218463408,
+     "spread": 144989310739,
+     "days": 8
+    },
+    {
+     "expected": 937588403260,
+     "spread": 118138901636,
+     "days": 8
+    },
+    {
+     "expected": 948955274084,
+     "spread": 104940426987,
+     "days": 8
+    },
+    {
+     "expected": 867295047027,
+     "spread": 66723071898,
+     "days": 8
+    },
+    {
+     "expected": 979596407232,
+     "spread": 86874874558,
+     "days": 8
+    },
+    {
+     "expected": 963448547240,
+     "spread": 63287504845,
+     "days": 8
+    },
+    {
+     "expected": 944959164656,
+     "spread": 72330790035,
+     "days": 8
+    },
+    {
+     "expected": 960994005276,
+     "spread": 93885950499,
+     "days": 8
+    },
+    {
+     "expected": 1007260849972,
+     "spread": 97643406951,
+     "days": 8
+    },
+    {
+     "expected": 1025194469780,
+     "spread": 79835485855,
+     "days": 8
+    },
+    {
+     "expected": 1060112593259,
+     "spread": 58026842205,
+     "days": 8
+    },
+    {
+     "expected": 1055159439160,
+     "spread": 72158457844,
+     "days": 8
+    },
+    {
+     "expected": 1058850880423,
+     "spread": 55161937702,
+     "days": 8
+    },
+    {
+     "expected": 1049549236613,
+     "spread": 61465677731,
+     "days": 8
+    },
+    {
+     "expected": 1051579784101,
+     "spread": 37885120988,
+     "days": 8
+    },
+    {
+     "expected": 1052848279660,
+     "spread": 41107530498,
+     "days": 8
+    },
+    {
+     "expected": 1081720791262,
+     "spread": 17939065084,
+     "days": 8
+    },
+    {
+     "expected": 1080866720868,
+     "spread": 40449931577,
+     "days": 8
+    },
+    {
+     "expected": 1097867798857,
+     "spread": 23581957813,
+     "days": 8
+    },
+    {
+     "expected": 1102390816755,
+     "spread": 50421643221,
+     "days": 8
+    },
+    {
+     "expected": 1149254462495,
+     "spread": 50344084372,
+     "days": 8
+    },
+    {
+     "expected": 1162908827785,
+     "spread": 82109535294,
+     "days": 8
+    },
+    {
+     "expected": 1177730579740,
+     "spread": 84638490146,
+     "days": 8
+    },
+    {
+     "expected": 1170928780594,
+     "spread": 83282668551,
+     "days": 8
+    },
+    {
+     "expected": 1145854125041,
+     "spread": 64498528451,
+     "days": 8
+    },
+    {
+     "expected": 1095331123083,
+     "spread": 54052570768,
+     "days": 8
+    },
+    {
+     "expected": 1034547708114,
+     "spread": 38796441583,
+     "days": 8
+    }
+   ]
+  },
+  "lonap": {
+   "name": "LONAP",
+   "city": "London",
+   "lon": -0.13,
+   "lat": 51.51,
+   "bitsPerSecond": 1737871135560,
+   "at": "2026-12-13T12:00:06Z",
+   "expected": 2021704027960,
+   "spread": 220480486131,
+   "ratio": 0.86,
+   "error": null,
+   "curveMadeAt": "2026-12-13T11:49:27Z",
+   "curve": [
+    {
+     "expected": 1739038287264,
+     "spread": 162974986907,
+     "days": 7
+    },
+    {
+     "expected": 1611154255984,
+     "spread": 52076358400,
+     "days": 7
+    },
+    {
+     "expected": 1449411131672,
+     "spread": 71701686371,
+     "days": 7
+    },
+    {
+     "expected": 1366465616040,
+     "spread": 95137197600,
+     "days": 7
+    },
+    {
+     "expected": 1270833697912,
+     "spread": 66939437574,
+     "days": 7
+    },
+    {
+     "expected": 1237753139344,
+     "spread": 50950024689,
+     "days": 7
+    },
+    {
+     "expected": 1155084188728,
+     "spread": 112363497182,
+     "days": 7
+    },
+    {
+     "expected": 1148019395048,
+     "spread": 44507415073,
+     "days": 7
+    },
+    {
+     "expected": 1077629052244,
+     "spread": 104581687541,
+     "days": 8
+    },
+    {
+     "expected": 1084298508012,
+     "spread": 68452170043,
+     "days": 8
+    },
+    {
+     "expected": 1040655780596,
+     "spread": 116858517276,
+     "days": 8
+    },
+    {
+     "expected": 1087985896728,
+     "spread": 116215805318,
+     "days": 8
+    },
+    {
+     "expected": 1096697574580,
+     "spread": 104181947018,
+     "days": 8
+    },
+    {
+     "expected": 1161838814105,
+     "spread": 53163588623,
+     "days": 8
+    },
+    {
+     "expected": 1198803854660,
+     "spread": 119984706174,
+     "days": 8
+    },
+    {
+     "expected": 1304035815315,
+     "spread": 143271664393,
+     "days": 8
+    },
+    {
+     "expected": 1443682668045,
+     "spread": 203895750688,
+     "days": 8
+    },
+    {
+     "expected": 1642711947992,
+     "spread": 260641768911,
+     "days": 8
+    },
+    {
+     "expected": 1782003476004,
+     "spread": 283282503660,
+     "days": 8
+    },
+    {
+     "expected": 2011775558500,
+     "spread": 397258101101,
+     "days": 8
+    },
+    {
+     "expected": 1994352648780,
+     "spread": 366588031623,
+     "days": 8
+    },
+    {
+     "expected": 2036749956688,
+     "spread": 336683895910,
+     "days": 8
+    },
+    {
+     "expected": 1985693788368,
+     "spread": 248438056225,
+     "days": 8
+    },
+    {
+     "expected": 2015853665992,
+     "spread": 231429296213,
+     "days": 8
+    },
+    {
+     "expected": 2021704027960,
+     "spread": 220480486131,
+     "days": 8
+    },
+    {
+     "expected": 1945007793806,
+     "spread": 141218631072,
+     "days": 8
+    },
+    {
+     "expected": 2000223176324,
+     "spread": 90465289119,
+     "days": 8
+    },
+    {
+     "expected": 2070243162504,
+     "spread": 61242042476,
+     "days": 8
+    },
+    {
+     "expected": 2102904331564,
+     "spread": 35418493063,
+     "days": 8
+    },
+    {
+     "expected": 2171902420172,
+     "spread": 75128821206,
+     "days": 8
+    },
+    {
+     "expected": 2144247679493,
+     "spread": 45034038972,
+     "days": 8
+    },
+    {
+     "expected": 2187124801729,
+     "spread": 76822742539,
+     "days": 8
+    },
+    {
+     "expected": 2237251406568,
+     "spread": 94114130467,
+     "days": 8
+    },
+    {
+     "expected": 2316481736357,
+     "spread": 69178724451,
+     "days": 8
+    },
+    {
+     "expected": 2323289494556,
+     "spread": 85278263508,
+     "days": 8
+    },
+    {
+     "expected": 2340521211544,
+     "spread": 83551430954,
+     "days": 8
+    },
+    {
+     "expected": 2321907139051,
+     "spread": 21761704524,
+     "days": 8
+    },
+    {
+     "expected": 2379271821432,
+     "spread": 118614600777,
+     "days": 8
+    },
+    {
+     "expected": 2417410127411,
+     "spread": 57305312892,
+     "days": 8
+    },
+    {
+     "expected": 2470168026780,
+     "spread": 94506063079,
+     "days": 8
+    },
+    {
+     "expected": 2492189020442,
+     "spread": 97672489259,
+     "days": 8
+    },
+    {
+     "expected": 2676042158148,
+     "spread": 193217719722,
+     "days": 8
+    },
+    {
+     "expected": 2638791778640,
+     "spread": 228955374547,
+     "days": 8
+    },
+    {
+     "expected": 2623461444112,
+     "spread": 291138004767,
+     "days": 8
+    },
+    {
+     "expected": 2499480770552,
+     "spread": 255184119523,
+     "days": 8
+    },
+    {
+     "expected": 2335734251104,
+     "spread": 149540360722,
+     "days": 8
+    },
+    {
+     "expected": 2148020503132,
+     "spread": 112002920382,
+     "days": 8
+    },
+    {
+     "expected": 1964323337830,
+     "spread": 97274008645,
+     "days": 8
+    }
+   ]
+  }
+ }
+}

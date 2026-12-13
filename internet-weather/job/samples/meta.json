@@ -12,21 +12,39 @@
   "routing": {
    "ok": true,
    "error": null,
-   "attemptedAt": "2026-12-13T11:06:49Z",
-   "fetchedAt": "2026-12-13T11:06:49Z",
-   "refersTo": "2026-12-13T11:05:00Z",
+   "attemptedAt": "2026-12-13T12:01:40Z",
+   "fetchedAt": "2026-12-13T12:01:40Z",
+   "refersTo": "2026-12-13T12:00:00Z",
    "failures": 0,
    "nextAttemptAfter": null
   },
   "outages": {
    "ok": true,
    "error": null,
-   "attemptedAt": "2026-12-13T11:06:49Z",
-   "fetchedAt": "2026-12-13T11:06:49Z",
-   "refersTo": "2026-12-13T10:35:00Z",
+   "attemptedAt": "2026-12-13T11:49:27Z",
+   "fetchedAt": "2026-12-13T11:49:27Z",
+   "refersTo": "2026-12-13T10:55:00Z",
+   "failures": 0,
+   "nextAttemptAfter": null
+  },
+  "tides": {
+   "ok": true,
+   "error": null,
+   "attemptedAt": "2026-12-13T12:01:40Z",
+   "fetchedAt": "2026-12-13T12:01:40Z",
+   "refersTo": "2026-12-13T12:00:00Z",
+   "failures": 0,
+   "nextAttemptAfter": null
+  },
+  "births": {
+   "ok": true,
+   "error": null,
+   "attemptedAt": "2026-12-13T12:01:40Z",
+   "fetchedAt": "2026-12-13T12:01:40Z",
+   "refersTo": "2026-12-13T12:01:40Z",
    "failures": 0,
    "nextAttemptAfter": null
   }
  },
- "generatedAt": "2026-12-13T11:06:49Z"
+ "generatedAt": "2026-12-13T12:01:40Z"
 }

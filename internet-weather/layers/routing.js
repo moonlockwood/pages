@@ -42,6 +42,7 @@ export const definition = {
   baseline: { slots: 168, periodMs: 7 * DAY, offsetMs: 3 * DAY, minSamples: 1e9 },
   place: { basis: 'registered country', approximate: true },
   voice: { degree: 0, pan: 0 },
+  absence: { land: 0 }, // hatched on the land at the first angle
 };
 
 export function start({ layer, ground, sound }) {
@@ -66,9 +67,9 @@ export function start({ layer, ground, sound }) {
     tools = await import('../countries.js');
     atlas = await tools.loadCountries();
     if (ground) {
-      const { createRain } = await import('../rain.js');
+      const { createMarks } = await import('../marks.js');
       const { createLabels } = await import('../labels.js');
-      rain = createRain(ground);
+      rain = createMarks(ground, { life: 1.2, fall: 6, size: 6, opacity: 0.2 });
       labels = createLabels(ground);
     }
   }
@@ -138,7 +139,7 @@ export function start({ layer, ground, sound }) {
     const [x, y] = tools.randomPointIn(country);
     const cool = squalls.at(code) != null;
     layer.event({ t, origin, country: code, prefix }, { counted: true });
-    rain?.drop(x, y, cool);
+    rain?.drop(x, y, { cool });
     if (++drawn % GRAIN_EVERY === 0 && sound.on) {
       const bus = sound.busFor(definition.id);
       if (bus) grain(bus, { pan: x / 180, key, cool });

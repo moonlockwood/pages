@@ -21,7 +21,7 @@ let ground = null;
 const padding = (width, height) => ({
   top: width < 640 ? 64 : 52,
   right: 20,
-  bottom: height < 560 ? 84 : 104,
+  bottom: height < 560 ? 150 : 185, // five freshness lines and the credits
   left: 20,
 });
 
@@ -119,7 +119,10 @@ function tick() {
   $('status').hidden = !summary;
   sound.sync(snapshots);
   // No data is never drawn as calm: an absent layer hatches the land (ground.js).
-  snapshots.forEach((s, i) => ground?.setVeil(i, VEIL[s.freshness.state] ?? 0));
+  registry.list().forEach((layer, i) => {
+    const slot = layer.definition.absence?.land;
+    if (slot != null) ground?.setVeil(slot, VEIL[snapshots[i].freshness.state] ?? 0);
+  });
   const minute = Math.floor(now / 60_000);
   if (minute !== lastMinute) {
     lastMinute = minute;

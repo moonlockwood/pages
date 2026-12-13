@@ -27,5 +27,8 @@
 
 import * as routing from './routing.js';
 import * as outages from './outages.js';
+import * as tides from './tides.js';
+import * as births from './births.js';
+import * as voices from './voices.js';
 
-export const layerModules = [routing, outages];
+export const layerModules = [routing, outages, tides, births, voices];

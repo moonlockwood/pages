@@ -12,8 +12,12 @@ export function createLabels(ground) {
   ground.onLayout(() => shown.forEach(place));
 
   return {
-    /** Show or update a label: tone is 'warm' (hurt) or 'cool' (more than usual). */
-    set(id, { lon, lat, text, value = '', tone }) {
+    /**
+     * Show or update a label: tone is 'warm' (hurt), 'cool' (more than usual) or 'plain'.
+     * size (px) draws its mark as a circle of that diameter; state ('fresh', 'stale', 'dead')
+     * draws an absent mark as the freshness line does: dashed when stale, hatched when dead.
+     */
+    set(id, { lon, lat, text, value = '', tone, size = null, state = 'fresh', side = 'right' }) {
       let label = shown.get(id);
       if (!label) {
         const el = document.createElement('div');
@@ -23,7 +27,14 @@ export function createLabels(ground) {
         shown.set(id, label);
       }
       Object.assign(label, { lon, lat });
-      label.el.className = `label ${tone}`;
+      label.el.className = `label ${tone}${size ? ' sized' : ''}`;
+      label.el.dataset.state = state;
+      const mark = label.el.querySelector('.mark');
+      if (size) Object.assign(mark.style, { width: `${size}px`, height: `${size}px`, left: `${-size / 2}px`, top: `${-size / 2}px` });
+      const words = label.el.querySelector('.words');
+      words.style.left = size && side === 'right' ? `${size / 2 + 5}px` : '';
+      words.style.right = size && side === 'left' ? `${size / 2 + 5}px` : '';
+      if (size && side === 'left') words.style.left = 'auto';
       label.el.querySelector('.text').textContent = text;
       label.el.querySelector('.value').textContent = value;
       place(label);

@@ -61,8 +61,9 @@ const fragmentShader = /* glsl */ `
     return 1.0 - step(1.0, mod(u, 5.0));
   }
 
+  // Dead: the whole land, faintly. Stale: the coastal band, a step stronger, still quieter in all.
   float cover(float level, float land, float band) {
-    return level > 1.5 ? land : level > 0.5 ? band : 0.0;
+    return level > 1.5 ? land : level > 0.5 ? 1.6 * band : 0.0;
   }
 
   void main() {
@@ -71,8 +72,8 @@ const fragmentShader = /* glsl */ `
     vec3 colour = mix(uSea, uLandColour, land);
     colour = mix(colour, uDim, texture2D(uShade, uv).r * land);
 
-    // The land's edge: within four pixels of a coast, on the land side.
-    vec2 e = 4.0 * fwidth(uv);
+    // The land's edge: within six pixels of a coast, on the land side.
+    vec2 e = 6.0 * fwidth(uv);
     float edge = abs(land - texture2D(uLand, uv + vec2(e.x, 0.0)).r) + abs(land - texture2D(uLand, uv - vec2(e.x, 0.0)).r)
                + abs(land - texture2D(uLand, uv + vec2(0.0, e.y)).r) + abs(land - texture2D(uLand, uv - vec2(0.0, e.y)).r);
     float band = clamp(edge, 0.0, 1.0) * land;

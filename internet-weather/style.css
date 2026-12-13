@@ -94,6 +94,18 @@ button:hover, button:focus-visible { border-bottom-color: var(--text); outline: 
 .label.warm { color: var(--accent-warm); }
 .label.cool { color: var(--accent-cool); }
 .label.warm .value, .label.cool .value { color: var(--quiet); }
+/* A sized mark: a circle whose diameter is an amount (tides), swelling slowly as it changes. */
+.label.sized .mark { display: block; border-color: var(--quiet); transition: width 4s ease, height 4s ease, left 4s ease, top 4s ease; }
+.label.sized .words { top: -6px; text-shadow: 0 0 3px var(--page), 0 0 6px var(--page); }
+.label.sized.cool .mark { border-color: var(--accent-cool); }
+.label.sized.warm .mark { border-color: var(--accent-warm); }
+.label.plain { color: var(--quiet); }
+.label[data-state='stale'] .mark { border-style: dashed; }
+.label[data-state='dead'] .mark { background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(216, 209, 198, 0.16) 3px 4px); }
+/* Births: a band above the map where sparks appear; absent, it is dashed (stale) or hatched (dead). */
+#births-band { position: absolute; height: 9px; pointer-events: none; border-top: 1px solid transparent; }
+#births-band[data-state='stale'], #births-band[data-state='waiting'] { border-top: 1px dashed var(--faint); }
+#births-band[data-state='dead'] { border-top: 1px solid var(--faint); background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(216, 209, 198, 0.16) 3px 4px); }
 
 /* ---------------------------------------------------------------- type around the map */
 
@@ -138,8 +150,8 @@ h1 {
 #layers {
   position: absolute;
   left: 24px;
-  bottom: 40px;
-  max-width: calc(60% - 24px);
+  bottom: 50px;
+  max-width: calc(66% - 24px);
 }
 
 #layers p { margin: 0; }
@@ -186,9 +198,6 @@ h1 {
   bottom: 14px;
   font-size: 10.5px;
   color: var(--faint);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 #credits a { border-bottom-color: transparent; }
 #credits a:hover, #credits a:focus-visible { border-bottom-color: var(--faint); }

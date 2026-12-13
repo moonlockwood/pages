@@ -15,10 +15,12 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
+import births  # noqa: E402
 import countries  # noqa: E402
 import outages  # noqa: E402
 import routing  # noqa: E402
 import run  # noqa: E402
+import tides  # noqa: E402
 from common import NotFound, median_and_spread  # noqa: E402
 
 T = calendar.timegm((2026, 12, 14, 0, 0, 0))  # a Monday, 00:00 UTC
@@ -323,3 +325,39 @@ class FailedSource(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---------------------------------------------------------------- tides and births
+
+
+class Tides(unittest.TestCase):
+    def test_the_daily_curve_is_each_half_hours_median_over_earlier_days(self):
+        day = 86400
+        series = [(T - d * day + 600, v) for d, v in ((1, 100), (2, 200), (3, 300))] + [(T + 600, 999)]  # today is left out
+        curve = tides.daily_curve(series, T + 3600)
+        self.assertEqual(curve[0], {"expected": 200, "spread": round(1.4826 * 100), "days": 3})
+        self.assertEqual(curve[1], {"expected": None, "spread": None, "days": 0})
+
+
+class Births(unittest.TestCase):
+    def test_a_logs_rate_is_its_growth_between_readings_and_the_total_sums_them(self):
+        listing = {"operators": [{"name": "Op", "logs": [{"description": "A", "url": "https://a/", "state": {"usable": {}}}],
+                                  "tiled_logs": [{"description": "B", "monitoring_url": "https://b/", "state": {"qualified": {}}},
+                                                 {"description": "Old", "monitoring_url": "https://c/", "state": {"readonly": {}}}]}]}
+        sizes = {"A": 1000, "B": 50}
+
+        def fetch(url, headers=None, with_headers=False, timeout=None):
+            if url == births.LOG_LIST:
+                return json.dumps(listing).encode()
+            if url.endswith("get-sth"):
+                return json.dumps({"tree_size": sizes["A"], "timestamp": now * 1000}).encode(), {"Access-Control-Allow-Origin": "*"}
+            return f"origin\n{sizes['B']}\nhash\n".encode(), {}
+
+        now = T
+        first = births.update(None, now, fetch)
+        self.assertEqual((first["total"], first["logsListed"]), (None, 2))
+        sizes.update(A=1600, B=350)
+        now = T + 600
+        second = births.update(first, now, fetch)
+        self.assertEqual(second["total"], 1.5)  # (600 + 300) entries over 600 seconds
+        self.assertEqual((second["logs"]["A"]["cors"], second["logs"]["B"]["cors"]), (True, False))
