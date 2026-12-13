@@ -120,7 +120,7 @@ export function createCamera({ fov = 40, minLogD = () => 3, maxLogD = 12, onLimi
         cam.state.logD = cam.goal.logD = t < 0.5 ? cam.state.logD : Math.log10(f.km);
       } else {
         const { u, w } = f.at(f.S * easeBoth(t));
-        const a = f.u1 ? clamp(u / f.u1, 0, 1) : 1;
+        const a = f.u1 ? clamp(u, 0, 1) : 1; // van Wijk's u is already the fraction of the way travelled
         f.current = [f.from[0] + (p1[0] - f.from[0]) * a, f.from[1] + (p1[1] - f.from[1]) * a, f.from[2] + (p1[2] - f.from[2]) * a];
         cam.state.logD = cam.goal.logD = Math.log10(w / (2 * tanHalf));
       }

@@ -331,7 +331,7 @@ function select(id, { fly = true } = {}) {
   if (fly && id !== state.centre) {
     state.centre = id;
     cam.flyTo(() => state.bodies.get(id)?.pos || [0, 0, 0], arrival(id), { reduced: reduced() });
-    state.flightFrom = state.lastCentre; state.lastCentre = id;
+    state.flightFrom = state.lastCentre || '399'; state.lastCentre = id;
   } else if (fly) cam.flyTo(() => state.bodies.get(id)?.pos || [0, 0, 0], arrival(id), { reduced: reduced() });
   writeHash();
   renderInspector(true);
@@ -817,8 +817,12 @@ function captionNow(now) {
   const lt = (id) => { const b = state.bodies.get(id); return b ? sky.lightTime(sky.length(sky.sub(b.pos, earthPos)) / sky.C) : null; };
   const reach = view.d * tanHalf; // km from the centre to the stage's edge
   const phone = isPhone();
-  const c = state.centre !== '399' && state.bodies.get(state.centre);
-  if (c && !cam.flight && reach < Math.max(40 * (c.radius || 0), 2e6)) {
+  // in flight, the near bands speak of whichever end the camera is nearer
+  const f = cam.flight, here = f?.current;
+  const nearEnd = !f || !here || sky.length(sky.sub(here, f.to())) < sky.length(sky.sub(here, f.from));
+  const subject = nearEnd ? state.centre : state.flightFrom || '399';
+  const c = subject !== '399' && state.bodies.get(subject);
+  if (c && reach < Math.max(40 * (c.radius || 0), 2e6)) {
     const links = state.links.filter((l) => l.id === c.id).length;
     return phone ? `${c.name}: ${lt(c.id)} of light away.` : `${c.name}. Light from it takes ${lt(c.id)} to reach us${links ? `; ${links} dish${links > 1 ? 'es are' : ' is'} talking to it` : ''}.`;
   }
