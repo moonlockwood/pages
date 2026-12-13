@@ -1,0 +1,9 @@
+{
+  "name": "internet-weather",
+  "private": true,
+  "type": "module",
+  "description": "A live picture of the internet's own weather. Static page; no build step.",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}

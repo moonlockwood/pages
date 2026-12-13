@@ -1,0 +1,177 @@
+/* The internet weather: the ground.
+   Neutrals carry everything; the two accents are reserved for meaning
+   (cool: more than usual; warm: less than usual or hurt) and the ground
+   uses neither. Stale and dead are outline and hatching, never colour.
+   Colours match palette.js. */
+
+:root {
+  --page: #161412;
+  --sea: #1d1b19;
+  --text: #d8d1c6;
+  --quiet: #8c857b;
+  --faint: #5e5852;
+  --hairline: #3a3632;
+  --accent-cool: #86aac6;
+  --accent-warm: #d4925f;
+
+  --sans: InterVariable, Inter, ui-sans-serif, system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  font-family: var(--sans);
+  font-feature-settings: 'liga' 1, 'calt' 1;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--quiet);
+  background: var(--page);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; overflow: hidden; }
+
+main { position: fixed; inset: 0; }
+
+.mono { font-family: var(--mono); font-size: 0.92em; letter-spacing: 0; }
+.figures { font-variant-numeric: tabular-nums; }
+
+a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--hairline); }
+a:hover, a:focus-visible { color: var(--text); border-bottom-color: var(--quiet); outline: none; }
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--faint);
+  padding: 0;
+  cursor: pointer;
+}
+button:hover, button:focus-visible { border-bottom-color: var(--text); outline: none; }
+
+/* ---------------------------------------------------------------- the map */
+
+#ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#labels { position: absolute; inset: 0; pointer-events: none; }
+
+.label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  color: var(--quiet);
+  font-size: 10.5px;
+  line-height: 1;
+}
+/* The mark sits exactly on the place; the words beside it. */
+.label .mark {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--quiet);
+  border-radius: 50%;
+}
+.label .words { position: absolute; left: 9px; top: -5px; }
+.label.flip .words { left: auto; right: 9px; }
+.label .value { color: var(--faint); margin-left: 4px; }
+
+/* ---------------------------------------------------------------- type around the map */
+
+#top {
+  position: absolute;
+  top: 18px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+
+#clock { color: var(--quiet); white-space: pre; }
+
+#layers {
+  position: absolute;
+  left: 24px;
+  bottom: 40px;
+  max-width: calc(60% - 24px);
+}
+
+#layers p { margin: 0; }
+#status { color: var(--text); }
+#notice { color: var(--quiet); margin-top: 4px; }
+
+#freshness { list-style: none; margin: 0; padding: 0; }
+
+/* One quiet line per layer: name, source, last heard. */
+.layer { display: flex; gap: 10px; align-items: baseline; margin-top: 3px; }
+.layer .name { color: var(--text); }
+.layer .heard { padding: 0 3px; margin: 0 -3px; }
+.layer .notes { color: var(--faint); }
+.layer .notes:empty { display: none; }
+
+/* Waiting: a dotted outline. Stale: dashed. Dead: hatched, with an outline.
+   The text stays the same colour in every state. */
+.layer[data-state='waiting'] .heard { outline: 1px dotted var(--faint); outline-offset: 1px; }
+.layer[data-state='stale'] .heard { outline: 1px dashed var(--quiet); outline-offset: 1px; }
+.layer[data-state='dead'] .heard {
+  outline: 1px solid var(--faint);
+  outline-offset: 1px;
+  background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(216, 209, 198, 0.16) 3px 4px);
+}
+
+#sound {
+  position: absolute;
+  right: 24px;
+  bottom: 40px;
+  max-width: calc(40% - 24px);
+  text-align: right;
+}
+#sound p { margin: 3px 0 0; }
+#legend { color: var(--quiet); }
+#voices { list-style: none; margin: 3px 0 0; padding: 0; }
+#voices li { display: inline-block; margin-left: 10px; }
+#voices li[data-audible='false'] button { color: var(--quiet); }
+
+#credits {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 14px;
+  font-size: 10.5px;
+  color: var(--faint);
+}
+#credits a { border-bottom-color: transparent; }
+#credits a:hover, #credits a:focus-visible { border-bottom-color: var(--faint); }
+
+.noscript { position: fixed; left: 24px; top: 60px; color: var(--text); }
+
+@media (max-width: 640px) {
+  #layers, #sound { position: absolute; max-width: none; left: 20px; right: 20px; text-align: left; }
+  #sound { bottom: 64px; }
+  #layers { bottom: 100px; }
+  #credits { left: 20px; right: 20px; }
+}
+
+/* Nothing on this page animates for decoration; with reduced motion on, nothing transitions at all. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

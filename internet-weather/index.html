@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>the internet weather</title>
+<meta name="description" content="A live picture of the internet's own weather, seen and heard.">
+
+<!-- Type: Inter (grotesque, tabular figures) from its maker's CDN, and IBM Plex Mono from Fontsource on jsDelivr. Both SIL Open Font License 1.1. -->
+<link rel="preconnect" href="https://rsms.me/">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/400.css">
+<link rel="stylesheet" href="style.css">
+
+<!-- The map's libraries, pinned: three.js r170, d3-geo 3.1.1, topojson-client 3.1.0. -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "d3-geo": "https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/+esm",
+    "topojson-client": "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm"
+  }
+}
+</script>
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<main>
+  <canvas id="ground" role="img" aria-label="The world in the Equal Earth projection: land a step lighter than sea, coastlines as hairlines, the sunlit side faintly lighter than the night side."></canvas>
+
+  <div id="labels" aria-hidden="true">
+    <div id="sun-label" class="label" hidden><span class="mark"></span><span class="words">sun overhead <span class="value mono"></span></span></div>
+  </div>
+
+  <header id="top">
+    <h1>the internet weather</h1>
+    <time id="clock" class="figures"></time>
+  </header>
+
+  <section id="layers" aria-label="Layers, their sources and when each was last heard">
+    <p id="status">No layers are live yet.</p>
+    <ol id="freshness"></ol>
+    <p id="notice" hidden></p>
+  </section>
+
+  <section id="sound" aria-label="Sound">
+    <button id="listen" type="button" aria-pressed="false">listen</button>
+    <p id="legend" aria-live="polite">Sound is off.</p>
+    <ul id="voices" hidden></ul>
+  </section>
+
+  <footer id="credits">
+    Land and coastlines: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public domain, via <a href="https://github.com/topojson/world-atlas">world-atlas</a>.
+    Equal Earth projection. Day and night from your clock.
+    Type: <a href="https://rsms.me/inter/">Inter</a> and <a href="https://github.com/IBM/plex">IBM Plex Mono</a>, SIL Open Font License.
+  </footer>
+</main>
+<noscript><p class="noscript">This page draws with JavaScript and WebGL; with scripts off there is nothing to draw.</p></noscript>
+</body>
+</html>

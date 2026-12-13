@@ -1,0 +1,270 @@
+// The ground: the map every layer draws on. three.js, orthographic camera.
+//
+//   surface  a lon/lat grid projected through the projector. Its shader
+//            colours sea and land from a land mask (Natural Earth, drawn once
+//            into an equirectangular texture) and lightens the sunlit side,
+//            with a faint line where the sun is on the horizon. The sun's
+//            position comes from the clock (sun.js); setTime() moves it.
+//   coast    hairline segments, from the same Natural Earth land.
+//   weather  an empty group where layer renderers add their marks.
+//
+// No borders: a country's outline appears only while a layer speaks about
+// it (a later step). No submarine cables: the usual source, TeleGeography's
+// map, is for subscribers only, so cables are left out until an open source
+// is found (see README.md).
+//
+// The page renders on demand, never in a loop: when the clock moves the sun,
+// when the window changes size, when a layer asks. The camera is fitted to
+// the map and never moves by itself.
+
+import * as THREE from 'three';
+import { geoEquirectangular, geoPath } from 'd3-geo';
+import { feature, mesh } from 'topojson-client';
+import { subsolarPoint, unitVector } from './sun.js';
+import { ground as colours, rgb } from './palette.js';
+import { surfaceGrid, coastSegments } from './geometry.js';
+
+export const LAND_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-50m.json';
+
+const GRID_STEP = 1; // degrees per cell of the surface grid
+const DENSIFY = 1; // degrees: longer coast segments are subdivided
+
+const vertexShader = /* glsl */ `
+  attribute vec2 lonlat;
+  varying vec2 vLonLat;
+  void main() {
+    vLonLat = lonlat;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const fragmentShader = /* glsl */ `
+  uniform sampler2D uLand;
+  uniform vec3 uSun;
+  uniform vec3 uSea;
+  uniform vec3 uLandColour;
+  uniform float uDayLift;
+  uniform float uLineLift;
+  varying vec2 vLonLat;
+
+  void main() {
+    vec2 uv = vec2((vLonLat.x + 180.0) / 360.0, (vLonLat.y + 90.0) / 180.0);
+    float land = texture2D(uLand, uv).r;
+    vec3 colour = mix(uSea, uLandColour, land);
+
+    float lon = radians(vLonLat.x);
+    float lat = radians(vLonLat.y);
+    vec3 here = vec3(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat));
+    float s = dot(here, uSun); // sine of the sun's elevation
+
+    // Lighter in daylight, shading through twilight down to -18 degrees.
+    colour += uDayLift * smoothstep(-0.309, 0.0, s);
+    // A faint line where the sun is on the horizon, about a pixel wide.
+    float w = max(fwidth(s), 1e-5);
+    colour += uLineLift * (1.0 - smoothstep(0.0, 1.2 * w, abs(s)));
+
+    // A fixed, per-pixel dither so the slow gradients do not band. It does not move.
+    float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+    colour += (n - 0.5) / 255.0;
+
+    gl_FragColor = vec4(colour, 1.0);
+  }
+`;
+
+/** A lon/lat grid, projected, with lon/lat kept as an attribute for the shader. */
+function buildSurface(projector) {
+  const { position, lonlat, index } = surfaceGrid(projector, GRID_STEP);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  geometry.setAttribute('lonlat', new THREE.BufferAttribute(lonlat, 2));
+  geometry.setIndex(new THREE.BufferAttribute(index, 1));
+  return geometry;
+}
+
+/** Coast hairlines from lon/lat lines (cut edges at the antimeridian and pole left out). */
+function buildCoast(lines, projector) {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(coastSegments(lines, projector, DENSIFY), 3));
+  return geometry;
+}
+
+/** Land drawn once into an equirectangular mask: white land, black sea. */
+function landMask(land, maxTextureSize) {
+  const width = Math.min(4096, maxTextureSize);
+  const height = width / 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, width, height);
+  const projection = geoEquirectangular()
+    .scale(width / (2 * Math.PI))
+    .translate([width / 2, height / 2])
+    .precision(0.1);
+  ctx.beginPath();
+  geoPath(projection, ctx)(land);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  return canvas;
+}
+
+function maskTexture(source, renderer) {
+  const texture = new THREE.CanvasTexture(source);
+  texture.colorSpace = THREE.NoColorSpace; // a mask, not a colour
+  texture.wrapS = THREE.RepeatWrapping; // longitude wraps
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
+ * @param canvas     the <canvas> to draw into (sized by CSS)
+ * @param projector  from projection.js
+ * @param padding    (width, height) => { top, right, bottom, left } in CSS px kept clear for type
+ */
+export function createGround({ canvas, projector, padding = () => ({ top: 0, right: 0, bottom: 0, left: 0 }) }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+  renderer.setClearColor(0x000000, 0); // the page's own background shows around the map
+  renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10);
+  camera.position.set(0, 0, 5);
+
+  const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+  blank.needsUpdate = true;
+
+  const uniforms = {
+    uLand: { value: blank },
+    uSun: { value: new THREE.Vector3(1, 0, 0) },
+    uSea: { value: new THREE.Vector3(...rgb(colours.sea)) },
+    uLandColour: { value: new THREE.Vector3(...rgb(colours.land)) },
+    uDayLift: { value: colours.dayLift },
+    uLineLift: { value: colours.terminatorLift },
+  };
+  const surface = new THREE.Mesh(
+    buildSurface(projector),
+    new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms, depthTest: false, depthWrite: false }),
+  );
+  surface.renderOrder = 0;
+  scene.add(surface);
+
+  let coastLines = [];
+  const coast = new THREE.LineSegments(
+    new THREE.BufferGeometry(),
+    new THREE.LineBasicMaterial({ color: colours.coast, depthTest: false, depthWrite: false }),
+  );
+  coast.renderOrder = 1;
+  scene.add(coast);
+
+  const weather = new THREE.Group();
+  weather.renderOrder = 2;
+  scene.add(weather);
+
+  let view = { scale: 1, left: 0, top: 0, width: 0, height: 0 };
+  let sun = subsolarPoint(Date.now());
+  const layoutListeners = new Set();
+  let pending = false;
+
+  function render() {
+    pending = false;
+    renderer.render(scene, camera);
+  }
+
+  function requestRender() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(render);
+  }
+
+  function fit() {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    renderer.setSize(width, height, false);
+    const b = projector.bounds;
+    const pad = padding(width, height);
+    const availW = Math.max(1, width - pad.left - pad.right);
+    const availH = Math.max(1, height - pad.top - pad.bottom);
+    const scale = Math.min(availW / (b.maxX - b.minX), availH / (b.maxY - b.minY));
+    const centreX = pad.left + availW / 2;
+    const centreY = pad.top + availH / 2;
+    camera.left = (b.minX + b.maxX) / 2 - centreX / scale;
+    camera.right = camera.left + width / scale;
+    camera.top = (b.minY + b.maxY) / 2 + centreY / scale;
+    camera.bottom = camera.top - height / scale;
+    camera.updateProjectionMatrix();
+    view = { scale, left: camera.left, top: camera.top, width, height };
+    for (const fn of layoutListeners) fn();
+    requestRender();
+  }
+
+  new ResizeObserver(fit).observe(canvas);
+
+  /** Screen position (CSS px, from the canvas's top left) of a place. */
+  function toScreen(lon, lat) {
+    const p = projector.project(lon, lat);
+    return [(p[0] - view.left) * view.scale, (view.top - p[1]) * view.scale];
+  }
+
+  function setTime(ms) {
+    sun = subsolarPoint(ms);
+    uniforms.uSun.value.set(...unitVector(sun.lon, sun.lat));
+    for (const fn of layoutListeners) fn();
+    requestRender();
+  }
+
+  async function loadLand(url = LAND_URL) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`land data: HTTP ${response.status}`);
+    const topology = await response.json();
+    const land = feature(topology, topology.objects.land);
+    coastLines = mesh(topology, topology.objects.land).coordinates;
+    const max = renderer.capabilities.maxTextureSize;
+    uniforms.uLand.value = maskTexture(landMask(land, max), renderer);
+    coast.geometry.dispose();
+    coast.geometry = buildCoast(coastLines, projector);
+    requestRender();
+  }
+
+  /** The seam for the globe: rebuild everything from lon/lat through another projector. */
+  function setProjector(next) {
+    projector = next;
+    surface.geometry.dispose();
+    surface.geometry = buildSurface(projector);
+    coast.geometry.dispose();
+    coast.geometry = buildCoast(coastLines, projector);
+    fit();
+  }
+
+  fit();
+  setTime(Date.now());
+
+  return {
+    loadLand,
+    setTime,
+    setProjector,
+    requestRender,
+    toScreen,
+    onLayout(fn) {
+      layoutListeners.add(fn);
+      return () => layoutListeners.delete(fn);
+    },
+    get projector() {
+      return projector;
+    },
+    get sun() {
+      return sun;
+    },
+    get view() {
+      return view;
+    },
+    /** Where layer renderers add their objects (built from lon/lat through ground.projector). */
+    weather,
+    renderer,
+    scene,
+    camera,
+  };
+}
