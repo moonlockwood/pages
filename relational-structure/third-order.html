@@ -73,7 +73,7 @@ td,th{padding:7px 3px;font-size:13px}#equal{font-size:22px}.maps>div{font-size:1
 </figure>
 <p>There are 15,360 possible undirected links between pictures. This one comparison sorts them into <strong>120 groups of 128</strong>. Every group corresponds to exactly one repeated change. We can already recognise a change across contexts. We still have all 960 explanations for what those changes are made of.</p>
 <details><summary>Why matching the two colours literally failed</summary>
-<p>The first implementation found 240 groups of 64. The same move can exchange the two colours completely. Treating a split and its complement as the same fixed the problem. The test code checks both counts.</p>
+<p>The first implementation found 240 groups of 64. The same move can exchange the two colours completely. Treating a split and its complement as the same fixed the problem. The <a href="archive/third-order.zip" title="pool.py, in third-order.zip">test code</a> checks both counts.</p>
 <p>Here is the algebra. Write the ninth switch as zero, reversing all nine if necessary. In the remaining eight bits a jump of offset h is legal exactly when q(h) = 1, with q(h) the parity of the number of pairs of set bits. This picks out weights 2, 3, 6 and 7.</p>
 <p>At destination z the disagreement between endpoints u and v is</p>
 <p class="equation">q(u + z) + q(v + z) = q(u) + q(v) + B(u + v, z).</p>
@@ -104,8 +104,8 @@ td,th{padding:7px 3px;font-size:13px}#equal{font-size:22px}.maps>div{font-size:1
 <p>So each leg separately is uniform among 120 offsets. Each starting frame is uniform among 256 pictures. Reversing a film swaps the jumps while keeping their combined offset, so the change in the first–last table cancels too. The frames <em>are</em> correlated. Those correlations are identical across all 960 systems.</p>
 <p>More formally, let d(x) be 1 for a two-switch jump and 0 for a three-switch jump. Set Q(x,y) to +1 for a legal shortcut and −1 otherwise. For direction bias ε the probability of an ordered pair of offsets is</p>
 <p class="equation">P(x,y) = [1 + ε (d(x) − d(y)) Q(x,y)] / 14,400.</p>
-<p>The changing part has zero row sums, zero column sums and zero sum at every combined offset. It reverses sign when x and y are exchanged. The code verifies the integer coefficients for all 14,400 ordered pairs in each of the 960 systems. It also checks that each system implies a different recovered set of two-switch jumps.</p>
-<p>For the film above use the eight-bit state numbers X = 0, Y = 3 and Z = 14. The offsets are 3, 13 and 14 (the shortcut). System A is row 0 and B is row 304 of the candidate file, counting from zero. Their two legs use switches ab then acd, or a′c′e′ then d′e′ respectively.</p>
+<p>The changing part has zero row sums, zero column sums and zero sum at every combined offset. It reverses sign when x and y are exchanged. The <a href="archive/third-order.zip" title="triples.py, in third-order.zip">code</a> verifies the integer coefficients for all 14,400 ordered pairs in each of the 960 systems. It also checks that each system implies a different recovered set of two-switch jumps.</p>
+<p>For the film above use the eight-bit state numbers X = 0, Y = 3 and Z = 14. The offsets are 3, 13 and 14 (the shortcut). System A is row 0 and B is row 304 of the <a href="archive/third-order.zip" title="competing_moves.json, in third-order.zip">candidate file</a>, counting from zero. Their two legs use switches ab then acd, or a′c′e′ then d′e′ respectively.</p>
 </details>
 <details><summary>How this recovers a switch that was never seen alone</summary>
 <ol>
