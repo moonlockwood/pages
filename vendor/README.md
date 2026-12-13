@@ -18,6 +18,17 @@ the page then goes blank. Each folder is one pinned version, with its licence.
 - `inter@4.1/`: InterVariable, upright and italic, from rsms.me/inter, with a
   two-line `inter.css`. SIL OFL 1.1.
 
+- `noto-sans@2.015/`, `noto-sans-mono@2.014/`: the house type (art direction
+  §2.1): Noto Sans and Noto Sans Mono from google/fonts (ofl/notosans,
+  ofl/notosansmono, at 8b0a1d0), variable in weight 400–600 at normal width,
+  subset to Latin, Latin Extended, Greek, punctuation, arrows and the
+  symbols in use, one WOFF2 each (fontTools: subset, then instance). Noto
+  Sans keeps `tnum` and `zero`. SIL OFL 1.1 (`OFL.txt`).
+- `yale-bsc5/stars-mag5.json`: the 1,630 stars of the Yale Bright Star
+  Catalogue (5th revised edition) of visual magnitude 5.00 or brighter, as
+  right ascension, declination (J2000, degrees) and V. From the catalogue's
+  text via brettonw/YaleBrightStarCatalog `bsc5-short.json`. Public domain.
+
 How it was built: the npm packages at these versions (and esbuild), then
 three.js, world-atlas, the CSS and the font files copied as published;
 d3-geo, topojson-client and the OpenBridge components bundled by esbuild as

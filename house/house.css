@@ -1,0 +1,164 @@
+/* house.css: the house's type, space, motion, roles and the shared surfaces
+   (art direction §2–§5, §8.2, §9). A page takes it with OpenBridge's
+   openbridge.css loaded first; every colour here is an OpenBridge token. */
+
+@font-face {
+  font-family: 'Noto Sans';
+  src: url('../vendor/noto-sans@2.015/NotoSans-var.woff2') format('woff2');
+  font-weight: 400 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans Mono';
+  src: url('../vendor/noto-sans-mono@2.014/NotoSansMono-var.woff2') format('woff2');
+  font-weight: 400 600; font-style: normal; font-display: swap;
+}
+
+:root {
+  /* type (§2.2): rem, so the set scales with the root */
+  --t-micro: 0.6875rem; --l-micro: 1rem;
+  --t-body: 0.75rem;    --l-body: 1rem;
+  --t-lead: 0.875rem;   --l-lead: 1.25rem;
+  --t-head: 1rem;       --l-head: 1.25rem;
+  --t-title: 1.25rem;   --l-title: 1.5rem;
+  --t-read: 1.5rem;     --l-read: 1.75rem;
+  --t-hero: 2rem;       --l-hero: 2.25rem;
+  --t-wall: 3rem;       --l-wall: 3.25rem;
+  --f-sans: 'Noto Sans', sans-serif;
+  --f-mono: 'Noto Sans Mono', ui-monospace, monospace;
+
+  /* space (§3.1) */
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem;
+  --s-6: 1.5rem; --s-8: 2rem; --s-12: 3rem; --s-16: 4rem;
+  --col: 20rem; --drawer: 30rem; --bar: 3rem;
+
+  /* motion (§5) */
+  --d-touch: 90ms; --d-quick: 160ms; --d-swap: 240ms; --d-move: 400ms; --d-glide: 700ms; --d-swell: 4000ms;
+  --e-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --e-in: cubic-bezier(0.5, 0, 0.84, 0.25);
+  --e-both: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* roles (§4.2) over OpenBridge's palettes */
+  --h-ink: var(--element-active-color);
+  --h-dim: var(--element-neutral-color);
+  --h-faint: var(--element-inactive-color);
+  --h-off: var(--element-disabled-color);
+  --h-live: var(--instrument-enhanced-primary-color);
+  --h-caution: var(--alert-caution-color);
+  --h-backdrop: var(--container-backdrop-color);
+  --h-section: var(--container-section-color);
+  --h-outline: var(--border-outline-color);
+  --h-divider: var(--border-divider-color);
+  --h-hairline: 1px;
+
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1920px) { :root { font-size: 20px; } }
+@media (min-width: 2560px) { :root { font-size: 24px; } }
+@media (min-width: 3840px) { :root { font-size: 32px; } }
+@media (prefers-contrast: more) {
+  :root { --h-dim: var(--element-active-color); --h-faint: var(--element-neutral-color); --h-hairline: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-touch: 0ms; --d-quick: 0ms; --d-swap: 0ms; --d-move: 0ms; --d-glide: 0ms; }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--h-backdrop); color: var(--h-ink);
+  font: 400 var(--t-body)/var(--l-body) var(--f-sans);
+  overflow: hidden;
+}
+a { color: var(--h-ink); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--h-ink); outline-offset: 2px; }
+.u { color: var(--h-dim); }                      /* a unit beside its value (§2.4.2) */
+.mono { font-family: var(--f-mono); }
+.prose { font-variant-numeric: proportional-nums; }
+
+/* the absent hatching (§4.5): 135°, 1 px lines on a 5 px pitch */
+.h-absent {
+  background-image: repeating-linear-gradient(135deg, var(--h-off) 0 1px, transparent 1px 5px);
+}
+
+/* the caption line (§9.2) */
+.h-caption {
+  position: absolute; left: 50%; bottom: var(--s-6); transform: translateX(-50%);
+  max-width: min(72ch, calc(100% - 2 * var(--s-6)));
+  font: 400 var(--t-lead)/var(--l-lead) var(--f-sans); color: var(--h-ink); text-align: center;
+  text-shadow: 0 0 2px var(--h-backdrop), 0 0 6px var(--h-backdrop);
+  cursor: pointer; user-select: none;
+  transition: opacity var(--d-swap) var(--e-both);
+}
+.h-caption.out { opacity: 0; }
+
+/* the rollover (§8.2) */
+.h-rollover {
+  position: absolute; z-index: 30; max-width: 17.5rem; min-width: 10rem;
+  padding: var(--s-3); border-radius: var(--global-border-radius-border-radius-base, 0.5rem);
+  background: var(--h-section); border: 1px solid var(--h-outline);
+  pointer-events: auto; opacity: 0;
+  transition: opacity var(--d-quick) var(--e-out);
+}
+.h-rollover.on { opacity: 1; }
+.h-rollover .r-title { font: 600 var(--t-head)/var(--l-head) var(--f-sans); }
+.h-rollover .r-hero { font: 600 var(--t-read)/var(--l-read) var(--f-sans); margin-top: var(--s-1); }
+.h-rollover dl { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--s-3); margin: var(--s-2) 0 0; }
+.h-rollover dt { color: var(--h-dim); }
+.h-rollover dd { margin: 0; }
+.h-rollover .r-note { color: var(--h-dim); margin: var(--s-2) 0 0; }
+.h-rollover .r-fresh { color: var(--h-dim); margin: var(--s-1) 0 0; font-size: var(--t-micro); }
+[data-obc-theme="day"] .h-rollover, [data-obc-theme="bright"] .h-rollover,
+[data-obc-theme="day"] .h-drawer, [data-obc-theme="bright"] .h-drawer { box-shadow: 0 2px 8px var(--shadow-floating-color); border-color: transparent; }
+
+/* the docs drawer (§9.4) */
+.h-scrim {
+  position: fixed; inset: var(--bar) 0 0 0; z-index: 40; background: var(--h-backdrop);
+  opacity: 0; pointer-events: none; transition: opacity var(--d-move) var(--e-out);
+}
+.h-scrim.on { opacity: 0.4; pointer-events: auto; }
+.h-drawer {
+  position: fixed; top: var(--bar); right: 0; bottom: 0; z-index: 41;
+  width: min(var(--drawer), 90vw); overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--s-8); background: var(--h-section); border-left: 1px solid var(--h-outline);
+  font: 400 var(--t-lead)/var(--l-lead) var(--f-sans);
+  transform: translateX(100%); visibility: hidden;
+  transition: transform var(--d-move) var(--e-out), visibility 0s linear var(--d-move);
+}
+.h-drawer.on { transform: none; visibility: visible; transition: transform var(--d-move) var(--e-out); }
+.h-drawer h2 { font: 600 var(--t-title)/var(--l-title) var(--f-sans); margin: 0 0 var(--s-4); padding-right: var(--s-16); }
+.h-drawer h3 { font: 600 var(--t-head)/var(--l-head) var(--f-sans); margin: var(--s-12) 0 var(--s-3); }
+.h-drawer p, .h-drawer li { max-width: 62ch; color: var(--h-ink); font-variant-numeric: proportional-nums; }
+.h-drawer p { margin: 0 0 var(--s-3); }
+.h-drawer ul { padding-left: var(--s-4); margin: 0; }
+.h-drawer li { margin: 0 0 var(--s-2); }
+.h-drawer .dim { color: var(--h-dim); }
+.h-drawer table { border-collapse: collapse; width: 100%; font-size: var(--t-body); line-height: var(--l-body); }
+.h-drawer th, .h-drawer td { text-align: left; vertical-align: top; padding: var(--s-1) var(--s-2) var(--s-1) 0; border-bottom: var(--h-hairline) solid var(--h-divider); }
+.h-drawer th { color: var(--h-dim); font-weight: 400; }
+.h-drawer .close { position: absolute; top: var(--s-4); right: var(--s-4); }
+.h-drawer .sample { display: inline-block; width: 1.5rem; height: 1.5rem; vertical-align: middle; margin-right: var(--s-2); }
+.h-drawer kbd { font-family: var(--f-mono); font-size: var(--t-body); border: 1px solid var(--h-outline); border-radius: 2px; padding: 0 var(--s-1); }
+
+/* the freshness line (§4.5.4) and the error banner */
+.h-fresh {
+  position: absolute; left: var(--s-6); bottom: var(--s-2); font-size: var(--t-micro); line-height: var(--l-micro);
+  color: var(--h-dim); text-shadow: 0 0 2px var(--h-backdrop), 0 0 6px var(--h-backdrop); pointer-events: none;
+}
+.h-banner {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 20; padding: var(--s-2) var(--s-4);
+  background: var(--h-section); color: var(--h-ink); font-size: var(--t-lead); line-height: var(--l-lead);
+  border-left: 4px solid var(--h-caution); border-bottom: var(--h-hairline) solid var(--h-divider);
+}
+
+/* a plain house button, for the bar and the panels */
+.h-button {
+  font: 500 var(--t-body)/var(--l-body) var(--f-sans); color: var(--h-ink); background: transparent;
+  border: 1px solid var(--h-outline); border-radius: var(--global-border-radius-border-radius-base, 0.5rem);
+  min-height: 2rem; min-width: 2rem; padding: 0 var(--s-3); cursor: pointer;
+  transition: background var(--d-touch) var(--e-out);
+}
+.h-button:hover { background: var(--h-section); }
+@media (pointer: coarse) { .h-button { min-height: var(--s-12); min-width: var(--s-12); } }
