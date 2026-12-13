@@ -1,0 +1,2563 @@
+{
+ "source": "RIPE NCC RIPE RIS update dumps (data.ris.ripe.net)",
+ "about": "BGP UPDATE messages in RIPE RIS's 5-minute update dumps, per collector. updates: every UPDATE message; announcements: those announcing at least one prefix (what RIS Live sends when asked for announcements); withdrawals: those withdrawing at least one. perSecond is the count over the dump's 300 seconds. The baseline has one slot per hour of the week, slot 0 being Monday 00:00-01:00 UTC: the median and spread (1.4826 x median absolute deviation) of that hour's per-second rate over the last four weeks, given once at least two weeks were counted; 'weeks' says how many.",
+ "ok": false,
+ "error": "OSError: network cut for this demonstration: data.ris.ripe.net",
+ "attemptedAt": "2026-12-13T11:10:00Z",
+ "fetchedAt": "2026-12-13T10:38:27Z",
+ "refersTo": "2026-12-13T10:35:00Z",
+ "baselineSlots": {
+  "slots": 168,
+  "periodMs": 604800000,
+  "offsetMs": 259200000
+ },
+ "collectors": {
+  "rrc00": {
+   "latest": {
+    "file": "updates.20261213.1030.gz",
+    "start": 1797157800,
+    "window": [
+     "2026-12-13T10:30:00Z",
+     "2026-12-13T10:35:00Z"
+    ],
+    "updates": 156495,
+    "announcements": 150779,
+    "withdrawals": 6064,
+    "perSecond": {
+     "updates": 521.65,
+     "announcements": 502.597,
+     "withdrawals": 20.213
+    }
+   },
+   "refersTo": "2026-12-13T10:35:00Z",
+   "baseline": {
+    "updates": [
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     }
+    ],
+    "announcements": [
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     }
+    ],
+    "withdrawals": [
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     },
+     {
+      "expected": null,
+      "spread": null,
+      "weeks": 0
+     }
+    ]
+   }
+  }
+ }
+}

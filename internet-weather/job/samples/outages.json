@@ -1,0 +1,5941 @@
+{
+ "source": "IODA, Georgia Tech (api.ioda.inetintel.cc.gatech.edu)",
+ "about": "IODA (Georgia Tech) signals per country. For each signal: value is the newest real point and at the time it refers to; baseline and spread are the median and 1.4826 x median absolute deviation of the same series' earlier points in the last 24 hours; ratio is value / baseline. bgp: routed /24 networks seen in BGP. ping-slash24: /24 networks answering active probes. merit-nt: unique sources seen by the Merit network telescope (darknet).",
+ "ok": true,
+ "error": null,
+ "attemptedAt": "2026-12-13T10:38:27Z",
+ "fetchedAt": "2026-12-13T10:38:27Z",
+ "refersTo": "2026-12-13T09:55:00Z",
+ "signalsReferTo": {
+  "bgp": "2026-12-13T09:55:00Z",
+  "ping-slash24": "2026-12-13T10:20:00Z",
+  "merit-nt": "2026-12-13T09:55:00Z"
+ },
+ "countries": {
+  "AD": {
+   "name": "Andorra",
+   "signals": {
+    "bgp": {
+     "value": 300,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 300.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 189,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 191,
+     "spread": 1.483,
+     "ratio": 0.9895
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T02:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "AE": {
+   "name": "United Arab Emirates",
+   "signals": {
+    "bgp": {
+     "value": 22153,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 22154.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 5680,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 5681,
+     "spread": 20.756,
+     "ratio": 0.9998
+    },
+    "merit-nt": {
+     "value": 1,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2.6,
+     "spread": 1.186,
+     "ratio": 0.3846
+    }
+   }
+  },
+  "AF": {
+   "name": "Afghanistan",
+   "signals": {
+    "bgp": {
+     "value": 645,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 645.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 278,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 275,
+     "spread": 4.448,
+     "ratio": 1.0109
+    },
+    "merit-nt": {
+     "value": 669.4,
+     "at": "2026-12-13T06:55:00Z",
+     "baseline": 616.6,
+     "spread": 22.832,
+     "ratio": 1.0856
+    }
+   }
+  },
+  "AG": {
+   "name": "Antigua And Barbuda",
+   "signals": {
+    "bgp": {
+     "value": 159,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 159.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 69,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 66,
+     "spread": 1.483,
+     "ratio": 1.0455
+    },
+    "merit-nt": {
+     "value": 0.25,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.25,
+     "spread": 0.222,
+     "ratio": 1.0
+    }
+   }
+  },
+  "AI": {
+   "name": "Anguilla",
+   "signals": {
+    "bgp": {
+     "value": 30,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 30.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 6,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 6,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "AL": {
+   "name": "Albania",
+   "signals": {
+    "bgp": {
+     "value": 1517,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1517.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 737,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 739,
+     "spread": 4.448,
+     "ratio": 0.9973
+    },
+    "merit-nt": {
+     "value": 17.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 17.6,
+     "spread": 3.262,
+     "ratio": 1.0
+    }
+   }
+  },
+  "AM": {
+   "name": "Armenia",
+   "signals": {
+    "bgp": {
+     "value": 2312,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2312.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 582,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 580,
+     "spread": 4.448,
+     "ratio": 1.0034
+    },
+    "merit-nt": {
+     "value": 17.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 18.1,
+     "spread": 2.224,
+     "ratio": 0.9834
+    }
+   }
+  },
+  "AO": {
+   "name": "Angola",
+   "signals": {
+    "bgp": {
+     "value": 5061,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 5061.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 901,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 913,
+     "spread": 5.93,
+     "ratio": 0.9869
+    },
+    "merit-nt": {
+     "value": 0.75,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.4,
+     "spread": 0.297,
+     "ratio": 1.875
+    }
+   }
+  },
+  "AQ": {
+   "name": "Antarctica",
+   "signals": {
+    "bgp": {
+     "value": 32,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 32.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 13,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 15,
+     "spread": 0.0,
+     "ratio": 0.8667
+    }
+   }
+  },
+  "AR": {
+   "name": "Argentina",
+   "signals": {
+    "bgp": {
+     "value": 74156,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 74165.0,
+     "spread": 5.93,
+     "ratio": 0.9999
+    },
+    "ping-slash24": {
+     "value": 26402,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 26522,
+     "spread": 68.2,
+     "ratio": 0.9955
+    },
+    "merit-nt": {
+     "value": 695,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 747.3,
+     "spread": 60.49,
+     "ratio": 0.93
+    }
+   }
+  },
+  "AS": {
+   "name": "American Samoa",
+   "signals": {
+    "bgp": {
+     "value": 58,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 58.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 11,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 13,
+     "spread": 1.483,
+     "ratio": 0.8462
+    }
+   }
+  },
+  "AT": {
+   "name": "Austria",
+   "signals": {
+    "bgp": {
+     "value": 43314,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 43314.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 16350,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 16248,
+     "spread": 108.23,
+     "ratio": 1.0063
+    },
+    "merit-nt": {
+     "value": 4.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2.8,
+     "spread": 1.186,
+     "ratio": 1.5
+    }
+   }
+  },
+  "AU": {
+   "name": "Australia",
+   "signals": {
+    "bgp": {
+     "value": 184847,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 184851.0,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 31907,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 31916,
+     "spread": 57.821,
+     "ratio": 0.9997
+    },
+    "merit-nt": {
+     "value": 36.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 41.6,
+     "spread": 3.855,
+     "ratio": 0.8846
+    }
+   }
+  },
+  "AW": {
+   "name": "Aruba",
+   "signals": {
+    "bgp": {
+     "value": 343,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 343.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 157,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 154,
+     "spread": 1.483,
+     "ratio": 1.0195
+    },
+    "merit-nt": {
+     "value": 0.5,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.5,
+     "spread": 0.445,
+     "ratio": 1.0
+    }
+   }
+  },
+  "AX": {
+   "name": "Aland Islands",
+   "signals": {
+    "bgp": {
+     "value": 214,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 214.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 84,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 84,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "AZ": {
+   "name": "Azerbaijan",
+   "signals": {
+    "bgp": {
+     "value": 2684,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2684.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 591,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 591,
+     "spread": 7.413,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 5.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 4.2,
+     "spread": 1.779,
+     "ratio": 1.381
+    }
+   }
+  },
+  "BA": {
+   "name": "Bosnia And Herzegovina",
+   "signals": {
+    "bgp": {
+     "value": 3218,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3218.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 1684,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1701,
+     "spread": 13.343,
+     "ratio": 0.99
+    },
+    "merit-nt": {
+     "value": 3.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3.4,
+     "spread": 1.186,
+     "ratio": 1.0588
+    }
+   }
+  },
+  "BB": {
+   "name": "Barbados",
+   "signals": {
+    "bgp": {
+     "value": 386,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 386.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 160,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 162,
+     "spread": 4.448,
+     "ratio": 0.9877
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T06:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "BD": {
+   "name": "Bangladesh",
+   "signals": {
+    "bgp": {
+     "value": 7243,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 7242.0,
+     "spread": 4.448,
+     "ratio": 1.0001
+    },
+    "ping-slash24": {
+     "value": 3999,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 4001,
+     "spread": 19.274,
+     "ratio": 0.9995
+    },
+    "merit-nt": {
+     "value": 156.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 153.1,
+     "spread": 14.826,
+     "ratio": 1.0216
+    }
+   }
+  },
+  "BE": {
+   "name": "Belgium",
+   "signals": {
+    "bgp": {
+     "value": 46157,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 46157.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 26019,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 26025,
+     "spread": 31.135,
+     "ratio": 0.9998
+    },
+    "merit-nt": {
+     "value": 15.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 15.6,
+     "spread": 2.076,
+     "ratio": 0.9744
+    }
+   }
+  },
+  "BF": {
+   "name": "Burkina Faso",
+   "signals": {
+    "bgp": {
+     "value": 1207,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1207.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 190,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 185,
+     "spread": 2.965,
+     "ratio": 1.027
+    },
+    "merit-nt": {
+     "value": 14.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 19.4,
+     "spread": 1.779,
+     "ratio": 0.7526
+    }
+   }
+  },
+  "BG": {
+   "name": "Bulgaria",
+   "signals": {
+    "bgp": {
+     "value": 16714,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 16714.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 8550,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 8619,
+     "spread": 31.135,
+     "ratio": 0.992
+    },
+    "merit-nt": {
+     "value": 6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 6.699999999999999,
+     "spread": 1.334,
+     "ratio": 0.8955
+    }
+   }
+  },
+  "BH": {
+   "name": "Bahrain",
+   "signals": {
+    "bgp": {
+     "value": 3500,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3500.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 682,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 673,
+     "spread": 4.448,
+     "ratio": 1.0134
+    },
+    "merit-nt": {
+     "value": 9,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 10.0,
+     "spread": 1.483,
+     "ratio": 0.9
+    }
+   }
+  },
+  "BI": {
+   "name": "Burundi",
+   "signals": {
+    "bgp": {
+     "value": 146,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 146.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 59,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 58,
+     "spread": 1.483,
+     "ratio": 1.0172
+    },
+    "merit-nt": {
+     "value": 0.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.2,
+     "spread": 0.297,
+     "ratio": 1.0
+    }
+   }
+  },
+  "BJ": {
+   "name": "Benin",
+   "signals": {
+    "bgp": {
+     "value": 590,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 590.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 176,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 175,
+     "spread": 2.965,
+     "ratio": 1.0057
+    },
+    "merit-nt": {
+     "value": 0.25,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.8,
+     "spread": 0.89,
+     "ratio": 0.3125
+    }
+   }
+  },
+  "BL": {
+   "name": "Saint Barthelemy",
+   "signals": {
+    "bgp": {
+     "value": 31,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 31.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 9,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 9,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "BM": {
+   "name": "Bermuda",
+   "signals": {
+    "bgp": {
+     "value": 388,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 388.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 132,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 129,
+     "spread": 1.483,
+     "ratio": 1.0233
+    }
+   }
+  },
+  "BN": {
+   "name": "Brunei Darussalam",
+   "signals": {
+    "bgp": {
+     "value": 544,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 544.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 97,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 96,
+     "spread": 1.483,
+     "ratio": 1.0104
+    },
+    "merit-nt": {
+     "value": 1.5,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.3333333333333333,
+     "spread": 0.395,
+     "ratio": 4.5
+    }
+   }
+  },
+  "BO": {
+   "name": "Bolivia",
+   "signals": {
+    "bgp": {
+     "value": 4747,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 4747.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 900,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 907,
+     "spread": 5.93,
+     "ratio": 0.9923
+    },
+    "merit-nt": {
+     "value": 6.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 5.2,
+     "spread": 1.779,
+     "ratio": 1.1923
+    }
+   }
+  },
+  "BQ": {
+   "name": "Bonaire/Sint Eustatius/Saba",
+   "signals": {
+    "bgp": {
+     "value": 114,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 114.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 56,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 56,
+     "spread": 1.483,
+     "ratio": 1.0
+    }
+   }
+  },
+  "BR": {
+   "name": "Brazil",
+   "signals": {
+    "bgp": {
+     "value": 332775,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 332840.0,
+     "spread": 10.378,
+     "ratio": 0.9998
+    },
+    "ping-slash24": {
+     "value": 76743,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 76937,
+     "spread": 148.26,
+     "ratio": 0.9975
+    },
+    "merit-nt": {
+     "value": 246,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 267.1,
+     "spread": 36.324,
+     "ratio": 0.921
+    }
+   }
+  },
+  "BS": {
+   "name": "Bahamas",
+   "signals": {
+    "bgp": {
+     "value": 644,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 644.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 236,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 233,
+     "spread": 2.965,
+     "ratio": 1.0129
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-12T13:55:00Z",
+     "baseline": 1,
+     "spread": 0.0,
+     "ratio": 0.0
+    }
+   }
+  },
+  "BT": {
+   "name": "Bhutan",
+   "signals": {
+    "bgp": {
+     "value": 201,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 201.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 120,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 119,
+     "spread": 1.483,
+     "ratio": 1.0084
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.2,
+     "spread": 0.297,
+     "ratio": 0.0
+    }
+   }
+  },
+  "BW": {
+   "name": "Botswana",
+   "signals": {
+    "bgp": {
+     "value": 671,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 672.0,
+     "spread": 0.0,
+     "ratio": 0.9985
+    },
+    "ping-slash24": {
+     "value": 221,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 221,
+     "spread": 2.965,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 4.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3.4,
+     "spread": 1.186,
+     "ratio": 1.3529
+    }
+   }
+  },
+  "BY": {
+   "name": "Belarus",
+   "signals": {
+    "bgp": {
+     "value": 7134,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 7134.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 3085,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 3065,
+     "spread": 16.309,
+     "ratio": 1.0065
+    },
+    "merit-nt": {
+     "value": 5.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 6.2,
+     "spread": 2.076,
+     "ratio": 0.871
+    }
+   }
+  },
+  "BZ": {
+   "name": "Belize",
+   "signals": {
+    "bgp": {
+     "value": 473,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 473.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 229,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 226,
+     "spread": 2.965,
+     "ratio": 1.0133
+    },
+    "merit-nt": {
+     "value": 0.25,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.4,
+     "spread": 0.297,
+     "ratio": 0.625
+    }
+   }
+  },
+  "CA": {
+   "name": "Canada",
+   "signals": {
+    "bgp": {
+     "value": 233013,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 233015.0,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 73127,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 73200,
+     "spread": 143.812,
+     "ratio": 0.999
+    },
+    "merit-nt": {
+     "value": 138.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 140.2,
+     "spread": 4.893,
+     "ratio": 0.99
+    }
+   }
+  },
+  "CD": {
+   "name": "Democratic Republic Of The Congo",
+   "signals": {
+    "bgp": {
+     "value": 464,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 467.0,
+     "spread": 1.483,
+     "ratio": 0.9936
+    },
+    "ping-slash24": {
+     "value": 188,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 186,
+     "spread": 2.965,
+     "ratio": 1.0108
+    },
+    "merit-nt": {
+     "value": 0.25,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.0,
+     "spread": 0.593,
+     "ratio": 0.25
+    }
+   }
+  },
+  "CF": {
+   "name": "Central African Republic",
+   "signals": {
+    "bgp": {
+     "value": 50,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 50.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 14,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 15,
+     "spread": 1.483,
+     "ratio": 0.9333
+    }
+   }
+  },
+  "CG": {
+   "name": "Congo",
+   "signals": {
+    "bgp": {
+     "value": 564,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 564.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 106,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 104,
+     "spread": 1.483,
+     "ratio": 1.0192
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "CH": {
+   "name": "Switzerland",
+   "signals": {
+    "bgp": {
+     "value": 72436,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 72436.0,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 20496,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 20455,
+     "spread": 23.722,
+     "ratio": 1.002
+    },
+    "merit-nt": {
+     "value": 17,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 16.0,
+     "spread": 1.779,
+     "ratio": 1.0625
+    }
+   }
+  },
+  "CI": {
+   "name": "Cote D Ivoire",
+   "signals": {
+    "bgp": {
+     "value": 5180,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 5180.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 545,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 537,
+     "spread": 5.93,
+     "ratio": 1.0149
+    },
+    "merit-nt": {
+     "value": 3.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3.2,
+     "spread": 1.186,
+     "ratio": 1.0
+    }
+   }
+  },
+  "CK": {
+   "name": "Cook Islands",
+   "signals": {
+    "bgp": {
+     "value": 66,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 66.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 14,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 15,
+     "spread": 1.483,
+     "ratio": 0.9333
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.4,
+     "spread": 0.297,
+     "ratio": 0.0
+    }
+   }
+  },
+  "CL": {
+   "name": "Chile",
+   "signals": {
+    "bgp": {
+     "value": 37232,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 37232.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 8672,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 8679,
+     "spread": 23.722,
+     "ratio": 0.9992
+    },
+    "merit-nt": {
+     "value": 161.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 174.0,
+     "spread": 17.05,
+     "ratio": 0.9276
+    }
+   }
+  },
+  "CM": {
+   "name": "Cameroon",
+   "signals": {
+    "bgp": {
+     "value": 1811,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1816.0,
+     "spread": 1.483,
+     "ratio": 0.9972
+    },
+    "ping-slash24": {
+     "value": 217,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 214,
+     "spread": 4.448,
+     "ratio": 1.014
+    },
+    "merit-nt": {
+     "value": 4.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3.2,
+     "spread": 0.89,
+     "ratio": 1.4375
+    }
+   }
+  },
+  "CN": {
+   "name": "China",
+   "signals": {
+    "bgp": {
+     "value": 1091888,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1091889.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 313472,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 313417,
+     "spread": 6142.412,
+     "ratio": 1.0002
+    },
+    "merit-nt": {
+     "value": 1871.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1688.2,
+     "spread": 250.263,
+     "ratio": 1.1086
+    }
+   }
+  },
+  "CO": {
+   "name": "Colombia",
+   "signals": {
+    "bgp": {
+     "value": 66369,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 66389.0,
+     "spread": 1.483,
+     "ratio": 0.9997
+    },
+    "ping-slash24": {
+     "value": 13742,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 13783,
+     "spread": 48.926,
+     "ratio": 0.997
+    },
+    "merit-nt": {
+     "value": 87.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 116.2,
+     "spread": 18.829,
+     "ratio": 0.7539
+    }
+   }
+  },
+  "CR": {
+   "name": "Costa Rica",
+   "signals": {
+    "bgp": {
+     "value": 8875,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 8875.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 1813,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1822,
+     "spread": 8.896,
+     "ratio": 0.9951
+    },
+    "merit-nt": {
+     "value": 9.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 14.5,
+     "spread": 1.927,
+     "ratio": 0.6345
+    }
+   }
+  },
+  "CU": {
+   "name": "Cuba",
+   "signals": {
+    "bgp": {
+     "value": 784,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 784.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 249,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 251,
+     "spread": 4.448,
+     "ratio": 0.992
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T08:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "CV": {
+   "name": "Cape Verde",
+   "signals": {
+    "bgp": {
+     "value": 194,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 194.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 108,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 111,
+     "spread": 2.965,
+     "ratio": 0.973
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-12T14:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "CW": {
+   "name": "Curacao",
+   "signals": {
+    "bgp": {
+     "value": 719,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 719.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 309,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 310,
+     "spread": 2.965,
+     "ratio": 0.9968
+    },
+    "merit-nt": {
+     "value": 1.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.4,
+     "spread": 0.593,
+     "ratio": 1.0
+    }
+   }
+  },
+  "CY": {
+   "name": "Cyprus",
+   "signals": {
+    "bgp": {
+     "value": 3879,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3879.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 1928,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1917,
+     "spread": 7.413,
+     "ratio": 1.0057
+    },
+    "merit-nt": {
+     "value": 0.75,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.4,
+     "spread": 0.593,
+     "ratio": 1.875
+    }
+   }
+  },
+  "CZ": {
+   "name": "Czech Republic",
+   "signals": {
+    "bgp": {
+     "value": 33296,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 33295.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 12982,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 13001,
+     "spread": 45.961,
+     "ratio": 0.9985
+    },
+    "merit-nt": {
+     "value": 4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3.4,
+     "spread": 1.186,
+     "ratio": 1.1765
+    }
+   }
+  },
+  "DE": {
+   "name": "Germany",
+   "signals": {
+    "bgp": {
+     "value": 511253,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 511255.0,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 182002,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 181749,
+     "spread": 154.19,
+     "ratio": 1.0014
+    },
+    "merit-nt": {
+     "value": 351,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 325.3,
+     "spread": 91.328,
+     "ratio": 1.079
+    }
+   }
+  },
+  "DJ": {
+   "name": "Djibouti",
+   "signals": {
+    "bgp": {
+     "value": 278,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 278.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 41,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 41,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T08:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "DK": {
+   "name": "Denmark",
+   "signals": {
+    "bgp": {
+     "value": 48888,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 48890.0,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 12077,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 12055,
+     "spread": 44.478,
+     "ratio": 1.0018
+    },
+    "merit-nt": {
+     "value": 1,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.2,
+     "spread": 0.297,
+     "ratio": 5.0
+    }
+   }
+  },
+  "DM": {
+   "name": "Dominica",
+   "signals": {
+    "bgp": {
+     "value": 127,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 127.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 55,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 54,
+     "spread": 1.483,
+     "ratio": 1.0185
+    }
+   }
+  },
+  "DO": {
+   "name": "Dominican Republic",
+   "signals": {
+    "bgp": {
+     "value": 7469,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 7469.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 1190,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1193,
+     "spread": 7.413,
+     "ratio": 0.9975
+    },
+    "merit-nt": {
+     "value": 24.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 23.9,
+     "spread": 3.706,
+     "ratio": 1.0377
+    }
+   }
+  },
+  "DZ": {
+   "name": "Algeria",
+   "signals": {
+    "bgp": {
+     "value": 18628,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 18628.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 9354,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 9342,
+     "spread": 31.135,
+     "ratio": 1.0013
+    },
+    "merit-nt": {
+     "value": 39,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 21.9,
+     "spread": 6.672,
+     "ratio": 1.7808
+    }
+   }
+  },
+  "EC": {
+   "name": "Ecuador",
+   "signals": {
+    "bgp": {
+     "value": 9473,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 9473.0,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 4496,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 4546,
+     "spread": 13.343,
+     "ratio": 0.989
+    },
+    "merit-nt": {
+     "value": 23.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 39.9,
+     "spread": 9.044,
+     "ratio": 0.5815
+    }
+   }
+  },
+  "EE": {
+   "name": "Estonia",
+   "signals": {
+    "bgp": {
+     "value": 6213,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 6213.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 2878,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 2886,
+     "spread": 10.378,
+     "ratio": 0.9972
+    },
+    "merit-nt": {
+     "value": 1,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.8,
+     "spread": 0.297,
+     "ratio": 1.25
+    }
+   }
+  },
+  "EG": {
+   "name": "Egypt",
+   "signals": {
+    "bgp": {
+     "value": 93394,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 93394.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 5669,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 5734,
+     "spread": 66.717,
+     "ratio": 0.9887
+    },
+    "merit-nt": {
+     "value": 50,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 30.299999999999997,
+     "spread": 11.268,
+     "ratio": 1.6502
+    }
+   }
+  },
+  "ER": {
+   "name": "Eritrea",
+   "signals": {
+    "bgp": {
+     "value": 48,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 48.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 17,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 17,
+     "spread": 1.483,
+     "ratio": 1.0
+    }
+   }
+  },
+  "ES": {
+   "name": "Spain",
+   "signals": {
+    "bgp": {
+     "value": 136829,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 136834.0,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 44665,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 44717,
+     "spread": 68.2,
+     "ratio": 0.9988
+    },
+    "merit-nt": {
+     "value": 37,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 38.3,
+     "spread": 4.3,
+     "ratio": 0.9661
+    }
+   }
+  },
+  "ET": {
+   "name": "Ethiopia",
+   "signals": {
+    "bgp": {
+     "value": 4641,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 4641.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 44,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 46,
+     "spread": 1.483,
+     "ratio": 0.9565
+    },
+    "merit-nt": {
+     "value": 13.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 9.4,
+     "spread": 5.634,
+     "ratio": 1.4255
+    }
+   }
+  },
+  "FI": {
+   "name": "Finland",
+   "signals": {
+    "bgp": {
+     "value": 53036,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 53036.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 12519,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 12530,
+     "spread": 47.443,
+     "ratio": 0.9991
+    },
+    "merit-nt": {
+     "value": 1.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.8,
+     "spread": 0.667,
+     "ratio": 1.5
+    }
+   }
+  },
+  "FJ": {
+   "name": "Fiji",
+   "signals": {
+    "bgp": {
+     "value": 580,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 580.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 110,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 111,
+     "spread": 2.965,
+     "ratio": 0.991
+    },
+    "merit-nt": {
+     "value": 0.25,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.2,
+     "spread": 0.297,
+     "ratio": 1.25
+    }
+   }
+  },
+  "FK": {
+   "name": "Falkland Islands (Malvinas)",
+   "signals": {
+    "bgp": {
+     "value": 26,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 26.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 5,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 5,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "FM": {
+   "name": "Federated States Of Micronesia",
+   "signals": {
+    "bgp": {
+     "value": 76,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 76.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 29,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 30,
+     "spread": 1.483,
+     "ratio": 0.9667
+    }
+   }
+  },
+  "FO": {
+   "name": "Faroe Islands",
+   "signals": {
+    "bgp": {
+     "value": 203,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 203.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 102,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 96,
+     "spread": 2.965,
+     "ratio": 1.0625
+    }
+   }
+  },
+  "FR": {
+   "name": "France",
+   "signals": {
+    "bgp": {
+     "value": 293346,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 293352.0,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 49433,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 49446,
+     "spread": 139.364,
+     "ratio": 0.9997
+    },
+    "merit-nt": {
+     "value": 215.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 255.7,
+     "spread": 21.349,
+     "ratio": 0.8432
+    }
+   }
+  },
+  "GA": {
+   "name": "Gabon",
+   "signals": {
+    "bgp": {
+     "value": 1267,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1267.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 216,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 245,
+     "spread": 4.448,
+     "ratio": 0.8816
+    },
+    "merit-nt": {
+     "value": 3.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 7.4,
+     "spread": 3.262,
+     "ratio": 0.4595
+    }
+   }
+  },
+  "GB": {
+   "name": "United Kingdom",
+   "signals": {
+    "bgp": {
+     "value": 318626,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 318638.0,
+     "spread": 4.448,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 95646,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 95645,
+     "spread": 131.951,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 876.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 964.7,
+     "spread": 457.53,
+     "ratio": 0.9085
+    }
+   }
+  },
+  "GD": {
+   "name": "Grenada",
+   "signals": {
+    "bgp": {
+     "value": 100,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 100.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 31,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 31,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T05:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "GE": {
+   "name": "Georgia",
+   "signals": {
+    "bgp": {
+     "value": 4986,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 4987.0,
+     "spread": 0.0,
+     "ratio": 0.9998
+    },
+    "ping-slash24": {
+     "value": 1595,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1592,
+     "spread": 4.448,
+     "ratio": 1.0019
+    },
+    "merit-nt": {
+     "value": 7.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 9.4,
+     "spread": 1.483,
+     "ratio": 0.766
+    }
+   }
+  },
+  "GF": {
+   "name": "French Guiana",
+   "signals": {
+    "bgp": {
+     "value": 233,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 233.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 30,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 29,
+     "spread": 1.483,
+     "ratio": 1.0345
+    },
+    "merit-nt": {
+     "value": 1,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.0,
+     "spread": 0.297,
+     "ratio": 1.0
+    }
+   }
+  },
+  "GG": {
+   "name": "Guernsey",
+   "signals": {
+    "bgp": {
+     "value": 254,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 254.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 130,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 129,
+     "spread": 1.483,
+     "ratio": 1.0078
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T08:55:00Z",
+     "baseline": 0.0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "GH": {
+   "name": "Ghana",
+   "signals": {
+    "bgp": {
+     "value": 6003,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 5993.0,
+     "spread": 7.413,
+     "ratio": 1.0017
+    },
+    "ping-slash24": {
+     "value": 532,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 545,
+     "spread": 5.93,
+     "ratio": 0.9761
+    },
+    "merit-nt": {
+     "value": 2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2.8,
+     "spread": 0.89,
+     "ratio": 0.7143
+    }
+   }
+  },
+  "GI": {
+   "name": "Gibraltar",
+   "signals": {
+    "bgp": {
+     "value": 338,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 338.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 136,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 134,
+     "spread": 1.483,
+     "ratio": 1.0149
+    }
+   }
+  },
+  "GL": {
+   "name": "Greenland",
+   "signals": {
+    "bgp": {
+     "value": 177,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 177.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 48,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 46,
+     "spread": 1.483,
+     "ratio": 1.0435
+    }
+   }
+  },
+  "GM": {
+   "name": "Gambia",
+   "signals": {
+    "bgp": {
+     "value": 1074,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1074.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 79,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 78,
+     "spread": 1.483,
+     "ratio": 1.0128
+    },
+    "merit-nt": {
+     "value": 3,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2.0,
+     "spread": 0.89,
+     "ratio": 1.5
+    }
+   }
+  },
+  "GN": {
+   "name": "Guinea",
+   "signals": {
+    "bgp": {
+     "value": 148,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 148.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 55,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 57,
+     "spread": 1.483,
+     "ratio": 0.9649
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "GP": {
+   "name": "Guadeloupe",
+   "signals": {
+    "bgp": {
+     "value": 874,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 874.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 340,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 350,
+     "spread": 7.413,
+     "ratio": 0.9714
+    },
+    "merit-nt": {
+     "value": 0.25,
+     "at": "2026-12-13T08:55:00Z",
+     "baseline": 0.4,
+     "spread": 0.297,
+     "ratio": 0.625
+    }
+   }
+  },
+  "GQ": {
+   "name": "Equatorial Guinea",
+   "signals": {
+    "bgp": {
+     "value": 114,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 114.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 41,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 41,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 1.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.0,
+     "spread": 0.297,
+     "ratio": 1.4
+    }
+   }
+  },
+  "GR": {
+   "name": "Greece",
+   "signals": {
+    "bgp": {
+     "value": 22481,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 22482.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 6969,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 6955,
+     "spread": 22.239,
+     "ratio": 1.002
+    },
+    "merit-nt": {
+     "value": 8.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 8.4,
+     "spread": 1.483,
+     "ratio": 0.9762
+    }
+   }
+  },
+  "GS": {
+   "name": "South Georgia / South Sandwich Isl",
+   "signals": {
+    "bgp": {
+     "value": 11,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 11.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 1,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "GT": {
+   "name": "Guatemala",
+   "signals": {
+    "bgp": {
+     "value": 2801,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2801.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 882,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 888,
+     "spread": 7.413,
+     "ratio": 0.9932
+    },
+    "merit-nt": {
+     "value": 8.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 9.7,
+     "spread": 1.334,
+     "ratio": 0.8454
+    }
+   }
+  },
+  "GU": {
+   "name": "Guam",
+   "signals": {
+    "bgp": {
+     "value": 1031,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1031.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 335,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 337,
+     "spread": 5.93,
+     "ratio": 0.9941
+    },
+    "merit-nt": {
+     "value": 0.25,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.2,
+     "spread": 0.297,
+     "ratio": 1.25
+    }
+   }
+  },
+  "GW": {
+   "name": "Guinea-Bissau",
+   "signals": {
+    "bgp": {
+     "value": 55,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 55.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 18,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 18,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "GY": {
+   "name": "Guyana",
+   "signals": {
+    "bgp": {
+     "value": 301,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 301.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 100,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 97,
+     "spread": 2.965,
+     "ratio": 1.0309
+    },
+    "merit-nt": {
+     "value": 0.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.6,
+     "spread": 0.593,
+     "ratio": 0.375
+    }
+   }
+  },
+  "HK": {
+   "name": "Hong Kong",
+   "signals": {
+    "bgp": {
+     "value": 80854,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 80855.0,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 34667,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 34545,
+     "spread": 130.469,
+     "ratio": 1.0035
+    },
+    "merit-nt": {
+     "value": 393.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 432.4,
+     "spread": 9.044,
+     "ratio": 0.9093
+    }
+   }
+  },
+  "HN": {
+   "name": "Honduras",
+   "signals": {
+    "bgp": {
+     "value": 1901,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1901.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 786,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 788,
+     "spread": 5.93,
+     "ratio": 0.9975
+    },
+    "merit-nt": {
+     "value": 5.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 6.8,
+     "spread": 2.372,
+     "ratio": 0.8529
+    }
+   }
+  },
+  "HR": {
+   "name": "Croatia",
+   "signals": {
+    "bgp": {
+     "value": 9408,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 9408.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 1921,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1919,
+     "spread": 10.378,
+     "ratio": 1.001
+    },
+    "merit-nt": {
+     "value": 13.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 14.4,
+     "spread": 2.076,
+     "ratio": 0.9444
+    }
+   }
+  },
+  "HT": {
+   "name": "Haiti",
+   "signals": {
+    "bgp": {
+     "value": 652,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 652.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 244,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 243,
+     "spread": 4.448,
+     "ratio": 1.0041
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T02:55:00Z",
+     "baseline": 0.1,
+     "spread": 0.148,
+     "ratio": 0.0
+    }
+   }
+  },
+  "HU": {
+   "name": "Hungary",
+   "signals": {
+    "bgp": {
+     "value": 23274,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 23274.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 10700,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 10706,
+     "spread": 29.652,
+     "ratio": 0.9994
+    },
+    "merit-nt": {
+     "value": 0.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.0,
+     "spread": 0.593,
+     "ratio": 0.6
+    }
+   }
+  },
+  "ID": {
+   "name": "Indonesia",
+   "signals": {
+    "bgp": {
+     "value": 51520,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 51516.0,
+     "spread": 4.448,
+     "ratio": 1.0001
+    },
+    "ping-slash24": {
+     "value": 18817,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 18836,
+     "spread": 37.065,
+     "ratio": 0.999
+    },
+    "merit-nt": {
+     "value": 105.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 98.6,
+     "spread": 15.419,
+     "ratio": 1.073
+    }
+   }
+  },
+  "IE": {
+   "name": "Ireland",
+   "signals": {
+    "bgp": {
+     "value": 62955,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 62960.0,
+     "spread": 0.0,
+     "ratio": 0.9999
+    },
+    "ping-slash24": {
+     "value": 21392,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 21295,
+     "spread": 108.23,
+     "ratio": 1.0046
+    },
+    "merit-nt": {
+     "value": 6.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 6.4,
+     "spread": 0.89,
+     "ratio": 1.0312
+    }
+   }
+  },
+  "IL": {
+   "name": "Israel",
+   "signals": {
+    "bgp": {
+     "value": 32631,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 32640.0,
+     "spread": 1.483,
+     "ratio": 0.9997
+    },
+    "ping-slash24": {
+     "value": 4590,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 4643,
+     "spread": 34.1,
+     "ratio": 0.9886
+    },
+    "merit-nt": {
+     "value": 29,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 28.9,
+     "spread": 3.41,
+     "ratio": 1.0035
+    }
+   }
+  },
+  "IM": {
+   "name": "Isle Of Man",
+   "signals": {
+    "bgp": {
+     "value": 451,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 451.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 250,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 254,
+     "spread": 2.965,
+     "ratio": 0.9843
+    }
+   }
+  },
+  "IN": {
+   "name": "India",
+   "signals": {
+    "bgp": {
+     "value": 153702,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 153717.0,
+     "spread": 19.274,
+     "ratio": 0.9999
+    },
+    "ping-slash24": {
+     "value": 49958,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 49727,
+     "spread": 287.624,
+     "ratio": 1.0046
+    },
+    "merit-nt": {
+     "value": 106.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 110.9,
+     "spread": 41.068,
+     "ratio": 0.963
+    }
+   }
+  },
+  "IO": {
+   "name": "British Indian Ocean Territory",
+   "signals": {
+    "bgp": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "IQ": {
+   "name": "Iraq",
+   "signals": {
+    "bgp": {
+     "value": 3140,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3139.0,
+     "spread": 0.0,
+     "ratio": 1.0003
+    },
+    "ping-slash24": {
+     "value": 850,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 835,
+     "spread": 7.413,
+     "ratio": 1.018
+    },
+    "merit-nt": {
+     "value": 8.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 6.4,
+     "spread": 3.41,
+     "ratio": 1.2812
+    }
+   }
+  },
+  "IR": {
+   "name": "Iran (Islamic Republic Of)",
+   "signals": {
+    "bgp": {
+     "value": 41504,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 41501.0,
+     "spread": 2.965,
+     "ratio": 1.0001
+    },
+    "ping-slash24": {
+     "value": 11182,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 11367,
+     "spread": 179.395,
+     "ratio": 0.9837
+    },
+    "merit-nt": {
+     "value": 36,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 28.8,
+     "spread": 6.672,
+     "ratio": 1.25
+    }
+   }
+  },
+  "IS": {
+   "name": "Iceland",
+   "signals": {
+    "bgp": {
+     "value": 3461,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3461.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 790,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 785,
+     "spread": 10.378,
+     "ratio": 1.0064
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.2,
+     "spread": 0.297,
+     "ratio": 0.0
+    }
+   }
+  },
+  "IT": {
+   "name": "Italy",
+   "signals": {
+    "bgp": {
+     "value": 215061,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 215062.0,
+     "spread": 5.93,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 62845,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 62842,
+     "spread": 94.886,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 60.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 56.6,
+     "spread": 5.041,
+     "ratio": 1.0707
+    }
+   }
+  },
+  "JE": {
+   "name": "Jersey",
+   "signals": {
+    "bgp": {
+     "value": 416,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 416.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 267,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 261,
+     "spread": 4.448,
+     "ratio": 1.023
+    },
+    "merit-nt": {
+     "value": 1.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.2,
+     "spread": 0.297,
+     "ratio": 1.0
+    }
+   }
+  },
+  "JM": {
+   "name": "Jamaica",
+   "signals": {
+    "bgp": {
+     "value": 1217,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1217.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 765,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 771,
+     "spread": 2.965,
+     "ratio": 0.9922
+    },
+    "merit-nt": {
+     "value": 1.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2.4,
+     "spread": 0.593,
+     "ratio": 0.75
+    }
+   }
+  },
+  "JO": {
+   "name": "Jordan",
+   "signals": {
+    "bgp": {
+     "value": 2551,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2551.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 888,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 894,
+     "spread": 7.413,
+     "ratio": 0.9933
+    },
+    "merit-nt": {
+     "value": 2.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.6,
+     "spread": 0.741,
+     "ratio": 1.5
+    }
+   }
+  },
+  "JP": {
+   "name": "Japan",
+   "signals": {
+    "bgp": {
+     "value": 675784,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 675767.0,
+     "spread": 5.189,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 120879,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 120609,
+     "spread": 314.311,
+     "ratio": 1.0022
+    },
+    "merit-nt": {
+     "value": 545.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 548.4,
+     "spread": 4.744,
+     "ratio": 0.9949
+    }
+   }
+  },
+  "KE": {
+   "name": "Kenya",
+   "signals": {
+    "bgp": {
+     "value": 19146,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 19148.0,
+     "spread": 0.0,
+     "ratio": 0.9999
+    },
+    "ping-slash24": {
+     "value": 2470,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 2477,
+     "spread": 16.309,
+     "ratio": 0.9972
+    },
+    "merit-nt": {
+     "value": 94,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 87.2,
+     "spread": 36.027,
+     "ratio": 1.078
+    }
+   }
+  },
+  "KG": {
+   "name": "Kyrgyzstan",
+   "signals": {
+    "bgp": {
+     "value": 1127,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1127.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 342,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 343,
+     "spread": 4.448,
+     "ratio": 0.9971
+    },
+    "merit-nt": {
+     "value": 10.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 6.8,
+     "spread": 2.076,
+     "ratio": 1.5588
+    }
+   }
+  },
+  "KH": {
+   "name": "Cambodia",
+   "signals": {
+    "bgp": {
+     "value": 1775,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1775.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 832,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 835,
+     "spread": 7.413,
+     "ratio": 0.9964
+    },
+    "merit-nt": {
+     "value": 7,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 7.8,
+     "spread": 1.483,
+     "ratio": 0.8974
+    }
+   }
+  },
+  "KI": {
+   "name": "Kiribati",
+   "signals": {
+    "bgp": {
+     "value": 49,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 49.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 15,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 15,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "KM": {
+   "name": "Comoros",
+   "signals": {
+    "bgp": {
+     "value": 55,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 55.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 19,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 20,
+     "spread": 0.0,
+     "ratio": 0.95
+    }
+   }
+  },
+  "KN": {
+   "name": "Saint Kitts And Nevis",
+   "signals": {
+    "bgp": {
+     "value": 132,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 132.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 57,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 60,
+     "spread": 1.483,
+     "ratio": 0.95
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T03:55:00Z",
+     "baseline": 0.2,
+     "spread": 0.297,
+     "ratio": 0.0
+    }
+   }
+  },
+  "KP": {
+   "name": "North Korea",
+   "signals": {
+    "bgp": {
+     "value": 19,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 19.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 1,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "KR": {
+   "name": "South Korea",
+   "signals": {
+    "bgp": {
+     "value": 433833,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 433833.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 268163,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 267863,
+     "spread": 515.945,
+     "ratio": 1.0011
+    },
+    "merit-nt": {
+     "value": 187.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 180.6,
+     "spread": 7.413,
+     "ratio": 1.0399
+    }
+   }
+  },
+  "KW": {
+   "name": "Kuwait",
+   "signals": {
+    "bgp": {
+     "value": 6718,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 6718.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 859,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 857,
+     "spread": 10.378,
+     "ratio": 1.0023
+    },
+    "merit-nt": {
+     "value": 1.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.6,
+     "spread": 0.593,
+     "ratio": 1.125
+    }
+   }
+  },
+  "KY": {
+   "name": "Cayman Islands",
+   "signals": {
+    "bgp": {
+     "value": 266,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 266.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 179,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 180,
+     "spread": 2.965,
+     "ratio": 0.9944
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T07:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "KZ": {
+   "name": "Kazakhstan",
+   "signals": {
+    "bgp": {
+     "value": 12521,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 12520.0,
+     "spread": 0.0,
+     "ratio": 1.0001
+    },
+    "ping-slash24": {
+     "value": 7121,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 7129,
+     "spread": 14.826,
+     "ratio": 0.9989
+    },
+    "merit-nt": {
+     "value": 40,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 36.2,
+     "spread": 8.599,
+     "ratio": 1.105
+    }
+   }
+  },
+  "LA": {
+   "name": "Lao Peoples Democratic Republic",
+   "signals": {
+    "bgp": {
+     "value": 367,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 367.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 141,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 141,
+     "spread": 2.965,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 0.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.8,
+     "spread": 0.297,
+     "ratio": 1.0
+    }
+   }
+  },
+  "LB": {
+   "name": "Lebanon",
+   "signals": {
+    "bgp": {
+     "value": 2204,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2209.0,
+     "spread": 0.0,
+     "ratio": 0.9977
+    },
+    "ping-slash24": {
+     "value": 622,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 620,
+     "spread": 5.93,
+     "ratio": 1.0032
+    },
+    "merit-nt": {
+     "value": 8.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 4.5,
+     "spread": 2.52,
+     "ratio": 1.9556
+    }
+   }
+  },
+  "LC": {
+   "name": "Saint Lucia",
+   "signals": {
+    "bgp": {
+     "value": 77,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 77.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 24,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 26,
+     "spread": 1.483,
+     "ratio": 0.9231
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-12T15:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "LI": {
+   "name": "Liechtenstein",
+   "signals": {
+    "bgp": {
+     "value": 438,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 438.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 182,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 181,
+     "spread": 2.965,
+     "ratio": 1.0055
+    }
+   }
+  },
+  "LK": {
+   "name": "Sri Lanka",
+   "signals": {
+    "bgp": {
+     "value": 2256,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2256.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 559,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 561,
+     "spread": 5.93,
+     "ratio": 0.9964
+    },
+    "merit-nt": {
+     "value": 1.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.8,
+     "spread": 1.186,
+     "ratio": 0.8889
+    }
+   }
+  },
+  "LR": {
+   "name": "Liberia",
+   "signals": {
+    "bgp": {
+     "value": 177,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 177.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 45,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 49,
+     "spread": 1.483,
+     "ratio": 0.9184
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T08:55:00Z",
+     "baseline": 0.0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "LS": {
+   "name": "Lesotho",
+   "signals": {
+    "bgp": {
+     "value": 526,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 526.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 54,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 53,
+     "spread": 1.483,
+     "ratio": 1.0189
+    },
+    "merit-nt": {
+     "value": 1,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.2,
+     "spread": 0.297,
+     "ratio": 0.8333
+    }
+   }
+  },
+  "LT": {
+   "name": "Lithuania",
+   "signals": {
+    "bgp": {
+     "value": 10608,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 10611.0,
+     "spread": 0.0,
+     "ratio": 0.9997
+    },
+    "ping-slash24": {
+     "value": 4605,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 4598,
+     "spread": 22.239,
+     "ratio": 1.0015
+    },
+    "merit-nt": {
+     "value": 4.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3.4,
+     "spread": 1.186,
+     "ratio": 1.2353
+    }
+   }
+  },
+  "LU": {
+   "name": "Luxembourg",
+   "signals": {
+    "bgp": {
+     "value": 4902,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 4902.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 982,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 984,
+     "spread": 8.896,
+     "ratio": 0.998
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.4,
+     "spread": 0.297,
+     "ratio": 0.0
+    }
+   }
+  },
+  "LV": {
+   "name": "Latvia",
+   "signals": {
+    "bgp": {
+     "value": 7359,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 7359.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 4123,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 4114,
+     "spread": 14.826,
+     "ratio": 1.0022
+    },
+    "merit-nt": {
+     "value": 9.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 11.0,
+     "spread": 2.965,
+     "ratio": 0.8727
+    }
+   }
+  },
+  "LY": {
+   "name": "Libyan Arab Jamahiriya",
+   "signals": {
+    "bgp": {
+     "value": 1808,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1808.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 275,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 277,
+     "spread": 4.448,
+     "ratio": 0.9928
+    },
+    "merit-nt": {
+     "value": 3.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3.6,
+     "spread": 1.186,
+     "ratio": 0.9444
+    }
+   }
+  },
+  "MA": {
+   "name": "Morocco",
+   "signals": {
+    "bgp": {
+     "value": 48020,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 48020.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 9399,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 9417,
+     "spread": 14.826,
+     "ratio": 0.9981
+    },
+    "merit-nt": {
+     "value": 100.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 112.2,
+     "spread": 17.346,
+     "ratio": 0.8948
+    }
+   }
+  },
+  "MC": {
+   "name": "Monaco",
+   "signals": {
+    "bgp": {
+     "value": 307,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 307.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 168,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 167,
+     "spread": 1.483,
+     "ratio": 1.006
+    }
+   }
+  },
+  "MD": {
+   "name": "Moldova",
+   "signals": {
+    "bgp": {
+     "value": 4770,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 4770.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 3095,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 3087,
+     "spread": 16.309,
+     "ratio": 1.0026
+    },
+    "merit-nt": {
+     "value": 13.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 13.0,
+     "spread": 5.634,
+     "ratio": 1.0154
+    }
+   }
+  },
+  "ME": {
+   "name": "Montenegro",
+   "signals": {
+    "bgp": {
+     "value": 804,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 804.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 327,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 335,
+     "spread": 5.93,
+     "ratio": 0.9761
+    },
+    "merit-nt": {
+     "value": 1,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.6,
+     "spread": 0.297,
+     "ratio": 1.6667
+    }
+   }
+  },
+  "MF": {
+   "name": "Saint Martin",
+   "signals": {
+    "bgp": {
+     "value": 157,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 157.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 47,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 46,
+     "spread": 1.483,
+     "ratio": 1.0217
+    },
+    "merit-nt": {
+     "value": 1,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.8,
+     "spread": 0.297,
+     "ratio": 1.25
+    }
+   }
+  },
+  "MG": {
+   "name": "Madagascar",
+   "signals": {
+    "bgp": {
+     "value": 2597,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2597.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 275,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 275,
+     "spread": 2.965,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 3.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.6,
+     "spread": 0.593,
+     "ratio": 2.0
+    }
+   }
+  },
+  "MH": {
+   "name": "Marshall Islands",
+   "signals": {
+    "bgp": {
+     "value": 44,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 44.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 16,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 16,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "MK": {
+   "name": "Macedonia",
+   "signals": {
+    "bgp": {
+     "value": 2713,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2713.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 1328,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1315,
+     "spread": 13.343,
+     "ratio": 1.0099
+    },
+    "merit-nt": {
+     "value": 1,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.0,
+     "spread": 0.89,
+     "ratio": 1.0
+    }
+   }
+  },
+  "ML": {
+   "name": "Mali",
+   "signals": {
+    "bgp": {
+     "value": 347,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 347.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 171,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 171,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 0.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.4,
+     "spread": 0.297,
+     "ratio": 1.0
+    }
+   }
+  },
+  "MM": {
+   "name": "Myanmar",
+   "signals": {
+    "bgp": {
+     "value": 902,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 902.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 330,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 329,
+     "spread": 4.448,
+     "ratio": 1.003
+    },
+    "merit-nt": {
+     "value": 125,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 104.9,
+     "spread": 30.542,
+     "ratio": 1.1916
+    }
+   }
+  },
+  "MN": {
+   "name": "Mongolia",
+   "signals": {
+    "bgp": {
+     "value": 716,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 716.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 315,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 313,
+     "spread": 2.965,
+     "ratio": 1.0064
+    },
+    "merit-nt": {
+     "value": 1.75,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2.0,
+     "spread": 1.186,
+     "ratio": 0.875
+    }
+   }
+  },
+  "MO": {
+   "name": "Macau",
+   "signals": {
+    "bgp": {
+     "value": 1473,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1473.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 842,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 826,
+     "spread": 10.378,
+     "ratio": 1.0194
+    },
+    "merit-nt": {
+     "value": 3.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3.2,
+     "spread": 0.593,
+     "ratio": 1.0625
+    }
+   }
+  },
+  "MP": {
+   "name": "Northern Mariana Islands",
+   "signals": {
+    "bgp": {
+     "value": 25,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 25.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 3,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 3,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "MQ": {
+   "name": "Martinique",
+   "signals": {
+    "bgp": {
+     "value": 1039,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1039.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 375,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 370,
+     "spread": 4.448,
+     "ratio": 1.0135
+    },
+    "merit-nt": {
+     "value": 0.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.4,
+     "spread": 0.593,
+     "ratio": 0.5714
+    }
+   }
+  },
+  "MR": {
+   "name": "Mauritania",
+   "signals": {
+    "bgp": {
+     "value": 210,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 210.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 65,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 64,
+     "spread": 1.483,
+     "ratio": 1.0156
+    },
+    "merit-nt": {
+     "value": 1.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2.0,
+     "spread": 0.593,
+     "ratio": 0.7
+    }
+   }
+  },
+  "MS": {
+   "name": "Montserrat",
+   "signals": {
+    "bgp": {
+     "value": 29,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 29.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 6,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 6,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "MT": {
+   "name": "Malta",
+   "signals": {
+    "bgp": {
+     "value": 2543,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2543.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 751,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 743,
+     "spread": 7.413,
+     "ratio": 1.0108
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T03:55:00Z",
+     "baseline": 0.0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "MU": {
+   "name": "Mauritius",
+   "signals": {
+    "bgp": {
+     "value": 8922,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 8922.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 1265,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1270,
+     "spread": 7.413,
+     "ratio": 0.9961
+    },
+    "merit-nt": {
+     "value": 5.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 6.2,
+     "spread": 0.89,
+     "ratio": 0.8387
+    }
+   }
+  },
+  "MV": {
+   "name": "Maldives",
+   "signals": {
+    "bgp": {
+     "value": 388,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 388.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 143,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 144,
+     "spread": 1.483,
+     "ratio": 0.9931
+    },
+    "merit-nt": {
+     "value": 1.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.6,
+     "spread": 0.593,
+     "ratio": 0.75
+    }
+   }
+  },
+  "MW": {
+   "name": "Malawi",
+   "signals": {
+    "bgp": {
+     "value": 951,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 951.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 107,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 111,
+     "spread": 2.965,
+     "ratio": 0.964
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "MX": {
+   "name": "Mexico",
+   "signals": {
+    "bgp": {
+     "value": 96583,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 96590.0,
+     "spread": 4.448,
+     "ratio": 0.9999
+    },
+    "ping-slash24": {
+     "value": 47310,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 47295,
+     "spread": 40.03,
+     "ratio": 1.0003
+    },
+    "merit-nt": {
+     "value": 256.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 260.2,
+     "spread": 16.605,
+     "ratio": 0.9854
+    }
+   }
+  },
+  "MY": {
+   "name": "Malaysia",
+   "signals": {
+    "bgp": {
+     "value": 26798,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 26798.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 7247,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 7283,
+     "spread": 252.042,
+     "ratio": 0.9951
+    },
+    "merit-nt": {
+     "value": 478.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 473.0,
+     "spread": 7.858,
+     "ratio": 1.011
+    }
+   }
+  },
+  "MZ": {
+   "name": "Mozambique",
+   "signals": {
+    "bgp": {
+     "value": 1884,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1884.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 496,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 490,
+     "spread": 5.93,
+     "ratio": 1.0122
+    },
+    "merit-nt": {
+     "value": 2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.4,
+     "spread": 0.593,
+     "ratio": 1.4286
+    }
+   }
+  },
+  "NA": {
+   "name": "Namibia",
+   "signals": {
+    "bgp": {
+     "value": 1648,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1648.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 440,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 443,
+     "spread": 2.965,
+     "ratio": 0.9932
+    }
+   }
+  },
+  "NC": {
+   "name": "New Caledonia",
+   "signals": {
+    "bgp": {
+     "value": 583,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 583.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 320,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 319,
+     "spread": 2.965,
+     "ratio": 1.0031
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "NE": {
+   "name": "Niger",
+   "signals": {
+    "bgp": {
+     "value": 192,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 192.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 44,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 49,
+     "spread": 1.483,
+     "ratio": 0.898
+    },
+    "merit-nt": {
+     "value": 1,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.2,
+     "spread": 0.593,
+     "ratio": 0.8333
+    }
+   }
+  },
+  "NF": {
+   "name": "Norfolk Island",
+   "signals": {
+    "bgp": {
+     "value": 28,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 28.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 7,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 7,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "NG": {
+   "name": "Nigeria",
+   "signals": {
+    "bgp": {
+     "value": 9904,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 9908.0,
+     "spread": 81.543,
+     "ratio": 0.9996
+    },
+    "ping-slash24": {
+     "value": 1609,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1635,
+     "spread": 32.617,
+     "ratio": 0.9841
+    },
+    "merit-nt": {
+     "value": 62.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 55.8,
+     "spread": 20.312,
+     "ratio": 1.1254
+    }
+   }
+  },
+  "NI": {
+   "name": "Nicaragua",
+   "signals": {
+    "bgp": {
+     "value": 1498,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1498.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 320,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 326,
+     "spread": 2.965,
+     "ratio": 0.9816
+    },
+    "merit-nt": {
+     "value": 0.75,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.225,
+     "spread": 0.63,
+     "ratio": 0.6122
+    }
+   }
+  },
+  "NL": {
+   "name": "Netherlands",
+   "signals": {
+    "bgp": {
+     "value": 185505,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 185508.5,
+     "spread": 5.189,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 66225,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 66152,
+     "spread": 84.508,
+     "ratio": 1.0011
+    },
+    "merit-nt": {
+     "value": 68.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 72.69999999999999,
+     "spread": 10.23,
+     "ratio": 0.9464
+    }
+   }
+  },
+  "NO": {
+   "name": "Norway",
+   "signals": {
+    "bgp": {
+     "value": 59293,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 59293.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 9744,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 9723,
+     "spread": 37.065,
+     "ratio": 1.0022
+    },
+    "merit-nt": {
+     "value": 1.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.6,
+     "spread": 0.593,
+     "ratio": 1.0
+    }
+   }
+  },
+  "NP": {
+   "name": "Nepal",
+   "signals": {
+    "bgp": {
+     "value": 2425,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2425.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 850,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 850,
+     "spread": 5.93,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 26.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 33.4,
+     "spread": 3.855,
+     "ratio": 0.7844
+    }
+   }
+  },
+  "NR": {
+   "name": "Nauru",
+   "signals": {
+    "bgp": {
+     "value": 65,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 65.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 13,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 13,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "NU": {
+   "name": "Niue",
+   "signals": {
+    "bgp": {
+     "value": 29,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 29.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 7,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 7,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "NZ": {
+   "name": "New Zealand",
+   "signals": {
+    "bgp": {
+     "value": 20227,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 20227.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 3571,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 3578,
+     "spread": 17.791,
+     "ratio": 0.998
+    },
+    "merit-nt": {
+     "value": 2.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 4.2,
+     "spread": 1.186,
+     "ratio": 0.5714
+    }
+   }
+  },
+  "OM": {
+   "name": "Oman",
+   "signals": {
+    "bgp": {
+     "value": 3988,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3988.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 1683,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1682,
+     "spread": 4.448,
+     "ratio": 1.0006
+    },
+    "merit-nt": {
+     "value": 19.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 14.3,
+     "spread": 2.224,
+     "ratio": 1.3706
+    }
+   }
+  },
+  "PA": {
+   "name": "Panama",
+   "signals": {
+    "bgp": {
+     "value": 6984,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 6984.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 1975,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 2003,
+     "spread": 19.274,
+     "ratio": 0.986
+    },
+    "merit-nt": {
+     "value": 6.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 9.2,
+     "spread": 2.076,
+     "ratio": 0.6957
+    }
+   }
+  },
+  "PE": {
+   "name": "Peru",
+   "signals": {
+    "bgp": {
+     "value": 13983,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 13984.0,
+     "spread": 0.0,
+     "ratio": 0.9999
+    },
+    "ping-slash24": {
+     "value": 3081,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 3085,
+     "spread": 11.861,
+     "ratio": 0.9987
+    },
+    "merit-nt": {
+     "value": 5.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 10.9,
+     "spread": 2.224,
+     "ratio": 0.5321
+    }
+   }
+  },
+  "PF": {
+   "name": "French Polynesia",
+   "signals": {
+    "bgp": {
+     "value": 328,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 328.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 219,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 221,
+     "spread": 1.483,
+     "ratio": 0.991
+    }
+   }
+  },
+  "PG": {
+   "name": "Papua New Guinea",
+   "signals": {
+    "bgp": {
+     "value": 306,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 306.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 110,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 114,
+     "spread": 2.965,
+     "ratio": 0.9649
+    },
+    "merit-nt": {
+     "value": 1,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.4,
+     "spread": 0.519,
+     "ratio": 2.5
+    }
+   }
+  },
+  "PH": {
+   "name": "Philippines",
+   "signals": {
+    "bgp": {
+     "value": 26718,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 26718.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 7516,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 7486,
+     "spread": 16.309,
+     "ratio": 1.004
+    },
+    "merit-nt": {
+     "value": 82,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 63.3,
+     "spread": 30.838,
+     "ratio": 1.2954
+    }
+   }
+  },
+  "PK": {
+   "name": "Pakistan",
+   "signals": {
+    "bgp": {
+     "value": 20920,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 20920.0,
+     "spread": 2.965,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 6385,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 6382,
+     "spread": 62.269,
+     "ratio": 1.0005
+    },
+    "merit-nt": {
+     "value": 564.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 543.1,
+     "spread": 32.024,
+     "ratio": 1.04
+    }
+   }
+  },
+  "PL": {
+   "name": "Poland",
+   "signals": {
+    "bgp": {
+     "value": 77993,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 77991.5,
+     "spread": 6.672,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 27717,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 27681,
+     "spread": 80.06,
+     "ratio": 1.0013
+    },
+    "merit-nt": {
+     "value": 8.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 8.2,
+     "spread": 2.076,
+     "ratio": 1.0488
+    }
+   }
+  },
+  "PM": {
+   "name": "St. Pierre And Miquelon",
+   "signals": {
+    "bgp": {
+     "value": 55,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 55.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 21,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 21,
+     "spread": 1.483,
+     "ratio": 1.0
+    }
+   }
+  },
+  "PR": {
+   "name": "Puerto Rico",
+   "signals": {
+    "bgp": {
+     "value": 4501,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 4502.0,
+     "spread": 0.0,
+     "ratio": 0.9998
+    },
+    "ping-slash24": {
+     "value": 1205,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1202,
+     "spread": 8.896,
+     "ratio": 1.0025
+    },
+    "merit-nt": {
+     "value": 4.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3.2,
+     "spread": 0.593,
+     "ratio": 1.5
+    }
+   }
+  },
+  "PS": {
+   "name": "Palestinian Territories",
+   "signals": {
+    "bgp": {
+     "value": 3110,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3111.0,
+     "spread": 0.0,
+     "ratio": 0.9997
+    },
+    "ping-slash24": {
+     "value": 1442,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1443,
+     "spread": 10.378,
+     "ratio": 0.9993
+    },
+    "merit-nt": {
+     "value": 17.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 21.6,
+     "spread": 2.669,
+     "ratio": 0.8056
+    }
+   }
+  },
+  "PT": {
+   "name": "Portugal",
+   "signals": {
+    "bgp": {
+     "value": 26872,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 26873.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 9807,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 9797,
+     "spread": 34.1,
+     "ratio": 1.001
+    },
+    "merit-nt": {
+     "value": 44,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 38.7,
+     "spread": 3.706,
+     "ratio": 1.137
+    }
+   }
+  },
+  "PW": {
+   "name": "Palau",
+   "signals": {
+    "bgp": {
+     "value": 53,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 53.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 20,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 20,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "PY": {
+   "name": "Paraguay",
+   "signals": {
+    "bgp": {
+     "value": 4611,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 4611.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 1498,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1427,
+     "spread": 81.543,
+     "ratio": 1.0498
+    },
+    "merit-nt": {
+     "value": 15.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 16.4,
+     "spread": 2.076,
+     "ratio": 0.9634
+    }
+   }
+  },
+  "QA": {
+   "name": "Qatar",
+   "signals": {
+    "bgp": {
+     "value": 5287,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 5287.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 1474,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 1479,
+     "spread": 8.896,
+     "ratio": 0.9966
+    },
+    "merit-nt": {
+     "value": 11.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 11.0,
+     "spread": 2.076,
+     "ratio": 1.0545
+    }
+   }
+  },
+  "RE": {
+   "name": "Reunion",
+   "signals": {
+    "bgp": {
+     "value": 2467,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2467.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 667,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 679,
+     "spread": 7.413,
+     "ratio": 0.9823
+    },
+    "merit-nt": {
+     "value": 10.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 10.0,
+     "spread": 1.186,
+     "ratio": 1.06
+    }
+   }
+  },
+  "RO": {
+   "name": "Romania",
+   "signals": {
+    "bgp": {
+     "value": 27494,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 27495.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 10512,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 10543,
+     "spread": 28.169,
+     "ratio": 0.9971
+    },
+    "merit-nt": {
+     "value": 7.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 12.8,
+     "spread": 2.669,
+     "ratio": 0.6094
+    }
+   }
+  },
+  "RS": {
+   "name": "Serbia",
+   "signals": {
+    "bgp": {
+     "value": 9127,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 9128.0,
+     "spread": 0.0,
+     "ratio": 0.9999
+    },
+    "ping-slash24": {
+     "value": 2672,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 2686,
+     "spread": 11.861,
+     "ratio": 0.9948
+    },
+    "merit-nt": {
+     "value": 6.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 7.0,
+     "spread": 1.483,
+     "ratio": 0.9429
+    }
+   }
+  },
+  "RU": {
+   "name": "Russian Federation",
+   "signals": {
+    "bgp": {
+     "value": 170994,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 171006.0,
+     "spread": 3.706,
+     "ratio": 0.9999
+    },
+    "ping-slash24": {
+     "value": 92195,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 91887,
+     "spread": 373.615,
+     "ratio": 1.0034
+    },
+    "merit-nt": {
+     "value": 68.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 68.69999999999999,
+     "spread": 3.41,
+     "ratio": 0.9927
+    }
+   }
+  },
+  "RW": {
+   "name": "Rwanda",
+   "signals": {
+    "bgp": {
+     "value": 1175,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1175.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 320,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 316,
+     "spread": 4.448,
+     "ratio": 1.0127
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.2,
+     "spread": 0.297,
+     "ratio": 0.0
+    }
+   }
+  },
+  "SA": {
+   "name": "Saudi Arabia",
+   "signals": {
+    "bgp": {
+     "value": 57506,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 57503.0,
+     "spread": 0.0,
+     "ratio": 1.0001
+    },
+    "ping-slash24": {
+     "value": 7194,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 7181,
+     "spread": 17.791,
+     "ratio": 1.0018
+    }
+   }
+  },
+  "SB": {
+   "name": "Solomon Islands",
+   "signals": {
+    "bgp": {
+     "value": 97,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 97.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 31,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 29,
+     "spread": 1.483,
+     "ratio": 1.069
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "SC": {
+   "name": "Seychelles",
+   "signals": {
+    "bgp": {
+     "value": 517,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 517.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 94,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 94,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "SD": {
+   "name": "Sudan",
+   "signals": {
+    "bgp": {
+     "value": 3113,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3113.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 117,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 116,
+     "spread": 1.483,
+     "ratio": 1.0086
+    },
+    "merit-nt": {
+     "value": 1.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.0,
+     "spread": 0.297,
+     "ratio": 1.2
+    }
+   }
+  },
+  "SE": {
+   "name": "Sweden",
+   "signals": {
+    "bgp": {
+     "value": 108553,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 108556.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 26993,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 27079,
+     "spread": 117.125,
+     "ratio": 0.9968
+    },
+    "merit-nt": {
+     "value": 1.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2.4,
+     "spread": 0.89,
+     "ratio": 0.75
+    }
+   }
+  },
+  "SG": {
+   "name": "Singapore",
+   "signals": {
+    "bgp": {
+     "value": 73696,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 73695.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 24678,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 24695,
+     "spread": 57.821,
+     "ratio": 0.9993
+    },
+    "merit-nt": {
+     "value": 57.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 63.9,
+     "spread": 5.486,
+     "ratio": 0.8983
+    }
+   }
+  },
+  "SH": {
+   "name": "Saint Helena, Ascension and Tristan da Cunha",
+   "signals": {
+    "bgp": {
+     "value": 12,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 12.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 2,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 2,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "SI": {
+   "name": "Slovenia",
+   "signals": {
+    "bgp": {
+     "value": 10274,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 10274.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 3672,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 3686,
+     "spread": 22.239,
+     "ratio": 0.9962
+    },
+    "merit-nt": {
+     "value": 1,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2.0,
+     "spread": 0.89,
+     "ratio": 0.5
+    }
+   }
+  },
+  "SK": {
+   "name": "Slovakia (Slovak Republic)",
+   "signals": {
+    "bgp": {
+     "value": 11169,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 11169.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 4755,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 4737,
+     "spread": 20.756,
+     "ratio": 1.0038
+    },
+    "merit-nt": {
+     "value": 1.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.6,
+     "spread": 0.593,
+     "ratio": 0.875
+    }
+   }
+  },
+  "SL": {
+   "name": "Sierra Leone",
+   "signals": {
+    "bgp": {
+     "value": 304,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 304.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 55,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 53,
+     "spread": 1.483,
+     "ratio": 1.0377
+    },
+    "merit-nt": {
+     "value": 0.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.2,
+     "spread": 0.297,
+     "ratio": 0.3333
+    }
+   }
+  },
+  "SM": {
+   "name": "San Marino",
+   "signals": {
+    "bgp": {
+     "value": 159,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 159.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 65,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 64,
+     "spread": 1.483,
+     "ratio": 1.0156
+    }
+   }
+  },
+  "SN": {
+   "name": "Senegal",
+   "signals": {
+    "bgp": {
+     "value": 1629,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1629.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 911,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 918,
+     "spread": 4.448,
+     "ratio": 0.9924
+    },
+    "merit-nt": {
+     "value": 7.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 14.6,
+     "spread": 4.151,
+     "ratio": 0.5205
+    }
+   }
+  },
+  "SO": {
+   "name": "Somalia",
+   "signals": {
+    "bgp": {
+     "value": 197,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 197.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 65,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 65,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 0.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.45,
+     "spread": 0.482,
+     "ratio": 1.7778
+    }
+   }
+  },
+  "SR": {
+   "name": "Suriname",
+   "signals": {
+    "bgp": {
+     "value": 356,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 356.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 25,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 25,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.2,
+     "spread": 0.297,
+     "ratio": 0.0
+    }
+   }
+  },
+  "SS": {
+   "name": "South Sudan",
+   "signals": {
+    "bgp": {
+     "value": 108,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 108.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 52,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 51,
+     "spread": 1.483,
+     "ratio": 1.0196
+    }
+   }
+  },
+  "ST": {
+   "name": "Sao Tome And Principe",
+   "signals": {
+    "bgp": {
+     "value": 83,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 83.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 36,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 36,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.4,
+     "spread": 0.297,
+     "ratio": 0.0
+    }
+   }
+  },
+  "SV": {
+   "name": "El Salvador",
+   "signals": {
+    "bgp": {
+     "value": 2285,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2285.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 575,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 594,
+     "spread": 7.413,
+     "ratio": 0.968
+    },
+    "merit-nt": {
+     "value": 4.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 8.6,
+     "spread": 1.779,
+     "ratio": 0.5581
+    }
+   }
+  },
+  "SX": {
+   "name": "Sint Maarten",
+   "signals": {
+    "bgp": {
+     "value": 119,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 119.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 59,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 60,
+     "spread": 1.483,
+     "ratio": 0.9833
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T00:55:00Z",
+     "baseline": 0.4,
+     "spread": 0.297,
+     "ratio": 0.0
+    }
+   }
+  },
+  "SY": {
+   "name": "Syrian Arab Republic",
+   "signals": {
+    "bgp": {
+     "value": 4653,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 4673.0,
+     "spread": 0.0,
+     "ratio": 0.9957
+    },
+    "ping-slash24": {
+     "value": 595,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 595,
+     "spread": 13.343,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 7.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 5.4,
+     "spread": 1.483,
+     "ratio": 1.3333
+    }
+   }
+  },
+  "SZ": {
+   "name": "Swaziland",
+   "signals": {
+    "bgp": {
+     "value": 260,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 260.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 104,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 100,
+     "spread": 2.965,
+     "ratio": 1.04
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "TC": {
+   "name": "Turks And Caicos Islands",
+   "signals": {
+    "bgp": {
+     "value": 90,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 90.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 41,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 41,
+     "spread": 1.483,
+     "ratio": 1.0
+    }
+   }
+  },
+  "TD": {
+   "name": "Chad",
+   "signals": {
+    "bgp": {
+     "value": 85,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 85.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 35,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 36,
+     "spread": 1.483,
+     "ratio": 0.9722
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.2,
+     "spread": 0.297,
+     "ratio": 0.0
+    }
+   }
+  },
+  "TG": {
+   "name": "Togo",
+   "signals": {
+    "bgp": {
+     "value": 1095,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1095.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 139,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 137,
+     "spread": 1.483,
+     "ratio": 1.0146
+    },
+    "merit-nt": {
+     "value": 9.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 9.8,
+     "spread": 1.483,
+     "ratio": 0.9592
+    }
+   }
+  },
+  "TH": {
+   "name": "Thailand",
+   "signals": {
+    "bgp": {
+     "value": 35798,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 35799.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 11406,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 11409,
+     "spread": 54.856,
+     "ratio": 0.9997
+    },
+    "merit-nt": {
+     "value": 91.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 118.5,
+     "spread": 8.451,
+     "ratio": 0.7713
+    }
+   }
+  },
+  "TJ": {
+   "name": "Tajikistan",
+   "signals": {
+    "bgp": {
+     "value": 358,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 358.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 134,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 134,
+     "spread": 2.965,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 4.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 4.4,
+     "spread": 1.779,
+     "ratio": 1.0455
+    }
+   }
+  },
+  "TK": {
+   "name": "Tokelau",
+   "signals": {
+    "bgp": {
+     "value": 34,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 34.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 6,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 6,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "TL": {
+   "name": "Timor-Leste",
+   "signals": {
+    "bgp": {
+     "value": 108,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 108.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 38,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 40,
+     "spread": 1.483,
+     "ratio": 0.95
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T07:55:00Z",
+     "baseline": 0.16666666666666666,
+     "spread": 0.247,
+     "ratio": 0.0
+    }
+   }
+  },
+  "TM": {
+   "name": "Turkmenistan",
+   "signals": {
+    "bgp": {
+     "value": 154,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 154.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 62,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 65,
+     "spread": 1.483,
+     "ratio": 0.9538
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0.2,
+     "spread": 0.297,
+     "ratio": 0.0
+    }
+   }
+  },
+  "TN": {
+   "name": "Tunisia",
+   "signals": {
+    "bgp": {
+     "value": 28972,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 28972.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 3835,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 3854,
+     "spread": 17.791,
+     "ratio": 0.9951
+    },
+    "merit-nt": {
+     "value": 134.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 158.6,
+     "spread": 16.605,
+     "ratio": 0.8474
+    }
+   }
+  },
+  "TO": {
+   "name": "Tonga",
+   "signals": {
+    "bgp": {
+     "value": 74,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 74.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 18,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 19,
+     "spread": 1.483,
+     "ratio": 0.9474
+    }
+   }
+  },
+  "TR": {
+   "name": "Turkey",
+   "signals": {
+    "bgp": {
+     "value": 63694,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 63706.0,
+     "spread": 1.483,
+     "ratio": 0.9998
+    },
+    "ping-slash24": {
+     "value": 9277,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 9291,
+     "spread": 80.06,
+     "ratio": 0.9985
+    },
+    "merit-nt": {
+     "value": 37.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 38.2,
+     "spread": 4.151,
+     "ratio": 0.9791
+    }
+   }
+  },
+  "TT": {
+   "name": "Trinidad And Tobago",
+   "signals": {
+    "bgp": {
+     "value": 2105,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2105.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 828,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 820,
+     "spread": 7.413,
+     "ratio": 1.0098
+    },
+    "merit-nt": {
+     "value": 2.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2.0,
+     "spread": 0.593,
+     "ratio": 1.1
+    }
+   }
+  },
+  "TV": {
+   "name": "Tuvalu",
+   "signals": {
+    "bgp": {
+     "value": 76,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 76.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 7,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 7,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "TW": {
+   "name": "Taiwan Province Of China",
+   "signals": {
+    "bgp": {
+     "value": 136327,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 136325.0,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 30778,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 30452,
+     "spread": 256.49,
+     "ratio": 1.0107
+    },
+    "merit-nt": {
+     "value": 78.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 72.2,
+     "spread": 8.303,
+     "ratio": 1.0914
+    }
+   }
+  },
+  "TZ": {
+   "name": "Tanzania",
+   "signals": {
+    "bgp": {
+     "value": 2677,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2677.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 748,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 745,
+     "spread": 7.413,
+     "ratio": 1.004
+    },
+    "merit-nt": {
+     "value": 1.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2.2,
+     "spread": 1.186,
+     "ratio": 0.8182
+    }
+   }
+  },
+  "UA": {
+   "name": "Ukraine",
+   "signals": {
+    "bgp": {
+     "value": 35181,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 35156.0,
+     "spread": 20.756,
+     "ratio": 1.0007
+    },
+    "ping-slash24": {
+     "value": 16101,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 15994,
+     "spread": 201.634,
+     "ratio": 1.0067
+    },
+    "merit-nt": {
+     "value": 588.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 551.5,
+     "spread": 67.607,
+     "ratio": 1.0673
+    }
+   }
+  },
+  "UG": {
+   "name": "Uganda",
+   "signals": {
+    "bgp": {
+     "value": 3600,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3594.0,
+     "spread": 1.483,
+     "ratio": 1.0017
+    },
+    "ping-slash24": {
+     "value": 551,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 552,
+     "spread": 5.93,
+     "ratio": 0.9982
+    },
+    "merit-nt": {
+     "value": 2.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.8,
+     "spread": 0.89,
+     "ratio": 1.3333
+    }
+   }
+  },
+  "US": {
+   "name": "United States",
+   "signals": {
+    "bgp": {
+     "value": 4906564,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 4906592.0,
+     "spread": 74.871,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 785348,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 785943,
+     "spread": 1169.771,
+     "ratio": 0.9992
+    },
+    "merit-nt": {
+     "value": 4547.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 4173.799999999999,
+     "spread": 259.603,
+     "ratio": 1.0896
+    }
+   }
+  },
+  "UY": {
+   "name": "Uruguay",
+   "signals": {
+    "bgp": {
+     "value": 9702,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 9702.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 4477,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 4483,
+     "spread": 22.239,
+     "ratio": 0.9987
+    },
+    "merit-nt": {
+     "value": 14.6,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 16.0,
+     "spread": 2.669,
+     "ratio": 0.9125
+    }
+   }
+  },
+  "UZ": {
+   "name": "Uzbekistan",
+   "signals": {
+    "bgp": {
+     "value": 1388,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1388.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 693,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 669,
+     "spread": 5.93,
+     "ratio": 1.0359
+    },
+    "merit-nt": {
+     "value": 55.4,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 54.1,
+     "spread": 10.378,
+     "ratio": 1.024
+    }
+   }
+  },
+  "VA": {
+   "name": "Holy See (Vatican City State)",
+   "signals": {
+    "bgp": {
+     "value": 122,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 122.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 9,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 9,
+     "spread": 1.483,
+     "ratio": 1.0
+    }
+   }
+  },
+  "VC": {
+   "name": "Saint Vincent And The Grenadines",
+   "signals": {
+    "bgp": {
+     "value": 153,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 153.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 24,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 24,
+     "spread": 1.483,
+     "ratio": 1.0
+    }
+   }
+  },
+  "VE": {
+   "name": "Venezuela",
+   "signals": {
+    "bgp": {
+     "value": 25570,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 25570.0,
+     "spread": 4.448,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 8403,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 8166,
+     "spread": 200.151,
+     "ratio": 1.029
+    },
+    "merit-nt": {
+     "value": 110.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 127.9,
+     "spread": 14.826,
+     "ratio": 0.8663
+    }
+   }
+  },
+  "VG": {
+   "name": "British Virgin Islands",
+   "signals": {
+    "bgp": {
+     "value": 155,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 155.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 71,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 71,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T08:55:00Z",
+     "baseline": 0.0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "VI": {
+   "name": "Us Virgin Islands",
+   "signals": {
+    "bgp": {
+     "value": 581,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 581.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 134,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 134,
+     "spread": 4.448,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 1,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "VN": {
+   "name": "Viet Nam",
+   "signals": {
+    "bgp": {
+     "value": 63634,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 63633.0,
+     "spread": 2.965,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 34362,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 34326,
+     "spread": 78.578,
+     "ratio": 1.001
+    },
+    "merit-nt": {
+     "value": 80.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 75.0,
+     "spread": 9.192,
+     "ratio": 1.0693
+    }
+   }
+  },
+  "VU": {
+   "name": "Vanuatu",
+   "signals": {
+    "bgp": {
+     "value": 95,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 95.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 27,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 27,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 0.25,
+     "at": "2026-12-13T08:55:00Z",
+     "baseline": 0.0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "WF": {
+   "name": "Wallis And Futuna Islands",
+   "signals": {
+    "bgp": {
+     "value": 37,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 37.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 11,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 11,
+     "spread": 0.0,
+     "ratio": 1.0
+    }
+   }
+  },
+  "WS": {
+   "name": "Samoa",
+   "signals": {
+    "bgp": {
+     "value": 111,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 111.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 30,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 31,
+     "spread": 1.483,
+     "ratio": 0.9677
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T03:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "YE": {
+   "name": "Yemen",
+   "signals": {
+    "bgp": {
+     "value": 955,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 955.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 21,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 20,
+     "spread": 1.483,
+     "ratio": 1.05
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "YT": {
+   "name": "Mayotte",
+   "signals": {
+    "bgp": {
+     "value": 148,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 148.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 14,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 14,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "merit-nt": {
+     "value": 0,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 0,
+     "spread": 0.0,
+     "ratio": null
+    }
+   }
+  },
+  "ZA": {
+   "name": "South Africa",
+   "signals": {
+    "bgp": {
+     "value": 97318,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 97317.0,
+     "spread": 1.483,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 15091,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 15080,
+     "spread": 62.269,
+     "ratio": 1.0007
+    },
+    "merit-nt": {
+     "value": 143.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 147.8,
+     "spread": 31.728,
+     "ratio": 0.9689
+    }
+   }
+  },
+  "ZM": {
+   "name": "Zambia",
+   "signals": {
+    "bgp": {
+     "value": 3618,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 3618.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 284,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 286,
+     "spread": 4.448,
+     "ratio": 0.993
+    },
+    "merit-nt": {
+     "value": 0.8,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 1.0,
+     "spread": 0.593,
+     "ratio": 0.8
+    }
+   }
+  },
+  "ZW": {
+   "name": "Zimbabwe",
+   "signals": {
+    "bgp": {
+     "value": 968,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 968.0,
+     "spread": 0.0,
+     "ratio": 1.0
+    },
+    "ping-slash24": {
+     "value": 440,
+     "at": "2026-12-13T10:20:00Z",
+     "baseline": 434,
+     "spread": 5.93,
+     "ratio": 1.0138
+    },
+    "merit-nt": {
+     "value": 2.2,
+     "at": "2026-12-13T09:55:00Z",
+     "baseline": 2.4,
+     "spread": 0.89,
+     "ratio": 0.9167
+    }
+   }
+  }
+ }
+}

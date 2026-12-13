@@ -1,0 +1,32 @@
+{
+ "sources": {
+  "countries": {
+   "ok": true,
+   "error": null,
+   "attemptedAt": "2026-12-13T10:38:27Z",
+   "fetchedAt": "2026-12-13T10:38:27Z",
+   "refersTo": "2026-12-11T00:00:00Z",
+   "failures": 0,
+   "nextAttemptAfter": null
+  },
+  "routing": {
+   "ok": true,
+   "error": null,
+   "attemptedAt": "2026-12-13T10:38:27Z",
+   "fetchedAt": "2026-12-13T10:38:27Z",
+   "refersTo": "2026-12-13T10:35:00Z",
+   "failures": 0,
+   "nextAttemptAfter": null
+  },
+  "outages": {
+   "ok": true,
+   "error": null,
+   "attemptedAt": "2026-12-13T10:38:27Z",
+   "fetchedAt": "2026-12-13T10:38:27Z",
+   "refersTo": "2026-12-13T09:55:00Z",
+   "failures": 0,
+   "nextAttemptAfter": null
+  }
+ },
+ "generatedAt": "2026-12-13T10:38:27Z"
+}

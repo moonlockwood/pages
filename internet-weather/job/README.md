@@ -1,0 +1,67 @@
+# The internet weather's scheduled job
+
+What a browser can't read, or shouldn't ask for once per viewer, is fetched here
+once for everyone and published as small JSON files on the branch
+`internet-weather-data` (one commit, force-pushed, no history). The page reads
+them from `https://raw.githubusercontent.com/moonlockwood/pages/internet-weather-data/<file>`,
+which allows any origin and is cached for 5 minutes.
+
+The workflow is `.github/workflows/internet-weather.yml`. It runs every 10
+minutes (scheduled workflows run only from the default branch), takes the
+previous run's files from the data branch, runs `run.py`, and pushes the result.
+Python 3 standard library only; no keys, no accounts, no secrets.
+
+## The files
+
+Every file starts with the same envelope:
+
+- `source`, `about`: whose data, and what every field means;
+- `ok`, `error`: whether this run's attempt worked;
+- `attemptedAt`: when the job last tried;
+- `fetchedAt`: when it last succeeded;
+- `refersTo`: the time the data refers to, which is not when it was fetched.
+
+A source that fails keeps its last good data, with that data's own `fetchedAt`
+and `refersTo`, and says `ok: false` with the error. A source that never
+worked has no data. Nothing stale is ever restamped as fresh.
+
+| file | source | cadence | holds |
+| --- | --- | --- | --- |
+| `routing.json` | RIPE RIS update dumps | every run | per collector: the latest 5-minute dump's UPDATE counts (all, announcing, withdrawing) and per second; a baseline per hour of the week (median and spread over four weeks) |
+| `outages.json` | IODA, Georgia Tech | 30 min | per country: BGP, active probing and darknet, each the newest real point with its time, against the median and spread of its own last 24 hours |
+| `countries.json` | the five RIRs' delegated statistics | daily | registered country per AS, as merged `[first, last, country]` ranges |
+| `meta.json` | | every run | per source: `ok`, `error`, `attemptedAt`, `fetchedAt`, `refersTo`, failures, and when it will next be tried |
+| `state/routing-hours.json` | | every run | the job's own hourly counts for the last four weeks, from which the routing baseline is made |
+
+The routing baseline fits the page's `createBaseline({ slots: 168, periodMs, offsetMs })`
+with the values in `routing.json`'s `baselineSlots`; slot 0 is Monday 00:00 UTC.
+A slot's `expected` is null until at least two weeks of that hour were counted,
+so the page shows deviation as unknown for the first two weeks.
+
+## Manners
+
+- Every request names the project in its User-Agent, asks for gzip, and is
+  made once per cadence for every viewer.
+- RIS: only the dumps published since the last run, at most six (30 minutes)
+  when catching up, one on the first run. A dump is looked for 6 minutes after
+  its window starts; one still missing after 30 minutes is skipped as a gap.
+- IODA: one call per signal (its raw-signals call takes one datasource),
+  every country in each call.
+- RIRs: each file once a day.
+- After a failure a source waits its cadence times 2, 4, 8... up to six hours.
+
+## Running it
+
+    python internet-weather/job/run.py OUT [--cache DIR]
+    python -m unittest discover -s internet-weather/job/tests
+
+`--cache DIR` keeps the RIR files between local runs (`cache/` here is ignored by git).
+
+## The samples
+
+`samples/` is one real run on 13 Dec 2026 at 10:38 UTC, starting from nothing,
+so the routing baseline is still empty. `samples/failed/` is the next run, made
+offline from those files with every fetch failing ("network cut for this
+demonstration"): routing and outages say `ok: false` with the error, keep their
+10:35 and 09:55 data times, and back off. Countries was not due, so it is
+unchanged.

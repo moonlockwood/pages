@@ -1,0 +1,32 @@
+{
+ "sources": {
+  "countries": {
+   "ok": true,
+   "error": null,
+   "attemptedAt": "2026-12-13T10:38:27Z",
+   "fetchedAt": "2026-12-13T10:38:27Z",
+   "refersTo": "2026-12-11T00:00:00Z",
+   "failures": 0,
+   "nextAttemptAfter": null
+  },
+  "routing": {
+   "ok": false,
+   "error": "OSError: network cut for this demonstration: data.ris.ripe.net",
+   "attemptedAt": "2026-12-13T11:10:00Z",
+   "fetchedAt": "2026-12-13T10:38:27Z",
+   "refersTo": "2026-12-13T10:35:00Z",
+   "failures": 1,
+   "nextAttemptAfter": "2026-12-13T11:30:00Z"
+  },
+  "outages": {
+   "ok": false,
+   "error": "OSError: network cut for this demonstration: api.ioda.inetintel.cc.gatech.edu",
+   "attemptedAt": "2026-12-13T11:10:00Z",
+   "fetchedAt": "2026-12-13T10:38:27Z",
+   "refersTo": "2026-12-13T09:55:00Z",
+   "failures": 1,
+   "nextAttemptAfter": "2026-12-13T12:10:00Z"
+  }
+ },
+ "generatedAt": "2026-12-13T11:10:00Z"
+}

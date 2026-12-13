@@ -1,0 +1,288 @@
+"""Offline tests of the job's parsing and baseline maths, and of a failed source.
+
+    python -m unittest discover -s internet-weather/job/tests
+"""
+
+import calendar
+import gzip
+import io
+import json
+import os
+import struct
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+import countries  # noqa: E402
+import outages  # noqa: E402
+import routing  # noqa: E402
+import run  # noqa: E402
+from common import NotFound, median_and_spread  # noqa: E402
+
+T = calendar.timegm((2026, 12, 14, 0, 0, 0))  # a Monday, 00:00 UTC
+
+
+# ---------------------------------------------------------------- MRT records
+
+
+def attribute(code, value, extended=False):
+    if extended:
+        return struct.pack(">BBH", 0x50, code, len(value)) + value
+    return struct.pack(">BBB", 0x40, code, len(value)) + value
+
+
+def bgp(kind, payload):
+    return b"\xff" * 16 + struct.pack(">HB", 19 + len(payload), kind) + payload
+
+
+def update(withdrawn=b"", attributes=b"", nlri=b""):
+    return bgp(2, struct.pack(">H", len(withdrawn)) + withdrawn + struct.pack(">H", len(attributes)) + attributes + nlri)
+
+
+def record(message, kind=16, subtype=4, afi=1):
+    addresses = b"\0" * (8 if afi == 1 else 32)
+    asns = struct.pack(">II" if subtype in routing.AS4_SUBTYPES else ">HH", 64500, 12654)
+    body = asns + struct.pack(">HH", 0, afi) + addresses + message
+    if kind == 17:
+        body = b"\0\0\0\0" + body
+    return struct.pack(">IHHI", T, kind, subtype, len(body)) + body
+
+
+V4_PREFIX = b"\x18\xc0\x00\x02"  # 192.0.2.0/24
+V6_REACH = attribute(14, b"\x00\x02\x01" + b"\x10" + b"\0" * 16 + b"\x00" + b"\x20\x20\x01\x0d\xb8")
+V6_REACH_EMPTY = attribute(14, b"\x00\x02\x01" + b"\x10" + b"\0" * 16 + b"\x00")
+V6_UNREACH = attribute(15, b"\x00\x02\x01" + b"\x20\x20\x01\x0d\xb8", extended=True)
+V6_END_OF_RIB = attribute(15, b"\x00\x02\x01")
+
+
+class CountUpdates(unittest.TestCase):
+    def count(self, *records):
+        return routing.count_updates(io.BytesIO(b"".join(records)))
+
+    def test_each_kind_of_update(self):
+        counts = self.count(
+            record(update(nlri=V4_PREFIX)),  # IPv4 announcement
+            record(update(withdrawn=V4_PREFIX)),  # IPv4 withdrawal
+            record(update(attributes=V6_REACH), afi=2, subtype=1),  # IPv6 announcement, 2-byte ASNs
+            record(update(attributes=V6_UNREACH), afi=2, kind=17),  # IPv6 withdrawal, extended time
+            record(update(withdrawn=V4_PREFIX, nlri=V4_PREFIX)),  # both at once
+            record(update(attributes=V6_REACH_EMPTY + V6_END_OF_RIB), afi=2),  # neither
+        )
+        self.assertEqual(counts, {"updates": 6, "announcements": 3, "withdrawals": 3})
+
+    def test_other_records_are_not_updates(self):
+        keepalive = record(bgp(4, b""))
+        state_change = record(b"\0\1\0\6", subtype=5)
+        table_dump = struct.pack(">IHHI", T, 13, 2, 4) + b"\0" * 4
+        self.assertEqual(self.count(keepalive, state_change, table_dump), dict.fromkeys(routing.MEASURES, 0))
+
+
+# ---------------------------------------------------------------- the dumps to fetch
+
+
+class DueDumps(unittest.TestCase):
+    def test_first_run_takes_only_the_newest_published(self):
+        # at 00:11 the 00:05 window is 6 minutes old: due
+        self.assertEqual(routing.due_dumps(None, T + 660), [T + 300])
+        self.assertEqual(routing.due_dumps(None, T + 659), [T])
+
+    def test_takes_what_was_published_since_the_last(self):
+        self.assertEqual(routing.due_dumps(T, T + 960), [T + 300, T + 600])
+        self.assertEqual(routing.due_dumps(T + 600, T + 960), [])
+
+    def test_catching_up_is_capped_to_the_newest(self):
+        due = routing.due_dumps(T, T + 7200)
+        self.assertEqual(len(due), routing.MAX_PER_RUN)
+        self.assertEqual(due[-1], (T + 7200 - routing.PUBLISH_DELAY) // 300 * 300)
+
+    def test_dump_url(self):
+        self.assertEqual(
+            routing.dump_url("rrc00", T + 1500),
+            "https://data.ris.ripe.net/rrc00/2026.12/updates.20261214.0025.gz",
+        )
+
+
+# ---------------------------------------------------------------- the baseline
+
+
+class Baseline(unittest.TestCase):
+    def test_median_and_spread(self):
+        self.assertEqual(median_and_spread([]), (None, None))
+        self.assertEqual(median_and_spread([None, 5]), (5, None))
+        middle, spread = median_and_spread([1, 2, 3, 100])
+        self.assertEqual(middle, 2.5)
+        self.assertAlmostEqual(spread, 1.4826 * 1.0)  # deviations 1.5 .5 .5 97.5
+
+    def test_hour_of_week_starts_on_monday(self):
+        self.assertEqual(routing.hour_of_week(T), 0)
+        self.assertEqual(routing.hour_of_week(T - 3600), 167)  # Sunday 23:00
+        self.assertEqual(routing.hour_of_week(T + 3 * 86400 + 5 * 3600 + 1799), 77)
+
+    def test_slots_matching_the_pages_baseline_model(self):
+        # the page's createBaseline puts t in slot floor(((t + offsetMs) mod periodMs) / hour)
+        t_ms = (T + 3 * 86400 + 5 * 3600) * 1000
+        slot = ((t_ms + routing.MONDAY_OFFSET_MS) % (7 * 86400 * 1000)) // 3600000
+        self.assertEqual(slot, routing.hour_of_week(T + 3 * 86400 + 5 * 3600))
+
+    def hour(self, files, per_second):
+        n = files * 300 * per_second
+        return {"files": files, "updates": n, "announcements": n, "withdrawals": 0}
+
+    def test_each_slot_is_the_median_of_its_hour_over_four_weeks(self):
+        now = T + 4 * 7 * 86400 + 600  # Monday 00:10, four weeks on
+        week = 7 * 86400
+        hours = {
+            routing.hour_key(T + 5 * week): self.hour(12, 999),  # in the future: ignored
+            routing.hour_key(now): self.hour(12, 999),  # the current hour: not baseline
+            routing.hour_key(T + 3 * week): self.hour(12, 400),
+            routing.hour_key(T + 2 * week): self.hour(6, 500),
+            routing.hour_key(T + 1 * week): self.hour(12, 600),
+            routing.hour_key(T): self.hour(12, 300),  # this hour four weeks ago
+            routing.hour_key(T - week): self.hour(12, 300),  # five weeks ago: too old
+            routing.hour_key(T + 3 * week + 3600): self.hour(5, 450),  # under half the hour
+            routing.hour_key(T + 3 * week + 7200): self.hour(12, 450),  # one week only
+        }
+        table = routing.baseline(hours, now)["announcements"]
+        self.assertEqual(table[0], {"expected": 450, "spread": round(1.4826 * 100, 3), "weeks": 4})
+        self.assertEqual(table[1], {"expected": None, "spread": None, "weeks": 0})
+        self.assertEqual(table[2], {"expected": None, "spread": None, "weeks": 1})
+        self.assertEqual(len(table), 168)
+
+    def test_counted_dumps_fill_their_hour(self):
+        body = gzip.compress(record(update(nlri=V4_PREFIX)) * 3)
+        data, hours = routing.update(None, None, T + 660, lambda url: body)
+        latest = data["collectors"]["rrc00"]["latest"]
+        self.assertEqual((latest["file"], latest["announcements"], latest["perSecond"]["announcements"]),
+                         ("updates.20261214.0005.gz", 3, 0.01))
+        self.assertEqual(data["refersTo"], "2026-12-14T00:10:00Z")
+        self.assertEqual(hours, {"rrc00 2026-12-14T00": {"files": 1, "updates": 3, "announcements": 3, "withdrawals": 0}})
+        data, hours = routing.update(data, hours, T + 1260, lambda url: body)
+        self.assertEqual(hours["rrc00 2026-12-14T00"]["files"], 3)
+
+    def test_a_dump_not_yet_published_is_waited_for(self):
+        def fetch(url):
+            raise NotFound(url)
+
+        data, hours = routing.update(None, None, T + 660, fetch)
+        self.assertIsNone(data["collectors"]["rrc00"]["latest"])
+        self.assertEqual(hours, {})
+
+
+# ---------------------------------------------------------------- IODA
+
+
+class Outages(unittest.TestCase):
+    def test_newest_real_point_against_the_earlier_ones(self):
+        series = {"from": T, "step": 300, "values": [100, 110, None, 90, 50, None, None]}
+        self.assertEqual(
+            outages.summarise(series),
+            {"value": 50, "at": T + 1200, "baseline": 100, "spread": round(1.4826 * 10, 3), "ratio": 0.5},
+        )
+        self.assertIsNone(outages.summarise({"from": T, "step": 300, "values": [None, None]}))
+
+    def test_one_call_per_signal_for_every_country(self):
+        def fetch(url):
+            signal = url.split("datasource=")[1]
+            return json.dumps({"data": [
+                [{"entityCode": "IR", "entityName": "Iran", "datasource": signal, "from": T, "step": 300, "values": [4, 4, 2]},
+                 {"entityCode": "IR", "datasource": "gtr", "from": T, "step": 1800, "values": [1]}],
+                [{"entityCode": "NL", "entityName": "Netherlands", "datasource": signal, "from": T, "step": 300,
+                  "values": [9, 9, None] if signal == "bgp" else [9, 9, 9]}],
+            ]}).encode()
+
+        data = outages.update(T + 3600, fetch)
+        self.assertEqual(set(data["countries"]["IR"]["signals"]), set(outages.SIGNALS))
+        self.assertEqual(data["countries"]["IR"]["signals"]["bgp"]["ratio"], 0.5)
+        self.assertEqual(data["countries"]["NL"]["signals"]["bgp"]["at"], "2026-12-14T00:05:00Z")
+        self.assertEqual(data["refersTo"], "2026-12-14T00:10:00Z")  # the latest point among all countries
+        self.assertIn("IR,", outages.url("bgp", T))
+
+
+# ---------------------------------------------------------------- the RIRs
+
+RIR_FILE = """\
+# a comment
+2|apnic|20261213|5|19830613|20261212|+1000
+apnic|*|asn|*|4|summary
+apnic|JP|asn|2497|1|19970101|allocated|A91
+apnic|JP|asn|2498|2|19970101|assigned|A92
+apnic|AU|asn|2500|1|19970101|allocated|A93
+apnic||asn|2501|10|00000000|available
+apnic|AU|ipv4|1.0.0.0|256|20110811|assigned|A94
+apnic|AU|asn|2511|1|19970101|reserved|A95
+"""
+
+
+class Countries(unittest.TestCase):
+    def test_parse_keeps_allocated_and_assigned_asns(self):
+        end, ranges = countries.parse(RIR_FILE)
+        self.assertEqual(end, "20261212")
+        self.assertEqual(ranges, [(2497, 2497, "JP"), (2498, 2499, "JP"), (2500, 2500, "AU")])
+
+    def test_merge_joins_neighbours_of_one_country(self):
+        merged = countries.merge([(2500, 2500, "AU"), (2497, 2497, "JP"), (2498, 2499, "JP"), (2600, 2600, "AU")])
+        self.assertEqual(merged, [[2497, 2499, "JP"], [2500, 2500, "AU"], [2600, 2600, "AU"]])
+
+
+# ---------------------------------------------------------------- a source that fails
+
+
+class FailedSource(unittest.TestCase):
+    def setUp(self):
+        self.out = tempfile.mkdtemp()
+
+    def read(self, name):
+        with open(os.path.join(self.out, name + ".json")) as f:
+            return json.load(f)
+
+    def test_a_failed_source_says_so_and_keeps_its_old_time(self):
+        ioda = {"data": [[{"entityCode": "IR", "entityName": "Iran", "datasource": s, "from": T, "step": 300,
+                           "values": [4, 4]} for s in outages.SIGNALS]]}
+
+        def good(url):
+            if "ioda" in url:
+                return json.dumps(ioda).encode()
+            if "ris" in url:
+                return gzip.compress(record(update(nlri=V4_PREFIX)))
+            return RIR_FILE.encode()
+
+        def broken(url):
+            if "ioda" in url:
+                raise TimeoutError("timed out")
+            return good(url)
+
+        run.run(self.out, T + 3600, good)
+        before = self.read("outages")
+        self.assertTrue(before["ok"])
+        self.assertEqual(before["refersTo"], "2026-12-14T00:05:00Z")
+
+        meta = run.run(self.out, T + 3600 + 1800, broken)
+        after = self.read("outages")
+        self.assertFalse(after["ok"])
+        self.assertEqual(after["error"], "TimeoutError: timed out")
+        self.assertEqual(after["attemptedAt"], "2026-12-14T01:30:00Z")
+        self.assertEqual((after["fetchedAt"], after["refersTo"]), (before["fetchedAt"], before["refersTo"]))
+        self.assertEqual(after["countries"], before["countries"])
+        self.assertTrue(self.read("routing")["ok"])
+        self.assertEqual(meta["sources"]["outages"]["nextAttemptAfter"], "2026-12-14T02:30:00Z")  # backs off
+
+        run.run(self.out, T + 3600 + 1800 + 600, good)  # not yet: still failed, not asked again
+        self.assertFalse(self.read("outages")["ok"])
+        run.run(self.out, T + 3600 + 1800 + 3600, good)  # after the backoff
+        self.assertTrue(self.read("outages")["ok"])
+        self.assertEqual(json.load(open(os.path.join(self.out, "meta.json")))["sources"]["outages"]["failures"], 0)
+
+    def test_a_source_that_never_worked_has_no_data(self):
+        def broken(url):
+            raise OSError("unreachable")
+
+        run.run(self.out, T, broken)
+        file = self.read("countries")
+        self.assertEqual((file["ok"], file["fetchedAt"], file["refersTo"]), (False, None, None))
+        self.assertNotIn("asn", file)
+
+
+if __name__ == "__main__":
+    unittest.main()
