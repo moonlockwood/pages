@@ -143,3 +143,67 @@ export function scaleBar(kmPerPx, maxPx) {
   const text = useAU ? `${+n.toPrecision(3)} AU` : n >= 1e6 ? `${+(n / 1e6).toPrecision(3)} million km` : `${n.toLocaleString('en-GB')} km`;
   return { px: km / kmPerPx, text, light: lightTime(km / C) };
 }
+
+// ------------------------------------------------------------ orbits: two-body arithmetic from one Horizons state
+export const GM_SUN = 1.32712440018e11; // km^3/s^2
+export const GM_EARTH_MOON = 403503.2;
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+/** A body's state [x, y, z, vx, vy, vz] at unix time t, interpolated like positionAt. */
+export function stateAt(states, t) {
+  const p = positionAt(states, t);
+  if (!p) return null;
+  const dt = 1;
+  const q = positionAt(states, Math.min(t + dt, states[states.length - 1][0])) || p;
+  const r = positionAt(states, Math.max(t - dt, states[0][0])) || p;
+  const span = (Math.min(t + dt, states[states.length - 1][0]) - Math.max(t - dt, states[0][0])) || 1;
+  return [...p, (q[0] - r[0]) / span, (q[1] - r[1]) / span, (q[2] - r[2]) / span];
+}
+
+/** The osculating ellipse of a state about a primary of gravity mu: n points, relative to the primary; null if not bound. */
+export function ellipse(state, mu, n = 192) {
+  const r = state.slice(0, 3), v = state.slice(3, 6), R = length(r);
+  const a = 1 / (2 / R - dot(v, v) / mu);
+  if (!(a > 0)) return null;
+  const h = cross(r, v);
+  const ev = sub(scale(cross(v, h), 1 / mu), scale(r, 1 / R));
+  const e = length(ev);
+  const P = e > 1e-8 ? scale(ev, 1 / e) : scale(r, 1 / R);
+  const Q = scale(cross(h, P), 1 / length(h));
+  const b = a * Math.sqrt(1 - e * e);
+  const points = [];
+  for (let i = 0; i <= n; i++) {
+    const E = (2 * Math.PI * i) / n;
+    points.push(add(scale(P, a * (Math.cos(E) - e)), scale(Q, b * Math.sin(E))));
+  }
+  return { points, a, e };
+}
+
+const stumpS = (z) => (z > 1e-8 ? (Math.sqrt(z) - Math.sin(Math.sqrt(z))) / Math.sqrt(z) ** 3 : z < -1e-8 ? (Math.sinh(Math.sqrt(-z)) - Math.sqrt(-z)) / Math.sqrt(-z) ** 3 : 1 / 6);
+const stumpC = (z) => (z > 1e-8 ? (1 - Math.cos(Math.sqrt(z))) / z : z < -1e-8 ? (Math.cosh(Math.sqrt(-z)) - 1) / -z : 1 / 2);
+
+/** Where a state is dt seconds later (or earlier) on its two-body conic (universal variables, Curtis 3.3). */
+export function propagate(state, mu, dt) {
+  const r0 = state.slice(0, 3), v0 = state.slice(3, 6), R0 = length(r0);
+  const vr0 = dot(r0, v0) / R0, alpha = 2 / R0 - dot(v0, v0) / mu, sm = Math.sqrt(mu);
+  let x = sm * Math.abs(alpha) * dt;
+  for (let i = 0; i < 60; i++) {
+    const z = alpha * x * x, C = stumpC(z), S = stumpS(z);
+    const F = (R0 * vr0 / sm) * x * x * C + (1 - alpha * R0) * x ** 3 * S + R0 * x - sm * dt;
+    const dF = (R0 * vr0 / sm) * x * (1 - alpha * x * x * S) + (1 - alpha * R0) * x * x * C + R0;
+    const step = F / dF;
+    x -= step;
+    if (Math.abs(step) < 1e-10 * Math.max(1, Math.abs(x))) break;
+  }
+  const z = alpha * x * x;
+  const f = 1 - (x * x / R0) * stumpC(z), g = dt - (x ** 3 / sm) * stumpS(z);
+  return add(scale(r0, f), scale(v0, g));
+}
+
+/** A unit vector in the frame (ecliptic J2000) from right ascension and declination (J2000), degrees. */
+export function radec(raDeg, decDeg) {
+  const a = raDeg * DEG, d = decDeg * DEG;
+  const q = [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)];
+  return apply(rx(-OBLIQUITY), q);
+}

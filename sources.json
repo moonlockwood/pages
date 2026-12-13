@@ -145,7 +145,7 @@
    "cadence": 3480,
    "etiquette": {
     "userAgent": "the project's own (not asked for)",
-    "limits": "none published; JPL asks for one request at a time. A visit asks, one after another, one table of 27 hourly states per body: the eight planets, the Moon, ACE, DSCOVR, Voyager 1, and each spacecraft the last DSN Now file names (about 25 requests an hour)"
+    "limits": "none published; JPL asks for one request at a time. A visit asks, one after another, one table of 27 hourly states per body: the eight planets, the Moon, ACE, DSCOVR, Voyager 1, Voyager 2, and each spacecraft the last DSN Now file names (about 26 requests an hour)"
    },
    "terms": "JPL public data; credited as JPL Horizons.",
    "credit": {"text": "JPL Horizons, NASA/JPL-Caltech SSD", "links": ["https://ssd.jpl.nasa.gov/horizons/"]},

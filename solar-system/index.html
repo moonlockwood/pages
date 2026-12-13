@@ -2,16 +2,16 @@
 <html lang="en" data-obc-theme="night">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The solar system, from the planet out to Voyager 1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The solar system</title>
 <meta name="description" content="One continuous zoom from above the Earth out past Voyager 1: every body at its real position now, at true size, and the Deep Space Network's live links drawn at the speed of light.">
-<link rel="icon" href="data:,">
-<!-- OpenBridge is designed with Noto Sans (SIL Open Font License 1.1), from Fontsource, served from this site -->
-<link rel="stylesheet" href="../vendor/noto-sans@5.3.1/400.css">
-<link rel="stylesheet" href="../vendor/noto-sans@5.3.1/600.css">
-<!-- OpenBridge palettes and size tokens, pinned to 1.0.1 (Apache-2.0) -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../vendor/noto-sans@2.015/NotoSans-var.woff2" as="font" type="font/woff2" crossorigin>
+<!-- OpenBridge palettes and size tokens, pinned to 1.0.1 (Apache-2.0), then the house -->
 <link rel="stylesheet" href="../vendor/openbridge-webcomponents@1.0.1/openbridge.css">
+<link rel="stylesheet" href="../house/house.css">
 <link rel="stylesheet" href="style.css">
+<script>document.documentElement.dataset.obcTheme = new URLSearchParams(location.search).get('palette') || localStorage.getItem('h-palette') || 'night';</script>
 <!-- three.js r170 and topojson-client 3.1.0, pinned -->
 <script type="importmap">
 {
@@ -25,71 +25,33 @@
 </head>
 <body class="obc-component-size-regular">
 <header class="bar">
-  <obc-top-bar id="topbar" apptitle="The solar system" pagename="from the planet out to Voyager 1" menubuttonactivated></obc-top-bar>
+  <obc-top-bar id="topbar" apptitle="The solar system" pagename="" showclock showdimmingbutton>
+    <div slot="clock" class="bar-right"><span id="clock" class="clock"></span><button id="docsButton" class="h-button" aria-label="About this page (?)" aria-expanded="false">?</button></div>
+  </obc-top-bar>
 </header>
 
-<div class="app">
-  <aside class="side side-left" aria-label="Bodies">
-    <obc-card showtitle>
-      <span slot="title">Centre</span>
-      <div class="card-body">
-        <ul class="bodies" id="bodies"></ul>
-        <p class="note">Click a body, a marker or a label to centre it. Distance and light-time are from the Earth's centre.</p>
-      </div>
-    </obc-card>
-  </aside>
-
-  <div class="map-area">
-    <main id="stage" aria-label="The solar system in one frame. Drag to turn, scroll or pinch to zoom."></main>
-    <div id="banner" class="banner" role="status" hidden></div>
+<div id="app" class="app">
+  <div id="stageWrap" class="stage-wrap">
+    <main id="stage" tabindex="0" role="application" aria-label="The solar system in one frame. Drag to turn, scroll or pinch to zoom; [ and ] step through the bodies, Enter holds one."></main>
+    <div class="scale" aria-label="Scale"><div class="scale-bar" id="scaleBar"></div><span id="scaleText"></span></div>
+    <div id="fresh" class="h-fresh"></div>
+    <div id="banner" class="h-banner" role="status" hidden></div>
   </div>
-
-  <footer class="toolbar" aria-label="Scale">
-    <div class="scale"><div class="scale-bar" id="scaleBar"></div><span id="scaleText">—</span></div>
-    <span class="toolbar-note">zoom is logarithmic; the coordinates are linear</span>
-    <span class="toolbar-note right" id="clock"></span>
-  </footer>
-
-  <aside class="side side-right" aria-label="Centred body, links and sources">
-    <obc-card showtitle>
-      <span slot="title" id="centreTitle">Centred</span>
-      <div class="card-body">
-        <div class="readout-big" id="centreLight">—</div>
-        <p class="note">one-way light-time from the Earth</p>
-        <dl class="kv" id="centreKv"></dl>
-      </div>
-    </obc-card>
-    <obc-card showtitle>
-      <span slot="title">Deep Space Network links</span>
-      <div class="card-body">
-        <ul class="links" id="links"></ul>
-        <p class="note" id="linksNote"></p>
-      </div>
-    </obc-card>
-    <obc-card showtitle>
-      <span slot="title">Sources</span>
-      <div class="card-body">
-        <ul class="status-list" id="sources"></ul>
-      </div>
-    </obc-card>
-    <obc-card showtitle>
-      <span slot="title">About</span>
-      <div class="card-body">
-        <p class="note">Every body is at its real position now and at its true size, in one frame: centred on the Sun, the ecliptic of J2000, in kilometres. Where a body is smaller than a few pixels it is shown by a ring of fixed size, and the ring is a marker, not the body. Positions are JPL Horizons tables, asked hourly by this site's job and interpolated here. The Earth turns at its real rate; the three Deep Space Network complexes sit on it at their real places.</p>
-        <p class="note">A link joins a complex to the craft its dish is talking to. Its pulses are markers moving along it at the speed of light, at true scale, spaced through the light-time; up runs from the Earth, down runs home. A craft Horizons does not know is placed by its dish's pointing and the DSN's range, and says so.</p>
-        <p class="note">Not shown yet: the Sun's own images, the solar wind and the satellites near Earth. The Earth is a plain globe: coastlines and the real sunlit side.</p>
-        <p class="hint">Drag to turn · scroll or pinch to zoom · + and − zoom · arrows turn · [ and ] step the centre · Home centres the Earth</p>
-        <p class="attrib">Positions: JPL Horizons, NASA/JPL-Caltech SSD (<a href="https://ssd.jpl.nasa.gov/horizons/" rel="noopener">ssd.jpl.nasa.gov</a>) ·
-          Links: NASA/JPL-Caltech Deep Space Network (DSN Now) (<a href="https://eyes.nasa.gov/dsn/dsn.html" rel="noopener">eyes.nasa.gov/dsn</a>) ·
-          Coastlines: Natural Earth via world-atlas ·
-          Interface: <a href="https://www.openbridge.no/" rel="noopener">OpenBridge</a> design system web components
-          (<a href="https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents" rel="noopener">@oicl/openbridge-webcomponents</a> 1.0.1,
-          Ocean Industries Concept Lab, AHO), used unmodified under the <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="noopener">Apache License 2.0</a> ·
-          Type: Noto Sans · Drawing: three.js</p>
-      </div>
-    </obc-card>
-  </aside>
+  <div id="sheet" class="sheet">
+    <div id="grip" class="grip" role="button" tabindex="0" aria-label="Show more"><span></span></div>
+    <section id="inspector" class="inspector" aria-label="The held body"><div id="inspectorBody"></div></section>
+    <nav id="index" class="index" aria-label="Bodies"><ul id="bodies" class="bodies"></ul></nav>
+  </div>
 </div>
-<noscript><div class="banner">This page needs JavaScript to draw the solar system.</div></noscript>
+<div id="live" class="sr" aria-live="polite"></div>
+<!-- the colophon: shown in the docs drawer -->
+<div id="credits" hidden>Positions: JPL Horizons, NASA/JPL-Caltech SSD (<a href="https://ssd.jpl.nasa.gov/horizons/" rel="noopener">ssd.jpl.nasa.gov</a>).
+Links: NASA/JPL-Caltech Deep Space Network (DSN Now) (<a href="https://eyes.nasa.gov/dsn/dsn.html" rel="noopener">eyes.nasa.gov/dsn</a>).
+Coastlines: Natural Earth via world-atlas. Stars: the Yale Bright Star Catalogue, 5th revised edition, public domain.
+Interface: <a href="https://www.openbridge.no/" rel="noopener">OpenBridge</a> design system web components
+(<a href="https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents" rel="noopener">@oicl/openbridge-webcomponents</a> 1.0.1,
+Ocean Industries Concept Lab, AHO), used unmodified under the <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="noopener">Apache License 2.0</a>.
+Type: Noto Sans and Noto Sans Mono (SIL Open Font License 1.1). Drawing: three.js.</div>
+<noscript><div class="h-banner">This page needs JavaScript to draw the solar system.</div></noscript>
 </body>
 </html>

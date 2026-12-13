@@ -3,28 +3,44 @@
 // Positions are kept in float64 here, in Horizons' frame (km). Every frame the
 // camera's own position is taken from each of them before they reach the GPU,
 // so the GPU only ever sees offsets from the camera: nothing jitters at
-// Voyager's distance. The depth buffer is logarithmic.
+// Voyager's distance. The depth buffer is logarithmic. Everything that is
+// type or a line is drawn on the overlay in screen space, 1 px at every zoom.
 
 import * as THREE from 'three';
 import { feature } from 'topojson-client';
 import * as sky from './sky.js';
+import { createCamera } from '../house/camera.js';
+import { caption as makeCaption, rollover as makeRollover, drawer as makeDrawer, palette, PALETTES, age, utc, vu, esc } from '../house/surfaces.js';
 
-// The job's files: the data branch, which raw.githubusercontent.com serves to
-// any origin. On the bench, the samples beside the job: './job/samples/'.
+// The job's files: the data branch, which raw.githubusercontent.com serves to any origin.
 const DATA_URL = 'https://raw.githubusercontent.com/moonlockwood/pages/data/solar-system/';
-const LAND = '../vendor/world-atlas@2.0.2/land-110m.json';
+const LAND = { 110: '../vendor/world-atlas@2.0.2/land-110m.json', 50: '../vendor/world-atlas@2.0.2/land-50m.json' };
+const STARS = '../vendor/yale-bsc5/stars-mag5.json';
 const OB = '../vendor/openbridge-webcomponents@1.0.1/';
 
 // Mean radii, km (IAU WG on cartographic coordinates, 2015); the Earth is drawn as the WGS84 ellipsoid.
 const RADII = { 10: 695700, 199: 2439.4, 299: 6051.8, 399: 6371.0, 301: 1737.4, 499: 3389.5, 599: 69911, 699: 58232, 799: 25362, 899: 24622 };
+// North poles, right ascension and declination of J2000, degrees (IAU WG 2015, the constant terms).
+const POLES = { 10: [286.13, 63.87], 199: [281.01, 61.42], 299: [272.76, 67.16], 301: [269.99, 66.54], 499: [317.68, 52.89], 599: [268.06, 64.5], 699: [40.59, 83.54], 799: [257.31, -15.18], 899: [299.36, 43.46] };
+const SATURN_RINGS = [74658, 136780]; // km: the C ring's inner edge to the A ring's outer edge
 const PLANETS = ['10', '199', '299', '399', '499', '599', '699', '799', '899'];
 const FOV = 40;
-const MIN_ALTITUDE = { 399: 2000 }; // a few thousand km above the Earth
 const MAX_DISTANCE = 4e11; // km, about 2,700 AU
-const FRESH = { dsn: 30 * 60, positions: 2 * 3600, sites: 2 * 86400 };
+const CADENCE = { dsn: 480, positions: 3480, sites: 86400 }; // sources.json; stale after twice this
+const HELIOPAUSE = { // the day each Voyager's plasma and cosmic-ray instruments saw it leave the heliosphere
+  '-31': { date: Date.UTC(2012, 7, 25) / 1000, words: '25 August 2012' },
+  '-32': { date: Date.UTC(2018, 10, 5) / 1000, words: '5 November 2018' },
+};
+const LAST_FLYBY = { '-31': [Date.UTC(1980, 10, 12) / 1000, 'Saturn, 12 November 1980'], '-32': [Date.UTC(1989, 7, 25) / 1000, 'Neptune, 25 August 1989'] };
+const RINGS = [[1, '1 light-second'], [60, '1 light-minute'], [600, '10 light-minutes'], [3600, '1 light-hour'], [36000, '10 light-hours'], [86400, '1 light-day']];
+const TOUR = ['399', '301', '-92', '499', '599', '-31', '399'];
 
 const $ = (id) => document.getElementById(id);
-const state = { data: {}, failed: {}, centre: '399', d: 20000, yaw: 0, pitch: 0.3, bodies: new Map(), links: [], hits: [] };
+const state = { data: {}, failed: {}, sel: null, centre: '399', bodies: new Map(), links: [], marks: [], hover: null, focus: -1, labels: new Map(), safe: { x: 0, y: 0 } };
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wall = (() => { const q = new URLSearchParams(location.search).get('wall'); return q === '1' ? true : q === '0' ? false : null; })();
+const isWall = () => (wall ?? innerWidth >= 2560);
+const isPhone = () => innerWidth < 600;
 
 // ------------------------------------------------------------------ data
 async function load(name) {
@@ -38,10 +54,12 @@ async function load(name) {
   }
 }
 const loadAll = () => Promise.all(['sites', 'dsn', 'positions'].map(load));
-
 const cleanName = (name, id) => (name || id).replace(/\s*\([^)]*\)/g, '').replace(/^MPO-/, '').trim();
+const siteMap = () => Object.fromEntries((state.data.sites?.sites || []).map((s) => [s.name, s]));
+const craftName = (code) => state.data.sites?.spacecraft?.[code.toLowerCase()] || code;
+const statesOf = (id) => state.data.positions?.bodies?.[id]?.states;
 
-/** Every body we can place at time t, by id; and the ones we cannot, with why. */
+/** Every body we can place at time t, by id. */
 function placeBodies(t) {
   const bodies = new Map();
   const positions = state.data.positions?.bodies || {};
@@ -49,6 +67,7 @@ function placeBodies(t) {
   if (earth) bodies.set('10', { id: '10', name: 'Sun', pos: [0, 0, 0], radius: RADII[10], kind: 'sun', by: 'the frame’s centre' });
   for (const [id, body] of Object.entries(positions)) {
     const pos = sky.positionAt(body.states, t);
+    if (!pos) continue;
     const kind = PLANETS.includes(id) ? 'planet' : id === '301' ? 'moon' : 'craft';
     bodies.set(id, { id, name: cleanName(body.name, id), pos, radius: RADII[id] || 0, kind, by: 'JPL Horizons' });
   }
@@ -60,37 +79,27 @@ function placeBodies(t) {
       const site = sites[dish.station];
       for (const target of dish.targets) {
         const id = String(target.id);
-        if (bodies.get(id)?.pos || !site || !(target.downRange > 0) || dish.el >= 90) continue;
+        if (bodies.get(id) || !site || !(target.downRange > 0) || dish.el >= 90) continue;
         if (!dish.signals.some((s) => s.active && s.id === target.id)) continue;
         const fixed = sky.add(sky.geodetic(site.lat, site.lon), sky.scale(sky.pointing(site.lat, site.lon, dish.az, dish.el), target.downRange));
-        bodies.set(id, { id, name: craftName(target.name), pos: sky.add(earth, sky.apply(M, fixed)), radius: 0, kind: 'craft', by: 'its dish’s pointing (whole degrees) and the DSN’s range (3 figures), approximate' });
+        bodies.set(id, { id, name: craftName(target.name), pos: sky.add(earth, sky.apply(M, fixed)), radius: 0, kind: 'craft', by: 'its dish’s pointing and the DSN’s range, approximate' });
       }
     }
   }
   return bodies;
 }
 
-function siteMap() {
-  return Object.fromEntries((state.data.sites?.sites || []).map((s) => [s.name, s]));
-}
-function craftName(code) {
-  return state.data.sites?.spacecraft?.[code.toLowerCase()] || code;
-}
-
-/** Where each DSN complex is at time t, in the frame. */
 function sitePositions(t, earth) {
   const M = sky.earthMatrix(t);
   return Object.values(siteMap()).map((s) => ({ ...s, pos: sky.add(earth, sky.apply(M, sky.geodetic(s.lat, s.lon))) }));
 }
 
-/** The active links: one per dish and craft, with each direction's band and rate. */
+/** The active links. A link ends where the craft was when the signal arriving now left it, where the table reaches that far back. */
 function makeLinks(t, earth) {
   const dsn = state.data.dsn;
   if (!dsn || !earth) return [];
   const sites = Object.fromEntries(sitePositions(t, earth).map((s) => [s.name, s]));
-  const then = dsn.time / 1000;
-  const thenEarth = sky.positionAt(state.data.positions?.bodies?.['399']?.states, then);
-  const Mthen = sky.earthMatrix(then);
+  const then = dsn.time / 1000, thenEarth = sky.positionAt(statesOf('399'), then), Mthen = sky.earthMatrix(then);
   const links = [];
   for (const dish of dsn.dishes) {
     const site = sites[dish.station];
@@ -98,33 +107,41 @@ function makeLinks(t, earth) {
     for (const target of dish.targets) {
       const signals = dish.signals.filter((s) => s.active && s.id === target.id);
       if (!signals.length) continue;
-      const craft = state.bodies.get(String(target.id));
-      const link = { dish: dish.name, site, target, signals, craft, name: craft?.name || craftName(target.name) };
-      if (craft?.pos) {
-        link.length = sky.length(sky.sub(craft.pos, site.pos));
-        link.oneWay = link.length / sky.C;
-        link.oneWayBy = 'geometry';
-        // does the dish point where Horizons says the craft is? (at the DSN file's own time)
-        const body = state.data.positions?.bodies?.[String(target.id)];
-        const craftThen = body && sky.positionAt(body.states, then);
+      const id = String(target.id), craft = state.bodies.get(id);
+      const link = { key: `${dish.name}:${id}`, dish: dish.name, site, target, signals, craft, id, name: craft?.name || craftName(target.name) };
+      if (craft) {
+        const lt = sky.length(sky.sub(craft.pos, site.pos)) / sky.C;
+        const earlier = sky.positionAt(statesOf(id), t - lt);
+        link.end = earlier || craft.pos;
+        link.retarded = Boolean(earlier);
+        link.oneWay = sky.length(sky.sub(link.end, site.pos)) / sky.C;
+        const craftThen = sky.positionAt(statesOf(id), then);
         if (craftThen && thenEarth && dish.el < 90) {
           const siteThen = sky.add(thenEarth, sky.apply(Mthen, sky.geodetic(site.lat, site.lon)));
           const want = sky.sub(craftThen, siteThen);
           const dir = sky.apply(Mthen, sky.pointing(site.lat, site.lon, dish.az, dish.el));
-          const cos = (dir[0] * want[0] + dir[1] * want[1] + dir[2] * want[2]) / sky.length(want);
-          link.pointingError = Math.acos(Math.min(1, cos)) * 180 / Math.PI;
+          link.pointingError = Math.acos(Math.min(1, (dir[0] * want[0] + dir[1] * want[1] + dir[2] * want[2]) / sky.length(want))) * 180 / Math.PI;
         }
-      } else if (target.rtlt > 0) {
-        link.oneWay = target.rtlt / 2;
-        link.oneWayBy = 'DSN';
-      }
+      } else if (target.rtlt > 0) link.oneWay = target.rtlt / 2;
       links.push(link);
     }
   }
   return links;
 }
 
-// ------------------------------------------------------------------ colours, from the OpenBridge tokens
+// ------------------------------------------------------------------ freshness (§4.5)
+function freshness(now) {
+  const f = {};
+  const dsn = state.data.dsn, pos = state.data.positions, sites = state.data.sites;
+  const one = (file, t, name) => (!file ? { st: 'absent', words: state.failed[name] ? 'not loaded' : 'not heard yet' }
+    : { st: now - t > 2 * CADENCE[name] || file.ok === false ? 'stale' : 'fresh', age: now - t, words: `last heard ${age(now - t)}` });
+  f.dsn = one(dsn, dsn && dsn.time / 1000, 'dsn');
+  f.positions = one(pos, pos && Date.parse(pos.fetchedAt) / 1000, 'positions');
+  f.sites = one(sites, sites && Date.parse(sites.fetchedAt) / 1000, 'sites');
+  return f;
+}
+
+// ------------------------------------------------------------------ colours, from the OpenBridge tokens through the house roles
 const probe = document.createElement('canvas').getContext('2d');
 function token(name) {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888';
@@ -137,7 +154,7 @@ function token(name) {
 }
 let C = {};
 function readTokens() {
-  for (const n of ['text', 'dim', 'faint', 'off', 'space', 'earth', 'coast', 'body', 'sun', 'link', 'link-faint', 'caution']) C[n] = token(`--s-${n}`);
+  for (const n of ['ink', 'dim', 'faint', 'off', 'live', 'backdrop', 'section', 'caution']) C[n] = token(`--h-${n}`);
 }
 
 // ------------------------------------------------------------------ the stage
@@ -149,67 +166,129 @@ const overlay = document.createElement('canvas');
 overlay.className = 'overlay';
 stage.appendChild(overlay);
 const ctx = overlay.getContext('2d');
+const rollover = makeRollover($('stageWrap'));
+const caption = makeCaption($('stageWrap'));
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 1e13);
 camera.up.set(0, 0, 1);
-const sunLight = new THREE.PointLight(0xffffff, 3, 0, 0);
-scene.add(sunLight, new THREE.AmbientLight(0xffffff, 0.12));
 
+// A lit body: day side in the body colour, night side never below the faint colour, a soft terminator and a darkened limb.
+const bodyVertex = `#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec3 vN; varying vec3 vW;
+void main() {
+  vN = normalize(mat3(modelMatrix) * normal);
+  vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+  #include <logdepthbuf_vertex>
+}`;
+const bodyFragment = `#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform vec3 uDay; uniform vec3 uNight; uniform vec3 uSun; uniform float uSelf;
+varying vec3 vN; varying vec3 vW;
+void main() {
+  #include <logdepthbuf_fragment>
+  vec3 n = normalize(vN); vec3 v = normalize(-vW);
+  float lit = uSelf > 0.5 ? 1.0 : smoothstep(-0.12, 0.22, dot(n, normalize(uSun - vW)));
+  float limb = 0.72 + 0.28 * clamp(dot(n, v), 0.0, 1.0);
+  gl_FragColor = vec4(mix(uNight, uDay, lit) * limb, 1.0);
+  #include <colorspace_fragment>
+}`;
+const bodyMaterial = (self) => new THREE.ShaderMaterial({
+  vertexShader: bodyVertex, fragmentShader: bodyFragment,
+  uniforms: { uDay: { value: new THREE.Color() }, uNight: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uSelf: { value: self ? 1 : 0 } },
+});
 const meshes = new Map();
-const sphere = new THREE.SphereGeometry(1, 64, 32).rotateX(Math.PI / 2);
+const sphere = new THREE.SphereGeometry(1, 96, 48).rotateX(Math.PI / 2);
 const earth = new THREE.Group();
 earth.matrixAutoUpdate = false;
-const earthBall = new THREE.Mesh(sphere, new THREE.MeshLambertMaterial());
+const earthBall = new THREE.Mesh(sphere, bodyMaterial(false));
 earthBall.scale.set(sky.EARTH_RADII[0], sky.EARTH_RADII[0], sky.EARTH_RADII[1]);
 earth.add(earthBall);
 scene.add(earth);
-const linkLines = new THREE.Group();
-scene.add(linkLines);
+const ringMaterial = new THREE.ShaderMaterial({
+  vertexShader: bodyVertex.replace('vN = normalize(mat3(modelMatrix) * normal);', 'vN = vec3(0.0);'),
+  fragmentShader: `#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform vec3 uDay; varying vec3 vN; varying vec3 vW;
+void main() {
+  #include <logdepthbuf_fragment>
+  gl_FragColor = vec4(uDay, 0.4);
+  #include <colorspace_fragment>
+}`,
+  uniforms: { uDay: { value: new THREE.Color() } }, transparent: true, side: THREE.DoubleSide, depthWrite: false,
+});
+const saturnRings = new THREE.Mesh(new THREE.RingGeometry(SATURN_RINGS[0], SATURN_RINGS[1], 192, 1), ringMaterial);
+saturnRings.visible = false;
+scene.add(saturnRings);
+{ // the ring plane is Saturn's equator: turn the ring's z axis to Saturn's pole
+  const pole = sky.radec(...POLES[699]);
+  saturnRings.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...pole));
+}
 
 function meshFor(body) {
   if (body.id === '399') return earth;
   if (!body.radius) return null;
   let mesh = meshes.get(body.id);
   if (!mesh) {
-    const material = body.kind === 'sun' ? new THREE.MeshBasicMaterial() : new THREE.MeshLambertMaterial();
-    mesh = new THREE.Mesh(sphere, material);
+    mesh = new THREE.Mesh(sphere, bodyMaterial(body.kind === 'sun'));
     mesh.scale.setScalar(body.radius);
+    if (POLES[body.id]) mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...sky.radec(...POLES[body.id])));
     mesh.userData.kind = body.kind;
     meshes.set(body.id, mesh);
     scene.add(mesh);
+    paintMesh(mesh);
   }
   return mesh;
 }
-
+function paintMesh(mesh) {
+  const u = mesh.material.uniforms;
+  if (mesh.userData.kind === 'sun') { u.uDay.value.copy(C.ink.color); u.uNight.value.copy(C.ink.color); }
+  else { u.uDay.value.copy(C.ink.color); u.uNight.value.copy(C.faint.color); }
+}
 function paint() {
-  renderer.setClearColor(C.space.color);
-  earthBall.material.color.copy(C.earth.color);
-  for (const mesh of meshes.values()) mesh.material.color.copy(mesh.userData.kind === 'sun' ? C.sun.color : C.body.color);
-  for (const line of linkLines.children) line.material.color.copy(C.link.color);
-  if (coast) coast.material.color.copy(C.coast.color);
+  renderer.setClearColor(C.backdrop.color);
+  earthBall.material.uniforms.uDay.value.copy(C.ink.color);
+  earthBall.material.uniforms.uNight.value.copy(C.faint.color);
+  ringMaterial.uniforms.uDay.value.copy(C.dim.color);
+  for (const mesh of meshes.values()) paintMesh(mesh);
+  if (coast) coast.material.color.copy(C.backdrop.color);
 }
 
-let coast = null;
-async function loadCoast() {
+// coastlines: Natural Earth 110 m, and 50 m once the globe is over 300 px across (§7.6.2)
+let coast = null, coastDetail = 0;
+async function loadCoast(detail) {
+  if (coastDetail >= detail) return;
+  coastDetail = detail;
   try {
-    const topo = await (await fetch(LAND)).json();
+    const topo = await (await fetch(LAND[detail])).json();
     const land = feature(topo, topo.objects.land);
     const points = [];
     for (const f of land.features) {
       const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
       for (const poly of polys) for (const ring of poly) for (let i = 1; i < ring.length; i++) {
-        points.push(...sky.geodetic(ring[i - 1][1], ring[i - 1][0], 3), ...sky.geodetic(ring[i][1], ring[i][0], 3));
+        points.push(...sky.geodetic(ring[i - 1][1], ring[i - 1][0], 2), ...sky.geodetic(ring[i][1], ring[i][0], 2));
       }
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-    coast = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: C.coast.color }));
+    const next = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: C.backdrop.color, transparent: true, opacity: 0.7 }));
+    if (coast) { earth.remove(coast); coast.geometry.dispose(); }
+    coast = next;
     earth.add(coast);
-    state.coast = 'drawn';
+    state.coast = `Natural Earth 1:${detail} million`;
   } catch (error) {
     state.coast = `not drawn: ${error.message}`;
   }
+}
+
+let stars = [];
+async function loadStars() {
+  try {
+    const file = await (await fetch(STARS)).json();
+    stars = file.stars.map(([ra, dec, v]) => ({ dir: sky.radec(ra, dec), size: v < 1.5 ? 2.5 : v < 3.5 ? 1.6 : 1 }));
+  } catch { stars = []; }
 }
 
 function resize() {
@@ -217,57 +296,102 @@ function resize() {
   renderer.setSize(w, h, false);
   overlay.width = Math.round(w * devicePixelRatio);
   overlay.height = Math.round(h * devicePixelRatio);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(stage);
 
-// ------------------------------------------------------------------ the camera
-function minDistance(id) {
-  const body = state.bodies.get(id);
-  const r = body?.radius || 0;
-  return r + (MIN_ALTITUDE[id] ?? Math.max(r * 0.3, 500));
+// ------------------------------------------------------------------ the camera (house model)
+const tanHalf = Math.tan(FOV * Math.PI / 360);
+const shortSide = () => Math.min(stage.clientWidth, stage.clientHeight - (isPhone() ? sheetVisible() : 0)) || 1;
+/** Never nearer than 0.6 radii above the surface (§7.8.1); a few hundred km from a point. */
+const nearest = (id) => { const r = state.bodies.get(id)?.radius || (id === '399' ? RADII[399] : 0); return r ? r * 1.6 : 200; };
+const cam = createCamera({
+  fov: FOV,
+  minLogD: () => Math.log10(nearest(state.centre)),
+  maxLogD: Math.log10(MAX_DISTANCE),
+  onLimit: (which) => sayOnce(which === 'near' ? 'This is as close as the page comes: 0.6 radii above the surface.' : '2,700 AU: nothing we track is farther.'),
+});
+cam.state.logD = cam.goal.logD = Math.log10(20000);
+cam.target = () => state.bodies.get('399')?.pos || [0, 0, 0];
+let said = null, saidUntil = 0;
+const sayOnce = (text) => { said = text; saidUntil = performance.now() + 6000; };
+
+/** The distance that frames a body: its disc at 30% of the stage's short side, or for a point, its nearest named neighbour in frame (§7.5.7). */
+function arrival(id) {
+  const b = state.bodies.get(id);
+  if (!b) return 20000;
+  const H = stage.clientHeight || 1, k = (H / 2) / tanHalf; // px per km at distance 1
+  if (b.radius) return Math.max(nearest(id), (2 * b.radius * k) / (0.3 * shortSide()));
+  let near = Infinity;
+  for (const o of state.bodies.values()) if (o.id !== id && (o.kind !== 'craft' || o.radius)) near = Math.min(near, sky.length(sky.sub(o.pos, b.pos)));
+  return Math.min(MAX_DISTANCE, Math.max(2000, (near * 1.25 * k) / (shortSide() / 2)));
 }
-function zoom(factor) {
-  state.d = Math.min(MAX_DISTANCE, Math.max(minDistance(state.centre), state.d * factor));
+function select(id, { fly = true } = {}) {
+  if (!state.bodies.get(id)) return;
+  state.sel = id;
+  if (fly && id !== state.centre) {
+    state.centre = id;
+    cam.flyTo(() => state.bodies.get(id)?.pos || [0, 0, 0], arrival(id), { reduced: reduced() });
+    state.flightFrom = state.lastCentre; state.lastCentre = id;
+  } else if (fly) cam.flyTo(() => state.bodies.get(id)?.pos || [0, 0, 0], arrival(id), { reduced: reduced() });
+  writeHash();
+  renderInspector(true);
+  announce(`${state.bodies.get(id).name} selected.`);
+  layout();
 }
-function centreOn(id) {
-  if (!state.bodies.get(id)?.pos) return;
-  state.centre = id;
-  zoom(1);
-  renderPanels();
+function release() {
+  if (!state.sel) return;
+  state.sel = null;
+  writeHash();
+  renderInspector(true);
+  layout();
 }
-function viewDirection() {
-  const cp = Math.cos(state.pitch);
-  return [cp * Math.cos(state.yaw), cp * Math.sin(state.yaw), Math.sin(state.pitch)];
-}
-/** Turn the view so the camera looks down on a point (in the frame) from above it. */
-function lookFrom(dir) {
-  const r = sky.length(dir);
-  state.yaw = Math.atan2(dir[1], dir[0]);
-  state.pitch = Math.asin(dir[2] / r);
+const homeDistance = () => (2 * RADII[399] * ((stage.clientHeight || 1) / 2 / tanHalf)) / (0.75 * shortSide());
+function home() {
+  state.sel = null;
+  state.centre = '399';
+  cam.flyTo(() => state.bodies.get('399')?.pos || [0, 0, 0], homeDistance(), { reduced: reduced() });
+  writeHash(); renderInspector(true); layout();
 }
 
 // ------------------------------------------------------------------ one frame
 const PULSE_SPACING = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60, 120, 300, 600, 1800, 3600, 7200, 14400];
-const v3 = new THREE.Vector3();
+let lastFrame = performance.now(), view = null;
 
-function frame() {
+function frame(tNow) {
+  const dt = Math.min(100, tNow - lastFrame);
+  lastFrame = tNow;
   const now = Date.now() / 1000;
   state.now = now;
   state.bodies = placeBodies(now);
   const earthPos = state.bodies.get('399')?.pos || null;
   state.links = makeLinks(now, earthPos);
-  const focus = state.bodies.get(state.centre)?.pos || earthPos || [0, 0, 0];
-  const cam = sky.add(focus, sky.scale(viewDirection(), state.d));
-  const rel = (p) => sky.sub(p, cam);
+  state.fresh = freshness(now);
+  tour(tNow);
 
-  // the camera sits at the origin of what the GPU sees
-  const toFocus = rel(focus);
+  // the safe area: an overlay panel or the phone sheet moves the subject's centre, gliding
+  const want = safeOffset();
+  state.safe.x += (want.x - state.safe.x) * (1 - 2 ** (-dt / 100));
+  state.safe.y += (want.y - state.safe.y) * (1 - 2 ** (-dt / 100));
+
+  const focus = cam.step(dt, tNow) || earthPos || [0, 0, 0];
+  const d = cam.distance();
+  const camPos = sky.add(focus, sky.scale(cam.direction(), d));
+  const rel = (p) => sky.sub(p, camPos);
+  const W = stage.clientWidth, H = stage.clientHeight;
+
+  // the view: camera at the origin, looking at the focus; the same basis three.js builds
+  const fw = sky.scale(cam.direction(), -1);
+  let r = [fw[1] * 1 - fw[2] * 0, fw[2] * 0 - fw[0] * 1, 0]; // fw × up(0,0,1)
+  r = sky.scale(r, 1 / (sky.length(r) || 1));
+  const u = [r[1] * fw[2] - r[2] * fw[1], r[2] * fw[0] - r[0] * fw[2], r[0] * fw[1] - r[1] * fw[0]];
+  const fpx = (H / 2) / tanHalf;
+  view = { r, u, f: fw, fpx, cx: W / 2 + state.safe.x, cy: H / 2 + state.safe.y, W, H, rel, camPos, d, focus };
   camera.position.set(0, 0, 0);
-  camera.lookAt(toFocus[0], toFocus[1], toFocus[2]);
-  const nearest = Math.max(1, state.d - (state.bodies.get(state.centre)?.radius || 0));
-  camera.near = Math.max(0.01, nearest * 1e-3);
+  camera.lookAt(fw[0], fw[1], fw[2]);
+  camera.aspect = W / H;
+  camera.setViewOffset(W, H, -state.safe.x, -state.safe.y, W, H);
+  const centreR = state.bodies.get(state.centre)?.radius || 0;
+  camera.near = Math.max(0.01, Math.max(1, d - centreR) * 1e-3);
   camera.far = 1e13;
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
@@ -275,400 +399,766 @@ function frame() {
   // bodies
   for (const mesh of meshes.values()) mesh.visible = false;
   earth.visible = false;
+  const sunRel = rel([0, 0, 0]);
   for (const body of state.bodies.values()) {
-    const mesh = body.pos && meshFor(body);
+    const mesh = meshFor(body);
     if (!mesh) continue;
     const p = rel(body.pos);
     if (mesh === earth) {
       const M = sky.earthMatrix(now);
       earth.matrix.set(M[0], M[1], M[2], p[0], M[3], M[4], M[5], p[1], M[6], M[7], M[8], p[2], 0, 0, 0, 1);
       earth.matrixWorldNeedsUpdate = true;
-    } else mesh.position.set(p[0], p[1], p[2]);
+      earthBall.material.uniforms.uSun.value.set(...sunRel);
+    } else {
+      mesh.position.set(p[0], p[1], p[2]);
+      mesh.material.uniforms.uSun.value.set(...sunRel);
+    }
     mesh.visible = true;
   }
+  const saturn = state.bodies.get('699');
+  saturnRings.visible = Boolean(saturn);
+  if (saturn) saturnRings.position.set(...rel(saturn.pos));
   if (!earthPos) { // no positions at all: the Earth alone, at the camera's focus
     const M = sky.earthMatrix(now), p = rel([0, 0, 0]);
     earth.matrix.set(M[0], M[1], M[2], p[0], M[3], M[4], M[5], p[1], M[6], M[7], M[8], p[2], 0, 0, 0, 1);
     earth.matrixWorldNeedsUpdate = true;
+    earthBall.material.uniforms.uSun.value.set(p[0] + 1e9, p[1], p[2]);
     earth.visible = true;
   }
-  const sun = rel([0, 0, 0]);
-  sunLight.position.set(sun[0], sun[1], sun[2]);
-  sunLight.visible = Boolean(earthPos);
-
-  // links
-  while (linkLines.children.length > state.links.length) {
-    const line = linkLines.children.pop();
-    line.geometry.dispose();
+  if (document.visibilityState === 'visible') {
+    renderer.render(scene, camera);
+    drawOverlay(now, tNow, dt);
   }
-  state.links.forEach((link, i) => {
-    let line = linkLines.children[i];
-    if (!line) {
-      line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: C.link.color, transparent: true, opacity: 0.75 }));
-      line.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
-      line.frustumCulled = false;
-      linkLines.add(line);
-    }
-    line.visible = Boolean(link.craft?.pos);
-    if (!line.visible) return;
-    const a = rel(link.site.pos), b = rel(link.craft.pos);
-    line.geometry.attributes.position.array.set([...a, ...b]);
-    line.geometry.attributes.position.needsUpdate = true;
-  });
-
-  renderer.render(scene, camera);
-  drawOverlay(now, cam, rel);
   requestAnimationFrame(frame);
 }
 
-// ------------------------------------------------------------------ the overlay: markers, labels, pulses, the scale
-function project(p) {
-  v3.set(p[0], p[1], p[2]).applyMatrix4(camera.matrixWorldInverse);
-  if (v3.z >= 0) return null; // behind the camera
-  const depth = -v3.z;
-  v3.applyMatrix4(camera.projectionMatrix);
-  const w = overlay.width / devicePixelRatio, h = overlay.height / devicePixelRatio;
-  return { x: (v3.x + 1) / 2 * w, y: (1 - v3.y) / 2 * h, depth };
+// ------------------------------------------------------------------ projection, in float64, the overlay's own
+function toView(p) { // p relative to the camera
+  return [p[0] * view.r[0] + p[1] * view.r[1] + p[2] * view.r[2], p[0] * view.u[0] + p[1] * view.u[1] + p[2] * view.u[2], p[0] * view.f[0] + p[1] * view.f[1] + p[2] * view.f[2]];
 }
-const pxPerKm = (depth) => (overlay.height / devicePixelRatio) / 2 / (depth * Math.tan(FOV * Math.PI / 360));
-
-function drawOverlay(now, cam, rel) {
-  const dpr = devicePixelRatio, w = overlay.width / dpr, h = overlay.height / dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-  ctx.font = '12px "Noto Sans", sans-serif';
-  ctx.textBaseline = 'middle';
-  const taken = [];
-  const free = (x, y, width, lines = 1) => {
-    const box = [x - 2, y - 9, x + width + 2, y + 9 + 15 * (lines - 1)];
-    if (taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) return false;
-    taken.push(box);
-    return true;
-  };
-  const inView = (s) => s && s.x > -20 && s.x < w + 20 && s.y > -20 && s.y < h + 20;
-  state.hits = [];
-
-  // bodies: the centre first, then the Earth, Sun, Moon, planets, then craft nearest the Earth first
-  const earthPos = state.bodies.get('399')?.pos;
-  const order = [...state.bodies.values()].filter((b) => b.pos).sort((a, b) => rank(a) - rank(b));
-  function rank(b) {
-    if (b.id === state.centre) return -10;
-    const first = { 399: -9, 10: -8, 301: -7 }[b.id];
-    if (first != null) return first;
-    if (b.kind === 'planet') return -6 + Number(b.id) / 1000;
-    return earthPos ? sky.length(sky.sub(b.pos, earthPos)) : 0;
-  }
-  // markers first, each keeping its own place, then the names
-  const shown = [];
-  for (const body of order) {
-    const s = project(rel(body.pos));
-    if (!inView(s)) continue;
-    const r = body.radius * pxPerKm(s.depth);
-    if (r < 3) {
-      ctx.strokeStyle = body.kind === 'craft' ? C.link.css : C.text.css;
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      if (body.kind === 'craft') ctx.rect(s.x - 3.5, s.y - 3.5, 7, 7);
-      else ctx.arc(s.x, s.y, 5, 0, 2 * Math.PI);
-      ctx.stroke();
-      taken.push([s.x - 6, s.y - 6, s.x + 6, s.y + 6]);
+function screen(q) { return { x: view.cx + (q[0] / q[2]) * view.fpx, y: view.cy - (q[1] / q[2]) * view.fpx, depth: q[2] }; }
+function project(p) { const q = toView(view.rel(p)); return q[2] > 0 ? screen(q) : null; }
+/** A polyline through points in the frame, clipped at the near plane, drawn in screen space. */
+function polyline(points, closed = false) {
+  const near = view.d * 1e-6;
+  ctx.beginPath();
+  let prev = null, started = false;
+  const list = closed ? [...points, points[0]] : points;
+  for (const p of list) {
+    const q = toView(view.rel(p));
+    if (prev) {
+      let a = prev, b = q;
+      if (a[2] < near && b[2] < near) { prev = q; started = false; continue; }
+      if (a[2] < near) { const t = (near - a[2]) / (b[2] - a[2]); a = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, near]; started = false; }
+      if (b[2] < near) { const t = (near - a[2]) / (b[2] - a[2]); b = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, near]; }
+      const sa = screen(a), sb = screen(b);
+      if (!started) { ctx.moveTo(sa.x, sa.y); started = true; }
+      ctx.lineTo(sb.x, sb.y);
+      if (q[2] < near) started = false;
     }
-    state.hits.push({ id: body.id, x: s.x, y: s.y, r: Math.max(r, 10) });
-    if (r < Math.min(w, h) * 0.3) shown.push({ body, s, r }); // else the body itself fills the view
+    prev = q;
   }
-  for (const { body, s, r } of shown) {
-    const text = body.name;
-    const x = s.x + Math.max(r, 5) + 6;
-    if (free(x, s.y, ctx.measureText(text).width)) {
-      ctx.fillStyle = body.id === state.centre ? C.text.css : C.dim.css;
-      ctx.fillText(text, x, s.y);
+  ctx.stroke();
+}
+const pxPerKm = (depth) => view.fpx / depth;
+const smooth = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+// ------------------------------------------------------------------ the overlay
+function drawOverlay(now, tNow, dt) {
+  const dpr = devicePixelRatio, { W, H } = view;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.lineWidth = 1;
+  const marks = [];
+  const discs = []; // bodies big enough to hide what is behind them
+  const earthPos = state.bodies.get('399')?.pos;
+
+  for (const body of state.bodies.values()) {
+    const s = project(body.pos);
+    if (!s) continue;
+    const r = body.radius * pxPerKm(s.depth);
+    body.screen = s; body.px = r;
+    if (r > 3) discs.push({ x: s.x, y: s.y, r, depth: s.depth, id: body.id });
+  }
+  const hidden = (s, id) => discs.some((d) => d.id !== id && d.depth < s.depth && Math.hypot(s.x - d.x, s.y - d.y) < d.r);
+
+  // the real sky: stars brighter than magnitude 5, at infinity
+  const starAlpha = 0.25 + 0.45 * smooth(Math.log10(view.d), 9.5, 11);
+  ctx.fillStyle = C.faint.css;
+  for (const star of stars) {
+    const q = toView(star.dir);
+    if (q[2] <= 0) continue;
+    const s = screen(q);
+    if (s.x < 0 || s.y < 0 || s.x > W || s.y > H || discs.some((d) => Math.hypot(s.x - d.x, s.y - d.y) < d.r)) continue;
+    ctx.globalAlpha = starAlpha;
+    ctx.fillRect(s.x - star.size / 2, s.y - star.size / 2, star.size, star.size);
+  }
+  ctx.globalAlpha = 1;
+
+  // ground: orbits, light-time rings, the Voyagers' paths (§9.3), each fading in and out by its size on screen
+  const short = Math.min(W, H);
+  const sizeAlpha = (px) => smooth(px, 40, 80) * (1 - smooth(px, 1.5 * short, 3 * short));
+  ctx.strokeStyle = C.faint.css;
+  state.ground = [];
+  for (const id of PLANETS.slice(1)) {
+    const st = state.data.positions?.bodies?.[id] && sky.stateAt(statesOf(id), now);
+    const orbit = st && ellipseCache(id, st, sky.GM_SUN);
+    if (!orbit) continue;
+    const a = sizeAlpha(orbit.a * pxPerKm(view.d)) * 0.8;
+    if (a < 0.02) continue;
+    ctx.globalAlpha = a;
+    polyline(orbit.points, true);
+  }
+  const moonSt = earthPos && statesOf('301') && sky.stateAt(statesOf('301'), now), earthSt = earthPos && sky.stateAt(statesOf('399'), now);
+  if (moonSt && earthSt) {
+    const relSt = moonSt.map((v, i) => v - earthSt[i]);
+    const orbit = ellipseCache('301', relSt, sky.GM_EARTH_MOON);
+    if (orbit) {
+      const a = sizeAlpha(orbit.a * pxPerKm(view.d)) * 0.8;
+      if (a > 0.02) { ctx.globalAlpha = a; polyline(orbit.points.map((p) => sky.add(p, earthPos)), true); }
+    }
+  }
+  if (earthPos) {
+    const es = project(earthPos);
+    if (es) {
+      for (const [seconds, name] of RINGS) {
+        const R = seconds * sky.C, px = R * pxPerKm(view.d), a = sizeAlpha(px) * 0.7;
+        if (a < 0.02) continue;
+        const pts = [];
+        for (let i = 0; i < 160; i++) { const t = (2 * Math.PI * i) / 160; pts.push(sky.add(earthPos, [R * Math.cos(t), R * Math.sin(t), 0])); }
+        ctx.globalAlpha = a;
+        ctx.setLineDash([1, 3]);
+        polyline(pts, true);
+        ctx.setLineDash([]);
+        // its name, once, where the ring is rightmost on the stage
+        let best = null;
+        for (const p of pts) { const s = project(p); if (s && s.x < W - 120 && s.y > 40 && s.y < H - 60 && (!best || s.x > best.x)) best = s; }
+        if (best) marks.push({ kind: 'ring', key: `ring:${seconds}`, x: best.x, y: best.y, r: 0, name, value: '', prio: 9, alpha: a, info: { title: name, note: `Everything on this ring is ${name.replace('1 ', 'one ')} of light from the Earth's centre: a signal sent from here reaches it that long after it leaves. Drawn in the ecliptic plane.` } });
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+  for (const id of ['-31', '-32']) {
+    const st = statesOf(id) && sky.stateAt(statesOf(id), now);
+    if (!st) continue;
+    const path = voyagerPath(id, st, now);
+    const hpx = 120 * sky.AU * pxPerKm(view.d);
+    const a = smooth(hpx, 30, 60) * (1 - smooth(hpx, 3 * short, 6 * short));
+    if (a > 0.02) {
+      ctx.globalAlpha = a * 0.7; ctx.strokeStyle = C.faint.css; polyline(path.points);
+      const hp = project(path.crossing);
+      if (hp && !hidden(hp, id)) {
+        ctx.globalAlpha = a; ctx.strokeStyle = C.dim.css;
+        ctx.beginPath(); ctx.moveTo(hp.x - 4, hp.y - 4); ctx.lineTo(hp.x + 4, hp.y + 4); ctx.moveTo(hp.x + 4, hp.y - 4); ctx.lineTo(hp.x - 4, hp.y + 4); ctx.stroke();
+        const name = state.bodies.get(id)?.name || (id === '-31' ? 'Voyager 1' : 'Voyager 2');
+        marks.push({ kind: 'history', key: `hp:${id}`, id, x: hp.x, y: hp.y, r: 5, name: `${name} left the heliosphere`, value: HELIOPAUSE[id].words, prio: 8, alpha: a,
+          info: { title: `${name} crossed the heliopause`, hero: vu((sky.length(path.crossing) / sky.AU).toFixed(0), 'AU from the Sun'),
+            rows: [['When', HELIOPAUSE[id].words]],
+            note: `History: here ${name} left the Sun's bubble of solar wind, as its plasma and cosmic-ray instruments saw it. Drawn on its path since ${LAST_FLYBY[id][1]}, computed back from its orbit now.` } });
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // links: a line from the complex to where the craft was when the signal now arriving left it; beads at the speed of light
+  const dsnStale = state.fresh.dsn.st !== 'fresh';
+  for (const link of state.links) {
+    if (!link.end) continue;
+    ctx.strokeStyle = dsnStale ? C.dim.css : C.live.css;
+    ctx.globalAlpha = dsnStale ? 0.7 : 0.75;
+    ctx.setLineDash(dsnStale ? [2, 3] : []);
+    polyline([link.site.pos, link.end]);
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    link.screen = [project(link.site.pos), project(link.end)];
+    if (dsnStale) continue; // a stale picture never animates as if live
+    const along = sky.sub(link.end, link.site.pos), L = sky.length(along), uu = sky.scale(along, 1 / L), lt = L / sky.C;
+    const spacing = PULSE_SPACING.find((p) => p >= lt / 6) || PULSE_SPACING[PULSE_SPACING.length - 1];
+    link.spacing = spacing;
+    ctx.fillStyle = C.live.css;
+    for (const dir of new Set(link.signals.map((s) => s.dir))) {
+      const k0 = Math.ceil((now - lt) / spacing), k1 = Math.floor(now / spacing);
+      for (let k = k0; k <= k1 && k - k0 < 12; k++) {
+        const travelled = (now - k * spacing) * sky.C;
+        const at = dir === 'up' ? sky.add(link.site.pos, sky.scale(uu, travelled)) : sky.add(link.end, sky.scale(uu, -travelled));
+        const s = project(at);
+        if (!s || s.x < -4 || s.y < -4 || s.x > W + 4 || s.y > H + 4 || hidden(s)) continue;
+        ctx.beginPath(); ctx.arc(s.x, s.y, 2.5, 0, 2 * Math.PI); ctx.fill();
+      }
     }
   }
 
   // the complexes, when the Earth is large enough to hold them
   if (earthPos) {
-    const es = project(rel(earthPos));
-    const er = es ? sky.EARTH_RADII[0] * pxPerKm(es.depth) : 0;
+    const er = state.bodies.get('399').px || 0;
     if (er > 30) {
-      const active = new Set(state.links.map((l) => l.site.name));
+      if (er > 150) loadCoast(50).then(paint);
       for (const site of sitePositions(now, earthPos)) {
-        const up = sky.sub(site.pos, earthPos), toCam = sky.sub(cam, site.pos);
-        if (up[0] * toCam[0] + up[1] * toCam[1] + up[2] * toCam[2] <= 0) continue; // on the far side
-        const s = project(rel(site.pos));
-        if (!inView(s)) continue;
-        const lit = active.has(site.name);
-        if (lit) {
-          const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 14);
-          glow.addColorStop(0, C.link.css);
-          glow.addColorStop(1, 'transparent');
-          ctx.globalAlpha = 0.55;
-          ctx.fillStyle = glow;
-          ctx.fillRect(s.x - 14, s.y - 14, 28, 28);
-          ctx.globalAlpha = 1;
-        }
-        ctx.fillStyle = lit ? C.link.css : C.faint.css;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, 3, 0, 2 * Math.PI);
-        ctx.fill();
-        const n = state.links.filter((l) => l.site.name === site.name).length;
-        const text = `${site.friendlyName}${n ? ` · ${n} link${n > 1 ? 's' : ''}` : ''}`;
-        if (free(s.x + 9, s.y, ctx.measureText(text).width)) {
-          ctx.fillStyle = lit ? C.text.css : C.dim.css;
-          ctx.fillText(text, s.x + 9, s.y);
-        }
+        const up = sky.sub(site.pos, earthPos), toCam = sky.sub(view.camPos, site.pos);
+        if (up[0] * toCam[0] + up[1] * toCam[1] + up[2] * toCam[2] <= 0) continue; // the far side
+        const s = project(site.pos);
+        if (!s) continue;
+        const n = state.links.filter((l) => l.site.name === site.name);
+        ctx.fillStyle = n.length ? C.ink.css : C.faint.css;
+        ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, 2 * Math.PI); ctx.fill();
+        marks.push({ kind: 'site', key: `site:${site.name}`, x: s.x, y: s.y, r: 3, name: site.friendlyName, value: n.length ? `${n.length} link${n.length > 1 ? 's' : ''}` : 'quiet', prio: 3.5,
+          info: { title: `${site.friendlyName}, a Deep Space Network complex`, hero: vu(n.length, n.length === 1 ? 'link' : 'links'),
+            rows: n.slice(0, 4).map((l) => [l.dish, esc(`${l.name} · ${l.signals.map((g) => `${g.dir === 'up' ? '↑' : '↓'}${g.band}`).join(' ')}`)]),
+            note: 'Its dishes, at the place they stand on the turning Earth.', fresh: dsnFreshWords() } });
       }
     }
   }
 
-  // links: pulses at the speed of light, and a label where the line leaves the view
+  // bodies: glyphs under 3 px, crossfading to the lit disc by 24 px (§7.6)
+  for (const body of state.bodies.values()) {
+    const s = body.screen;
+    if (!s || s.x < -40 || s.y < -40 || s.x > W + 40 || s.y > H + 40) continue;
+    const occluded = hidden(s, body.id);
+    const r = body.px || 0;
+    const glyph = body.radius ? 1 - smooth(r, 3, 24) : 1;
+    if (glyph > 0.02 && !occluded) {
+      ctx.globalAlpha = glyph;
+      ctx.strokeStyle = C.ink.css;
+      const g = remScale();
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      if (body.kind === 'craft') ctx.rect(s.x - 3.5 * g, s.y - 3.5 * g, 7 * g, 7 * g);
+      else ctx.arc(s.x, s.y, 5 * g, 0, 2 * Math.PI);
+      ctx.stroke();
+      if (body.kind === 'sun') { ctx.beginPath(); ctx.arc(s.x, s.y, 1.5, 0, 2 * Math.PI); ctx.fillStyle = C.ink.css; ctx.fill(); }
+      ctx.lineWidth = 1;
+    }
+    ctx.globalAlpha = 1;
+    if (occluded) continue;
+    // a body that fills much of the stage keeps its pole line and its name at its limb
+    if (r > 0.6 * Math.min(W, H) && POLES[body.id] && body.id !== '399') {
+      const pole = sky.radec(...POLES[body.id]);
+      const a = project(sky.add(body.pos, sky.scale(pole, body.radius * 1.12))), b = project(sky.add(body.pos, sky.scale(pole, -body.radius * 1.12)));
+      if (a && b) { ctx.strokeStyle = C.faint.css; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    }
+    const lt = earthPos && body.id !== '399' ? sky.length(sky.sub(body.pos, earthPos)) / sky.C : null;
+    const live = state.links.some((l) => l.id === body.id);
+    const prio = body.id === state.sel ? 0 : body.kind === 'planet' || body.kind === 'sun' ? (body.id === '399' ? 2.5 : 3) : body.kind === 'moon' ? 4 : live ? 2.8 : 5;
+    const lx = r > 24 ? Math.min(s.x + r * 0.72, W - 8) : s.x, ly = r > 24 ? Math.max(s.y - r * 0.72, 16) : s.y;
+    marks.push({ kind: 'body', key: body.id, id: body.id, x: lx, y: ly, hx: s.x, hy: s.y, r: r > 24 ? 0 : Math.max(5, r), hr: Math.max(r, 5), name: body.name, value: lt == null ? (body.id === '399' ? 'home' : '') : sky.lightTime(lt), prio, info: bodyInfo(body, lt) });
+  }
+
+  // links as marks for the pointer (their middle on the stage)
   for (const link of state.links) {
-    if (!link.craft?.pos) continue;
-    const from = link.site.pos, to = link.craft.pos;
-    const along = sky.sub(to, from), L = sky.length(along), u = sky.scale(along, 1 / L);
-    const lt = L / sky.C;
-    const spacing = PULSE_SPACING.find((p) => p >= lt / 6) || PULSE_SPACING[PULSE_SPACING.length - 1];
-    for (const dir of new Set(link.signals.map((s) => s.dir))) {
-      const k0 = Math.ceil((now - lt) / spacing), k1 = Math.floor(now / spacing);
-      for (let k = k0; k <= k1 && k - k0 < 12; k++) {
-        const travelled = (now - k * spacing) * sky.C;
-        const at = dir === 'up' ? sky.add(from, sky.scale(u, travelled)) : sky.add(to, sky.scale(u, -travelled));
-        const s = project(rel(at));
-        if (!inView(s)) continue;
-        const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 7);
-        glow.addColorStop(0, C.text.css);
-        glow.addColorStop(0.35, C.link.css);
-        glow.addColorStop(1, 'transparent');
-        ctx.fillStyle = glow;
-        ctx.fillRect(s.x - 7, s.y - 7, 14, 14);
-      }
-    }
-    // walking out from the dish: the last point still in view, or, if the dish is out of view, where the line comes in
-    let spot = null, entered = false;
-    for (let i = 0; i <= 80; i++) {
-      const f = 10 ** (-12 + 12 * i / 80);
-      const s = project(rel(sky.add(from, sky.scale(along, f))));
-      const inside = s && s.x > 40 && s.x < w - 40 && s.y > 20 && s.y < h - 30;
-      if (inside && i === 0) entered = true;
-      if (inside) spot = s;
-      if (inside && !entered) break;
-    }
-    if (!spot) continue;
-    const lines = [`${link.dish} → ${link.name}`, linkWords(link)];
-    const width = Math.max(...lines.map((t) => ctx.measureText(t).width));
-    const x = spot.x + 8 + width < w - 4 ? spot.x + 8 : spot.x - 8 - width; // keep the words inside the view
-    if (!free(x, spot.y, width, 2)) continue;
-    ctx.fillStyle = C.text.css;
-    ctx.fillText(lines[0], x, spot.y);
-    ctx.fillStyle = C.dim.css;
-    ctx.fillText(lines[1], x, spot.y + 15);
+    const [a, b] = link.screen || [];
+    if (!a || !b) continue;
+    marks.push({ kind: 'link', key: `link:${link.key}`, link, seg: [a, b], x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, r: 0, prio: 99, info: linkInfo(link) });
   }
 
-  // the scale bar, at the distance of the centre
-  const kmPerPx = 1 / pxPerKm(state.d);
-  const bar = sky.scaleBar(kmPerPx, 220);
+  // off-stage chevron for the held thing (§7.7.6)
+  const sel = state.sel && state.bodies.get(state.sel);
+  state.chevron = null;
+  if (sel && !cam.flight) {
+    const q = toView(view.rel(sel.pos));
+    const s = q[2] > 0 ? screen(q) : null;
+    if (!s || s.x < 0 || s.y < 0 || s.x > W || s.y > H) {
+      let dx = q[2] > 0 ? s.x - view.cx : q[0], dy = q[2] > 0 ? s.y - view.cy : -q[1];
+      const k = Math.min((W / 2 - 40) / Math.abs(dx || 1e-9), (H / 2 - 40) / Math.abs(dy || 1e-9));
+      const x = view.cx + dx * k, y = view.cy + dy * k, ang = Math.atan2(dy, dx);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.strokeStyle = C.ink.css; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-6, -8); ctx.lineTo(4, 0); ctx.lineTo(-6, 8); ctx.stroke(); ctx.restore(); ctx.lineWidth = 1;
+      state.chevron = { x, y, id: sel.id };
+      const lt = earthPos ? sky.lightTime(sky.length(sky.sub(sel.pos, earthPos)) / sky.C) : '';
+      marks.push({ kind: 'chevron', key: `chev:${sel.id}`, id: sel.id, x: x + (dx > 0 ? -12 : 12), y, r: 0, name: sel.name, value: lt, prio: 0, flip: dx > 0, info: bodyInfo(sel, null) });
+    }
+  }
+
+  // the hover and selection forms (§8.2, §8.3)
+  const hov = state.hover && marks.find((m) => m.key === state.hover);
+  for (const m of marks) {
+    if (m.kind !== 'body') continue;
+    if (m.key === state.sel || m.key === state.hover || (state.focus >= 0 && state.focusKey === m.key)) {
+      ctx.strokeStyle = C.ink.css; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(m.hx, m.hy, Math.max(m.hr + 4, 9), 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
+    }
+  }
+  if (hov?.kind === 'link') { ctx.strokeStyle = C.ink.css; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(hov.seg[0].x, hov.seg[0].y); ctx.lineTo(hov.seg[1].x, hov.seg[1].y); ctx.stroke(); ctx.lineWidth = 1; }
+
+  drawLabels(marks, tNow, dt);
+  state.marks = marks;
+  if (hov) rollover.move(anchorOf(hov));
+
+  // the scale bar, at the distance of the centre, and the caption
+  const kmPerPx = 1 / pxPerKm(view.d);
+  const bar = sky.scaleBar(kmPerPx, isPhone() ? 120 : 200);
   $('scaleBar').style.width = `${bar.px.toFixed(1)}px`;
-  $('scaleText').textContent = `${bar.text} · light crosses it in ${bar.light}`;
+  $('scaleText').innerHTML = `${vu(...splitUnit(bar.text))} · light crosses it in ${vu(...splitUnit(bar.light))}`;
+  caption.set(captionNow(now));
+  freshLine(now);
+}
+let remK = 1;
+const remScale = () => remK;
+new ResizeObserver(() => { remK = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1; }).observe(document.documentElement);
+const splitUnit = (t) => { const i = t.search(/ [^\d,.\s]+$/); return i > 0 ? [t.slice(0, i), t.slice(i + 1)] : [t, '']; };
+
+const orbitCache = new Map();
+function ellipseCache(id, st, mu) {
+  const c = orbitCache.get(id);
+  if (c && Math.abs(c.t - state.now) < 600) return c.orbit;
+  const orbit = sky.ellipse(st, mu);
+  orbitCache.set(id, { t: state.now, orbit });
+  return orbit;
+}
+function voyagerPath(id, st, now) {
+  const c = orbitCache.get(`path:${id}`);
+  if (c && Math.abs(c.t - now) < 3600) return c.path;
+  const [t0] = LAST_FLYBY[id];
+  const points = [];
+  for (let i = 0; i <= 48; i++) points.push(sky.propagate(st, sky.GM_SUN, (t0 - now) * (1 - i / 48)));
+  const path = { points, crossing: sky.propagate(st, sky.GM_SUN, HELIOPAUSE[id].date - now) };
+  orbitCache.set(`path:${id}`, { t: now, path });
+  return path;
 }
 
-function linkWords(link) {
-  const dirs = link.signals.map((s) => `${s.dir} ${s.band} ${sky.rate(s.rate)}`).join(', ');
-  return `${dirs} · one-way ${sky.lightTime(link.oneWay)}`;
+// ------------------------------------------------------------------ labels: two lines, priority, budget, fade (§2.5, §7.7)
+function drawLabels(marks, tNow, dt) {
+  const budget = isWall() ? 20 : isPhone() ? 6 : 12;
+  const taken = [];
+  const flightSet = cam.flight ? new Set([state.flightFrom, state.centre]) : null;
+  const candidates = marks.filter((m) => m.name && m.kind !== 'link' && (m.hx ?? m.x) >= 0 && (m.hx ?? m.x) <= view.W && (m.hy ?? m.y) >= 0 && (m.hy ?? m.y) <= view.H).map((m) => ({ ...m, prio: m.key === state.hover ? 0.5 : m.prio }))
+    .filter((m) => !flightSet || m.kind !== 'body' || flightSet.has(m.id) || m.prio <= 3)
+    .sort((a, b) => a.prio - b.prio);
+  // clusters: marks within 12 px of a higher one merge into it, with a count (§7.7.5)
+  const heads = [];
+  for (const m of candidates) {
+    const head = m.kind === 'body' && heads.find((h) => h.kind === 'body' && Math.hypot(h.hx - m.hx, h.hy - m.hy) < 12);
+    if (head) { head.members = (head.members || 1) + 1; head.memberNames = [...(head.memberNames || [head.name]), m.name]; }
+    else heads.push(m);
+  }
+  ctx.textBaseline = 'middle';
+  const k = remScale();
+  const font1 = `500 ${12 * k}px "Noto Sans", sans-serif`, font2 = `400 ${12 * k}px "Noto Sans", sans-serif`;
+  let shown = 0;
+  const seen = new Set();
+  for (const m of heads) {
+    seen.add(m.key);
+    const second = m.members > 1 ? `${m.value ? `${m.value} · ` : ''}and ${m.members - 1} more` : m.value;
+    ctx.font = font1; const w1 = ctx.measureText(m.name).width;
+    ctx.font = font2; const w2 = second ? ctx.measureText(second).width : 0;
+    const w = Math.max(w1, w2), h = (second ? 32 : 16) * k;
+    let x = m.flip ? m.x - 8 * k - (m.r || 0) - w : m.x + 8 * k + (m.r || 0), y = m.y;
+    if (x + w > view.W - 4) x = m.x - 8 * k - (m.r || 0) - w;          // flipped where it would leave the stage
+    if (x < 4) x = 4;
+    y = Math.max(14 * k, Math.min(view.H - h + 6 * k, y));                   // never off the top or bottom
+    const box = [x - 4, y - 10 * k - 4, x + w + 4, y - 10 * k + h + 4];
+    // a label never covers another label or another mark (its own cluster's are its own)
+    const hx = m.hx ?? m.x, hy = m.hy ?? m.y;
+    const onMark = marks.some((o) => o.kind === 'body' && o.key !== m.key && Math.hypot(o.hx - hx, o.hy - hy) >= 12 && o.hx + 6 > box[0] && o.hx - 6 < box[2] && o.hy + 6 > box[1] && o.hy - 6 < box[3]);
+    const clear = shown < budget && !onMark && !taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1]);
+    let ls = state.labels.get(m.key);
+    if (!ls) ls = { a: 0, clearSince: tNow - 200 };
+    if (!clear) ls.clearSince = null; else if (ls.clearSince == null) ls.clearSince = tNow;
+    const want = clear && tNow - ls.clearSince >= 200 ? 1 : 0;   // back only after 200 ms clear
+    ls.a += (want - ls.a) * (1 - 2 ** (-dt / 50));                  // in and out over about --d-quick
+    state.labels.set(m.key, ls);
+    if (clear) { taken.push(box); shown++; }
+    if (ls.a < 0.02) continue;
+    ctx.globalAlpha = ls.a * (m.alpha ?? 1);
+    ctx.shadowColor = C.backdrop.css; ctx.shadowBlur = 6;
+    ctx.font = font1; ctx.fillStyle = C.ink.css; ctx.fillText(m.name, x, y);
+    if (second) { ctx.font = font2; ctx.fillStyle = C.dim.css; ctx.fillText(second, x, y + 16 * k); }
+    ctx.shadowBlur = 0;
+    m.labelBox = box; m.memberNames = m.memberNames || null;
+    const orig = marks.find((o) => o.key === m.key); if (orig) { orig.labelBox = box; orig.members = m.members; orig.memberNames = m.memberNames; }
+  }
+  ctx.globalAlpha = 1;
+  for (const key of state.labels.keys()) if (!seen.has(key)) state.labels.delete(key);
 }
 
-// ------------------------------------------------------------------ the panels
-function renderPanels() {
-  const now = state.now || Date.now() / 1000;
+// ------------------------------------------------------------------ words for the marks
+function dsnFreshWords() {
+  const f = state.fresh?.dsn;
+  return !f || f.st === 'fresh' ? '' : f.st === 'absent' ? 'DSN Now: not heard yet' : `DSN Now ${f.words} · stale`;
+}
+function bodyInfo(body, lt) {
+  const earthPos = state.bodies.get('399')?.pos;
+  const d = earthPos ? sky.length(sky.sub(body.pos, earthPos)) : null;
+  const rows = [];
+  if (body.id !== '399' && d != null) rows.push(['From the Earth', vu(...splitUnit(sky.distance(d)))]);
+  if (body.id !== '10') rows.push(['From the Sun', vu(...splitUnit(sky.distance(sky.length(body.pos))))]);
+  if (body.radius) rows.push(['Radius', vu(body.radius.toLocaleString('en-GB'), 'km')]);
+  const links = state.links.filter((l) => l.id === body.id).length;
+  if (links) rows.push(['Links now', String(links)]);
+  const by = body.by === 'JPL Horizons' ? 'Placed by JPL Horizons.' : `Placed by ${body.by}.`;
+  return {
+    title: body.name,
+    hero: body.id === '399' ? vu('home', '') : lt != null ? vu(...splitUnit(sky.lightTime(lt))) : '',
+    rows,
+    note: body.id === '399' ? 'Light-times on this page are measured from the Earth’s centre.' : lt != null ? `${by} Light left it ${sky.lightTime(lt)} ago.` : by,
+    fresh: state.fresh?.positions?.st === 'fresh' ? '' : `Horizons ${state.fresh?.positions?.words || ''}`,
+  };
+}
+function linkInfo(link) {
+  const sites = state.data.sites?.sites.find((s) => s.name === link.site.name);
+  const rows = [['Dish', `${link.dish}${sites?.dishes?.[link.dish] ? ` (${sites.dishes[link.dish].toLowerCase()})` : ''}`]];
+  for (const s of link.signals) rows.push([s.dir === 'up' ? 'Up to the craft' : 'Down to the Earth', `${s.band} band · ${s.rate ? vu(...splitUnit(sky.rate(s.rate))) : 'rate not given'}`]);
+  if (link.pointingError != null) rows.push(['Pointing', `${link.pointingError.toFixed(1)}° from Horizons`]);
+  const spacing = link.spacing ? sky.lightTime(link.spacing).replace(/^1 (\w+)$/, 'a $1') : null;
+  return {
+    title: `${link.site.friendlyName} → ${link.name}`,
+    hero: vu(...splitUnit(sky.lightTime(link.oneWay))),
+    rows,
+    note: `${spacing ? `Each bead is a signal at the speed of light, sent ${sky.lightTime(link.spacing)} apart. ` : ''}${link.retarded ? 'The line ends where the craft was when the signal now arriving left it.' : 'The line ends where the craft is now.'}`,
+    fresh: dsnFreshWords(),
+  };
+}
+
+// ------------------------------------------------------------------ the caption line, by band (§9.3)
+function captionNow(now) {
+  if (said && performance.now() < saidUntil) return said;
+  if (!state.data.positions && !state.data.dsn) return performance.now() > 8000 ? 'Still waiting for the job’s files: positions from JPL Horizons and links from DSN Now.' : 'Listening for the Deep Space Network…';
+  const earthPos = state.bodies.get('399')?.pos;
+  if (!earthPos) return 'Positions from JPL Horizons are absent, so the Earth is drawn alone.';
+  const lt = (id) => { const b = state.bodies.get(id); return b ? sky.lightTime(sky.length(sky.sub(b.pos, earthPos)) / sky.C) : null; };
+  const reach = view.d * tanHalf; // km from the centre to the stage's edge
+  const phone = isPhone();
+  const c = state.centre !== '399' && state.bodies.get(state.centre);
+  if (c && !cam.flight && reach < Math.max(40 * (c.radius || 0), 2e6)) {
+    const links = state.links.filter((l) => l.id === c.id).length;
+    return phone ? `${c.name}: ${lt(c.id)} of light away.` : `${c.name}. Light from it takes ${lt(c.id)} to reach us${links ? `; ${links} dish${links > 1 ? 'es are' : ' is'} talking to it` : ''}.`;
+  }
+  const talking = new Set(state.links.map((l) => l.dish)).size;
+  if (reach < 5e4) return phone ? `The Earth: ${talking} dishes talking.` : `The Earth, and the dishes listening from it: ${talking} talking now.`;
+  if (reach < 2e6) return phone ? `The Moon: light takes ${lt('301')}.` : `The Moon’s distance. Light from it takes ${lt('301')} to reach us.`;
+  if (reach < 0.1 * sky.AU) return phone ? 'L1 and L2, 1.5 million km out.' : 'The L1 and L2 stations, 1.5 million km sunward and beyond.';
+  if (reach < 3 * sky.AU) return phone ? `Sunlight takes ${lt('10')} to reach us.` : `The inner planets. Sunlight takes ${lt('10')} to reach us.`;
+  if (reach < 60 * sky.AU) return phone ? `A command to Neptune: ${lt('899')}.` : `The outer planets. A command to Neptune arrives ${lt('899')} later.`;
+  return phone ? `Voyager 1, ${lt('-31')} of light out.` : `Voyager 1, ${lt('-31')} of light out. Nothing made by people is farther.`;
+}
+
+function freshLine(now) {
+  const f = state.fresh;
+  const out = [];
+  if (f.dsn.st !== 'fresh') out.push(`DSN Now ${f.dsn.st === 'absent' ? 'not heard yet' : `${f.dsn.words} · stale`}`);
+  if (f.positions.st !== 'fresh') out.push(`Horizons ${f.positions.st === 'absent' ? 'not heard yet' : `${f.positions.words} · stale`}`);
+  if (f.sites.st === 'absent') out.push('DSN sites not heard yet');
+  let text = out.length ? out.join(' · ') : `all fresh · ${utc(now, true)} UTC`;
+  if (isPhone() && out.length > 1) {
+    const stale = [['DSN Now', f.dsn], ['Horizons', f.positions]].filter(([, x]) => x.st === 'stale');
+    text = stale.length ? `${stale.map(([n]) => n).join(' and ')} stale · ${age(Math.max(...stale.map(([, x]) => x.age)))}` : text;
+  }
+  if ($('fresh').textContent !== text) $('fresh').textContent = text;
+  const failed = Object.entries(state.failed).filter(([n]) => !state.data[n]);
+  const banner = failed.length && !state.data.positions ? `The job’s file of positions did not load (${failed.map(([n, e]) => `${n}: ${e}`).join('; ')}). The Earth is drawn alone.` : '';
+  $('banner').hidden = !banner;
+  if ($('banner').textContent !== banner) $('banner').textContent = banner;
+}
+
+// ------------------------------------------------------------------ the index and the inspector (§3.3): built when the set changes, updated in place
+let indexKeys = '';
+function renderIndex() {
   const earthPos = state.bodies.get('399')?.pos;
   const fromEarth = (b) => (earthPos && b.pos ? sky.length(sky.sub(b.pos, earthPos)) : null);
-
-  // the bodies
-  const list = $('bodies');
-  list.replaceChildren();
   const groups = [
     ['The Sun and planets', PLANETS.map((id) => state.bodies.get(id)).filter(Boolean)],
     ['The Moon', [state.bodies.get('301')].filter(Boolean)],
     ['Spacecraft', [...state.bodies.values()].filter((b) => b.kind === 'craft').sort((a, b) => (fromEarth(a) ?? 1e99) - (fromEarth(b) ?? 1e99))],
   ];
-  for (const [title, bodies] of groups) {
-    list.append(li('group', title));
-    for (const b of bodies) {
-      const item = li(b.id === state.centre ? 'on' : b.pos ? '' : 'absent');
-      const d = fromEarth(b);
-      item.append(span('', b.name), span('lt', b.id === '399' ? '' : b.pos ? sky.lightTime(d / sky.C) : ''));
-      item.append(span('what', !b.pos ? 'no position now: outside Horizons’ table' : b.id === '399' ? 'home' : `${sky.distance(d)}${b.by !== 'JPL Horizons' && b.kind === 'craft' ? ' · placed by dish pointing' : ''}`));
-      if (b.pos) item.addEventListener('pointerdown', () => centreOn(b.id)); // the list is rebuilt every second, so act on the press
+  const absent = Object.entries(state.data.positions?.absent || {}).filter(([id]) => !state.bodies.get(id));
+  const keys = groups.map(([, bs]) => bs.map((b) => b.id).join()).join('|') + absent.map(([id]) => id).join();
+  const list = $('bodies');
+  if (keys !== indexKeys) {
+    indexKeys = keys;
+    list.replaceChildren();
+    for (const [title, bodies] of groups) {
+      if (!bodies.length) continue;
+      list.append(el('li', title, 'group'));
+      for (const b of bodies) {
+        const item = el('li');
+        const button = el('button', null, 'row');
+        button.dataset.id = b.id;
+        button.append(el('span', b.name, 'name'), el('span', '', 'lt'));
+        button.addEventListener('click', () => { select(b.id); if (isPhone()) setSheet('peek'); else if (innerWidth < 1440) setIndex(false); });
+        item.append(button);
+        list.append(item);
+      }
+    }
+    for (const [id, why] of absent) {
+      const code = state.data.dsn?.dishes.flatMap((d) => d.targets).find((t) => String(t.id) === id)?.name;
+      const item = el('li', null, 'absent');
+      item.title = `Not placed: Horizons has no table (${why.toLowerCase()}), and no active link to place it by.`;
+      item.append(el('span', code ? craftName(code) : id, 'name'), el('span', 'no position', 'lt'));
       list.append(item);
     }
   }
-  for (const [id, why] of Object.entries(state.data.positions?.absent || {})) {
-    if (state.bodies.get(id)?.pos) continue;
-    const code = state.data.dsn?.dishes.flatMap((d) => d.targets).find((t) => String(t.id) === id)?.name;
-    const item = li('absent');
-    item.append(span('', code ? craftName(code) : id), span('lt', ''), span('what', `not placed: Horizons has no table (${why.toLowerCase()}), and no active link to place it by`));
-    list.append(item);
+  for (const button of list.querySelectorAll('button.row')) {
+    const b = state.bodies.get(button.dataset.id);
+    const lt = button.querySelector('.lt');
+    const text = !b ? '' : b.id === '399' ? 'home' : sky.lightTime(fromEarth(b) / sky.C);
+    if (lt.textContent !== text) lt.textContent = text;
+    button.classList.toggle('on', b?.id === state.sel);
+    button.setAttribute('aria-pressed', String(b?.id === state.sel));
   }
-
-  // the centred body
-  const c = state.bodies.get(state.centre);
-  $('centreTitle').textContent = c ? c.name : 'Centred';
-  const d = c ? fromEarth(c) : null;
-  $('centreLight').textContent = c?.id === '399' ? '0 s (home)' : sky.lightTime(d / sky.C);
-  const kv = $('centreKv');
-  kv.replaceChildren();
-  const pair = (k, v) => kv.append(el('dt', k), el('dd', v));
-  if (c?.pos) {
-    pair('From the Earth', c.id === '399' ? '—' : sky.distance(d));
-    pair('From the Sun', c.id === '10' ? '—' : sky.distance(sky.length(c.pos)));
-    if (c.radius) pair('Radius', `${c.radius.toLocaleString('en-GB')} km`);
-    pair('Placed by', c.by);
-  }
-
-  // links
-  const links = $('links');
-  links.replaceChildren();
-  for (const link of state.links) {
-    const item = el('li');
-    item.append(el('div', `${link.name}`, 'head'));
-    item.append(el('div', `${link.site.friendlyName}, ${link.dish} (${state.data.sites?.sites.find((s) => s.name === link.site.name)?.dishes?.[link.dish] || 'dish'})`, 'sub'));
-    for (const s of link.signals) item.append(el('div', `${s.dir === 'up' ? 'up to the craft' : 'down to the Earth'} · ${s.band} band · ${sky.rate(s.rate)}`, 'sub'));
-    item.append(el('div', `one-way light-time ${sky.lightTime(link.oneWay)}${link.oneWayBy === 'DSN' ? ' (half the DSN’s round trip)' : ''}`, 'sub'));
-    item.append(el('div', link.pointingError != null ? `the dish points ${link.pointingError.toFixed(1)}° from where Horizons puts it` : link.craft?.pos ? 'placed by the dish’s own pointing' : 'no position: not drawn', 'sub'));
-    item.addEventListener('pointerdown', () => centreOn(String(link.target.id)));
-    links.append(item);
-  }
-  const dsn = state.data.dsn;
-  $('linksNote').textContent = !dsn ? 'No DSN Now file: no links are drawn.'
-    : `As DSN Now reported at ${clock(dsn.time / 1000)}. Light-time is from the dish to where the craft is now; the DSN’s ranges are rounded to 3 figures, and its pointing to whole degrees.${state.links.length ? '' : ' No dish was carrying a signal.'}`;
-
-  // sources, each with its own freshness
-  const rows = [
-    source('DSN Now, live state', 'dsn', dsn && dsn.time / 1000, 'state at'),
-    source('DSN Now, sites and names', 'sites', state.data.sites && Date.parse(state.data.sites.fetchedAt) / 1000, 'asked at'),
-    positionsSource(),
-    { cls: state.coast === 'drawn' ? 'fresh' : 'absent', text: 'Coastlines (Natural Earth)', note: state.coast || 'loading' },
-  ];
-  const ul = $('sources');
-  ul.replaceChildren();
-  for (const r of rows) {
-    const item = el('li', '', `st-${r.cls}`);
-    item.append(el('span', r.cls === 'fresh' ? '●' : r.cls === 'stale' ? '◐' : '○', 'ic'), document.createTextNode(`${r.text} `), el('em', r.note));
-    ul.append(item);
-  }
-
-  function source(text, name, t, word) {
-    const file = state.data[name];
-    if (!file) return { cls: 'absent', text, note: `absent (${state.failed[name] || 'not loaded'})` };
-    const a = now - t;
-    const failed = file.ok === false ? ` · the job’s last visit failed (${file.error}); showing the last good state` : '';
-    return { cls: a < FRESH[name] && file.ok !== false ? 'fresh' : 'stale', text, note: `${word} ${clock(t)} UTC, ${sky.age(a)}${a < FRESH[name] ? '' : ' · stale'}${failed}` };
-  }
-  function positionsSource() {
-    const file = state.data.positions;
-    const text = 'JPL Horizons, positions';
-    if (!file) return { cls: 'absent', text, note: `absent (${state.failed.positions || 'not loaded'})` };
-    if (!earthPos) return { cls: 'absent', text, note: 'absent now: the job’s table does not reach this hour' };
-    const t = Date.parse(file.fetchedAt) / 1000;
-    const a = now - t;
-    const n = Object.keys(file.bodies || {}).length;
-    return { cls: a < FRESH.positions && file.ok !== false ? 'fresh' : 'stale', text, note: `asked at ${clock(t)} UTC, ${sky.age(a)} · ${n} bodies, interpolated to now${a < FRESH.positions ? '' : ' · stale, still within its table'}` };
-  }
-
-  // a banner only when something the view depends on is absent
-  const banner = $('banner');
-  const missing = !earthPos ? 'Positions from JPL Horizons are absent, so nothing is placed but the Earth, alone.' : null;
-  banner.hidden = !missing;
-  banner.textContent = missing || '';
-  $('clock').textContent = `${new Date(now * 1000).toISOString().slice(0, 19).replace('T', ' ')} UTC`;
 }
-
-const clock = (t) => new Date(t * 1000).toISOString().slice(11, 16);
+let inspectorFor = null;
+function renderInspector(force) {
+  const body = state.sel && state.bodies.get(state.sel);
+  $('app').classList.toggle('has-sel', Boolean(body));
+  if (!body) { inspectorFor = null; $('inspectorBody').replaceChildren(); return; }
+  const earthPos = state.bodies.get('399')?.pos;
+  const lt = earthPos && body.id !== '399' ? sky.length(sky.sub(body.pos, earthPos)) / sky.C : null;
+  const info = bodyInfo(body, lt);
+  if (force || inspectorFor !== body.id) {
+    inspectorFor = body.id;
+    $('inspectorBody').innerHTML = `<h2 class="i-title">${esc(info.title)}</h2>
+      <div class="i-hero" id="iHero"></div>
+      <p class="i-what">${body.id === '399' ? 'home' : 'one-way light-time from the Earth'}</p>
+      <dl class="i-rows" id="iRows"></dl>
+      <h3 class="i-sub" id="iLinksTitle"></h3><ul class="i-links" id="iLinks"></ul>
+      <p class="i-note" id="iNote"></p>`;
+  }
+  const set = (id, html) => { const e = $(id); if (e && e.innerHTML !== html) e.innerHTML = html; };
+  set('iHero', body.id === '399' ? vu(state.links.length, state.links.length === 1 ? 'link' : 'links now') : info.hero);
+  set('iRows', info.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join(''));
+  const links = body.id === '399' ? state.links : state.links.filter((l) => l.id === body.id);
+  set('iLinksTitle', links.length ? 'Deep Space Network links' : '');
+  set('iLinks', links.map((l) => `<li><span>${esc(body.id === '399' ? `${l.name}` : `${l.site.friendlyName}, ${l.dish}`)}</span><span class="u">${esc(l.signals.map((s) => `${s.dir === 'up' ? '↑' : '↓'}${s.band}${s.rate ? ` ${sky.rate(s.rate)}` : ''}`).join(' '))}</span></li>`).join(''));
+  set('iNote', esc(info.note));
+}
 function el(tag, text, cls) {
   const e = document.createElement(tag);
   if (text != null) e.textContent = text;
   if (cls) e.className = cls;
   return e;
 }
-const li = (cls, text) => el('li', text, cls);
-const span = (cls, text) => el('span', text, cls);
 
-// ------------------------------------------------------------------ hands: drag, scroll, pinch, keys, click
+// ------------------------------------------------------------------ layout: index, inspector, phone sheet (§3.3, §3.4)
+let indexOpen = innerWidth >= 1440, sheetStop = 'peek', sheetPx = null;
+function setIndex(open) { indexOpen = open; layout(); }
+function layout() {
+  const app = $('app');
+  const w = innerWidth, wallMode = isWall();
+  app.classList.toggle('wall', wallMode);
+  document.body.className = `obc-component-size-${w >= 3840 ? 'xl' : w >= 2560 ? 'large' : w >= 1920 ? 'medium' : 'regular'}`;
+  app.classList.toggle('phone', w < 600);
+  app.classList.toggle('index-open', indexOpen && !wallMode && w >= 600);
+  app.classList.toggle('index-docked', w >= 1440);
+  app.classList.toggle('inspector-docked', w >= 1024);
+  app.classList.toggle('inspector-open', Boolean(state.sel) && !wallMode);
+  $('topbar').toggleAttribute('menubuttonactivated', w < 600 ? sheetStop !== 'peek' : indexOpen);
+  $('topbar').setAttribute('pagename', w < 600 ? 'The solar system' : '');
+  if (w < 600) placeSheet();
+}
+const STOPS = { peek: () => 96, half: () => innerHeight * 0.5, full: () => innerHeight * 0.92 - 48 };
+function sheetVisible() { return isPhone() ? (sheetPx ?? STOPS[sheetStop]()) : 0; }
+function setSheet(stop) { sheetStop = stop; sheetTarget = STOPS[stop](); layout(); }
+let sheetTarget = 96;
+function placeSheet() {
+  const s = $('sheet');
+  if (sheetPx == null) sheetPx = STOPS[sheetStop]();
+  s.style.transform = `translateY(${Math.round(innerHeight - 48 - sheetPx)}px)`;
+}
+function sheetLoop(dt) {
+  if (!isPhone() || sheetDrag) return;
+  const target = STOPS[sheetStop]();
+  if (sheetPx == null) sheetPx = target;
+  sheetPx += (target - sheetPx) * (1 - 2 ** (-dt / 90));
+  placeSheet();
+}
+function safeOffset() {
+  const w = innerWidth;
+  if (w < 600) return { x: 0, y: -Math.min(sheetVisible(), innerHeight * 0.5) / 2 };
+  let x = 0;
+  if (w < 1024 && state.sel && !isWall()) x -= 160;              // the inspector over the stage
+  if (w < 1440 && indexOpen && !isWall()) x += 160;               // the index over the stage
+  return { x, y: 0 };
+}
+let sheetDrag = null;
+$('grip').addEventListener('pointerdown', (e) => { sheetDrag = { y: e.clientY, px: sheetVisible(), t: performance.now() }; $('grip').setPointerCapture(e.pointerId); });
+$('grip').addEventListener('pointermove', (e) => {
+  if (!sheetDrag) return;
+  sheetPx = Math.max(96, Math.min(STOPS.full(), sheetDrag.px + (sheetDrag.y - e.clientY)));
+  placeSheet();
+});
+$('grip').addEventListener('pointerup', (e) => {
+  if (!sheetDrag) return;
+  const moved = Math.abs(sheetDrag.y - e.clientY);
+  sheetDrag = null;
+  if (moved < 6) { setSheet(sheetStop === 'peek' ? 'half' : sheetStop === 'half' ? 'full' : 'peek'); return; }
+  sheetStop = Object.keys(STOPS).sort((a, b) => Math.abs(STOPS[a]() - sheetPx) - Math.abs(STOPS[b]() - sheetPx))[0];
+  layout();
+});
+addEventListener('resize', () => { if (innerWidth >= 1440 && !isWall()) indexOpen = true; layout(); });
+
+// ------------------------------------------------------------------ hands: point to learn, click to hold, drag to turn, scroll to zoom (§8)
 const pointers = new Map();
-let dragged = 0;
+let dragged = 0, lastTap = { t: 0, key: null }, lastClick = 0;
+const radPerPx = () => { const b = state.bodies.get(state.centre); const kmPerPx = 1 / pxPerKm(cam.distance()); return Math.min(0.01, kmPerPx / Math.max(b?.radius || 0, cam.distance() * 0.25)); };
+function markAt(x, y) {
+  let best = null, bestD = 22; // a 44 px target round any mark
+  for (const m of state.marks) {
+    let d;
+    if (m.kind === 'link') {
+      const [a, b] = m.seg, vx = b.x - a.x, vy = b.y - a.y, L2 = vx * vx + vy * vy || 1;
+      const t = Math.max(0, Math.min(1, ((x - a.x) * vx + (y - a.y) * vy) / L2));
+      d = Math.hypot(a.x + vx * t - x, a.y + vy * t - y) + 14; // a link yields to a mark on it
+    } else if (m.kind === 'body') {
+      d = Math.max(0, Math.hypot((m.hx ?? m.x) - x, (m.hy ?? m.y) - y) - (m.hr > 22 ? m.hr - 22 : 0));
+      if (m.labelBox && x > m.labelBox[0] && x < m.labelBox[2] && y > m.labelBox[1] && y < m.labelBox[3]) d = 0;
+    } else d = Math.hypot(m.x - x, m.y - y);
+    if (d < bestD) { best = m; bestD = d; }
+  }
+  return best;
+}
+const anchorOf = (m, touch) => ({ x: m.hx ?? m.x, y: m.hy ?? m.y, r: m.kind === 'body' ? Math.min(m.hr || 0, 40) : 0, touch });
+function hoverMark(m, touch) {
+  state.hover = m?.key || null;
+  stage.style.cursor = m ? 'pointer' : 'grab';
+  if (!m) { rollover.hide(); return; }
+  const info = m.members > 1 && m.kind === 'body' ? { ...m.info, rows: [...(m.info.rows || []), ['Here too', esc(m.memberNames.slice(1).join(', '))]] } : m.info;
+  rollover.show(anchorOf(m, touch), info, m.key);
+}
+function hold(m) {
+  if (!m) return;
+  if (m.kind === 'link') select(m.link.id);
+  else if (m.id && state.bodies.get(m.id)) select(m.id);
+}
+const local = (e) => { const b = stage.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
 stage.addEventListener('pointerdown', (e) => {
   stage.setPointerCapture(e.pointerId);
-  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
   dragged = 0;
+  cam.hold();
+  stopTour();
 });
 stage.addEventListener('pointermove', (e) => {
   const p = pointers.get(e.pointerId);
-  if (!p) return;
+  if (!p) { if (e.pointerType === 'mouse') hoverMark(markAt(...local(e))); return; }
   if (pointers.size === 1) {
-    state.yaw -= (e.clientX - p.x) * 0.005;
-    state.pitch = Math.max(-1.55, Math.min(1.55, state.pitch + (e.clientY - p.y) * 0.005));
+    const k = radPerPx();
+    cam.turn(-(e.clientX - p.x) * k, (e.clientY - p.y) * k);
+    cam.track(performance.now());
     dragged += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y);
+    if (dragged > 4) { rollover.hide(true); stage.style.cursor = 'grabbing'; }
   } else if (pointers.size === 2) {
     const [a, b] = [...pointers.values()];
     const before = Math.hypot(a.x - b.x, a.y - b.y);
     p.x = e.clientX; p.y = e.clientY;
     const after = Math.hypot(a.x - b.x, a.y - b.y);
-    if (before > 0 && after > 0) zoom(before / after);
+    if (before > 0 && after > 0) cam.zoomBy(before / after);
     dragged += 10;
   }
   p.x = e.clientX; p.y = e.clientY;
 });
-const release = (e) => {
-  if (pointers.size === 1 && dragged < 4) pick(e);
+const up = (e) => {
+  const p = pointers.get(e.pointerId);
+  if (!p) return;
+  const single = pointers.size === 1;
   pointers.delete(e.pointerId);
-};
-stage.addEventListener('pointerup', release);
-stage.addEventListener('pointercancel', (e) => pointers.delete(e.pointerId));
-stage.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0015)); }, { passive: false });
-
-function pick(e) {
-  const box = stage.getBoundingClientRect();
-  const x = e.clientX - box.left, y = e.clientY - box.top;
-  let best = null, bestD = 16;
-  for (const hit of state.hits) {
-    const d = Math.hypot(hit.x - x, hit.y - y) - (hit.r > 16 ? hit.r - 16 : 0);
-    if (d < bestD) { best = hit; bestD = d; }
+  if (pointers.size === 0) cam.release(performance.now(), radPerPx());
+  stage.style.cursor = 'grab';
+  if (!single || dragged >= 4) return;
+  const [x, y] = local(e);
+  const m = markAt(x, y);
+  const t = performance.now();
+  if (p.type === 'touch') {
+    // first tap is hover, second is select; a tap on empty stage releases (§8.4)
+    if (m && state.hover === m.key) { hold(m); rollover.hide(true); state.hover = null; }
+    else if (m) hoverMark(m, true);
+    else { if (t - lastTap.t < 350 && !lastTap.key) home(); else { release(); hoverMark(null); } }
+    lastTap = { t, key: m?.key || null };
+    return;
   }
-  if (best && best.id !== state.centre) centreOn(best.id);
-}
+  if (m) hold(m);
+  else if (t - lastClick < 350) home();
+  else release();
+  lastClick = m ? 0 : t;
+};
+stage.addEventListener('pointerup', up);
+stage.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); cam.release(performance.now(), radPerPx()); });
+stage.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !pointers.size) { state.hover = null; rollover.hide(); } });
+stage.addEventListener('wheel', (e) => { e.preventDefault(); stopTour(); cam.zoomBy(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))); }, { passive: false });
+stage.addEventListener('dblclick', (e) => e.preventDefault());
 
-function cycle(step) {
-  const order = [...PLANETS, '301', ...[...state.bodies.values()].filter((b) => b.kind === 'craft' && b.pos).map((b) => b.id)].filter((id) => state.bodies.get(id)?.pos);
-  const i = order.indexOf(state.centre);
-  centreOn(order[(i + step + order.length) % order.length]);
+// keys (§8.1, §8.5): the stage is an application region with a roving focus over its marks, nearest the Earth first
+function focusable() {
+  const earthPos = state.bodies.get('399')?.pos;
+  return state.marks.filter((m) => m.kind === 'body' && m.id && m.hx > 0 && m.hy > 0 && m.hx < view.W && m.hy < view.H)
+    .sort((a, b) => (earthPos ? sky.length(sky.sub(state.bodies.get(a.id).pos, earthPos)) - sky.length(sky.sub(state.bodies.get(b.id).pos, earthPos)) : 0));
 }
+function moveFocus(step) {
+  const list = focusable();
+  if (!list.length) return;
+  const i = list.findIndex((m) => m.key === state.focusKey);
+  const m = list[(i + step + list.length) % list.length];
+  state.focusKey = m.key; state.focus = 0;
+  hoverMark(m);
+  announce(`${m.name}${m.value ? `, ${m.value}` : ''}`);
+}
+const held = new Set();
 addEventListener('keydown', (e) => {
+  if (e.target.closest?.('input, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
-  if (k === '+' || k === '=') zoom(1 / 1.25);
-  else if (k === '-' || k === '_') zoom(1.25);
-  else if (k === 'PageUp') zoom(1 / 3);
-  else if (k === 'PageDown') zoom(3);
-  else if (k === 'ArrowLeft') state.yaw += 0.08;
-  else if (k === 'ArrowRight') state.yaw -= 0.08;
-  else if (k === 'ArrowUp') state.pitch = Math.min(1.55, state.pitch + 0.08);
-  else if (k === 'ArrowDown') state.pitch = Math.max(-1.55, state.pitch - 0.08);
-  else if (k === ']') cycle(1);
-  else if (k === '[') cycle(-1);
-  else if (k === 'Home') centreOn('399');
+  const onStage = document.activeElement === stage;
+  if (k === '+' || k === '=') cam.zoomBy(1 / 1.25);
+  else if (k === '-' || k === '_') cam.zoomBy(1.25);
+  else if (k === 'PageUp') cam.zoomBy(1 / 3);
+  else if (k === 'PageDown') cam.zoomBy(3);
+  else if (k.startsWith('Arrow') && (onStage || document.activeElement === document.body)) held.add(k);
+  else if (k === ']') { onStage ? moveFocus(1) : cycle(1); }
+  else if (k === '[') { onStage ? moveFocus(-1) : cycle(-1); }
+  else if ((k === 'Enter' || k === ' ') && onStage && state.focusKey) hold(state.marks.find((m) => m.key === state.focusKey));
+  else if (k === 'Escape') { release(); rollover.hide(true); state.focusKey = null; }
+  else if (k === 'Home' || k === '0') home();
   else return;
+  stopTour();
   e.preventDefault();
 });
+addEventListener('keyup', (e) => held.delete(e.key));
+function arrows(dt) { // 5° a press, held = continuous
+  const a = (5 * Math.PI / 180) * (dt / 120);
+  if (held.has('ArrowLeft')) cam.turn(a, 0);
+  if (held.has('ArrowRight')) cam.turn(-a, 0);
+  if (held.has('ArrowUp')) cam.turn(0, a);
+  if (held.has('ArrowDown')) cam.turn(0, -a);
+}
+stage.addEventListener('blur', () => { state.focusKey = null; rollover.hide(); });
+function cycle(step) {
+  const order = [...PLANETS, '301', ...[...state.bodies.values()].filter((b) => b.kind === 'craft').map((b) => b.id)].filter((id) => state.bodies.get(id));
+  select(order[(order.indexOf(state.sel || state.centre) + step + order.length) % order.length]);
+}
+const announce = (text) => { $('live').textContent = text; };
 
-// A view can be named in the address: #c=<Horizons id>&d=<km>&yaw=<deg>&pitch=<deg>, or &over=<complex> to look down on a complex.
+// ------------------------------------------------------------------ wall mode: a slow tour by flight, 40 s at each (§10.3.8)
+let tourAt = 0, tourOn = isWall(), tourT = 0;
+function tour(t) {
+  if (!tourOn || !isWall() || !state.bodies.size) return;
+  if (t - tourT < 40000 && tourT) return;
+  tourT = t;
+  const id = TOUR[tourAt % TOUR.length];
+  tourAt++;
+  if (state.bodies.get(id)) { select(id); state.sel = null; renderInspector(true); layout(); }
+}
+function stopTour() { tourOn = false; }
+
+// ------------------------------------------------------------------ the address: #c=<Horizons id>&d=<km>&yaw=<deg>&pitch=<deg>
+function writeHash() {
+  const q = new URLSearchParams();
+  if (state.sel) q.set('c', state.sel);
+  history.replaceState(null, '', q.toString() ? `#${q}` : location.pathname + location.search);
+}
 function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
-  if (q.get('c')) state.centre = q.get('c');
-  if (q.get('yaw')) state.yaw = Number(q.get('yaw')) * Math.PI / 180;
-  if (q.get('pitch')) state.pitch = Number(q.get('pitch')) * Math.PI / 180;
-  const over = q.get('over') || (!location.hash && busiestSite());
+  if (q.get('yaw')) cam.state.yaw = cam.goal.yaw = Number(q.get('yaw')) * Math.PI / 180;
+  if (q.get('pitch')) cam.state.pitch = cam.goal.pitch = Number(q.get('pitch')) * Math.PI / 180;
   const earthPos = state.bodies.get('399')?.pos;
+  const over = q.get('over') || (!q.get('c') && !q.get('yaw') && busiestSite());
   const site = over && earthPos && sitePositions(Date.now() / 1000, earthPos).find((s) => s.name === over || s.friendlyName.toLowerCase() === String(over).toLowerCase());
-  if (site) lookFrom(sky.sub(site.pos, earthPos));
-  if (q.get('d')) state.d = Number(q.get('d'));
-  zoom(1);
+  if (site) { const dir = sky.sub(site.pos, earthPos), r = sky.length(dir); cam.state.yaw = cam.goal.yaw = Math.atan2(dir[1], dir[0]); cam.state.pitch = cam.goal.pitch = Math.asin(dir[2] / r); }
+  const c = q.get('c');
+  if (c && state.bodies.get(c)) {
+    state.sel = c; state.centre = c; state.lastCentre = c;
+    const pos = () => state.bodies.get(c)?.pos || [0, 0, 0];
+    cam.target = pos;
+    cam.state.logD = cam.goal.logD = Math.log10(q.get('d') ? Number(q.get('d')) : arrival(c));
+  } else cam.state.logD = cam.goal.logD = Math.log10(q.get('d') ? Number(q.get('d')) : homeDistance());
+  renderInspector(true);
+  layout();
 }
 function busiestSite() {
   const count = {};
@@ -676,25 +1166,84 @@ function busiestSite() {
   return Object.entries(count).sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
-// ------------------------------------------------------------------ OpenBridge, then start
+// ------------------------------------------------------------------ the docs drawer (§9.4)
+let registry = null;
+fetch('../sources.json').then((r) => r.json()).then((j) => { registry = j; }).catch(() => {});
+const docs = makeDrawer(() => {
+  const now = Date.now() / 1000, f = freshness(now);
+  const lines = (registry?.sources || []).filter((l) => l.pages.includes('solar-system'));
+  const heard = { 'dsn-now': f.dsn, horizons: f.positions, 'dsn-config': f.sites };
+  const sample = (svg) => `<svg class="sample" viewBox="0 0 24 24" aria-hidden="true">${svg}</svg>`;
+  const ink = 'var(--h-ink)', faint = 'var(--h-faint)', live = 'var(--h-live)', dim = 'var(--h-dim)';
+  return `<h2 id="docs-what">The solar system, from the planet out to Voyager 1</h2>
+  <p>Every body at its real position now and at its true size, in one frame, with the Deep Space Network’s live links drawn at the speed of light. One continuous zoom from a few thousand kilometres above the Earth out past Voyager 1.</p>
+  <h3 id="docs-read">How to read it</h3>
+  <ul>
+  <li>${sample(`<circle cx="12" cy="12" r="5" fill="none" stroke="${ink}" stroke-width="1.25"/>`)}A planet, the Moon or the Sun too small to see. The ring is a marker, not the body. Closer in, the body itself: lit by the Sun, its night side faint.</li>
+  <li>${sample(`<rect x="8.5" y="8.5" width="7" height="7" fill="none" stroke="${ink}" stroke-width="1.25"/>`)}A spacecraft.</li>
+  <li>${sample(`<line x1="2" y1="20" x2="22" y2="4" stroke="${live}"/><circle cx="12" cy="12" r="2.5" fill="${live}"/>`)}A link: a dish talking to a craft. Each bead is a signal moving at the speed of light, to scale. When DSN Now is stale the beads stop and the line goes dashed.</li>
+  <li>${sample(`<circle cx="12" cy="12" r="10" fill="none" stroke="${faint}" stroke-dasharray="1 3"/>`)}A light-time ring round the Earth: 1 light-second, 1 and 10 light-minutes, 1 and 10 light-hours, 1 light-day.</li>
+  <li>${sample(`<ellipse cx="12" cy="12" rx="10" ry="6" fill="none" stroke="${faint}"/>`)}An orbit: each planet’s osculating ellipse, worked out here from Horizons’ position and velocity for it now. It is the path the planet would follow if only the Sun pulled on it.</li>
+  <li>${sample(`<path d="M8 8l8 8M16 8l-8 8" stroke="${dim}"/>`)}History: where each Voyager left the heliosphere, on its path since its last planet flyby, computed back from its orbit now.</li>
+  <li>${sample(`<rect x="11" y="11" width="2" height="2" fill="${faint}"/><rect x="4" y="6" width="1" height="1" fill="${faint}"/><rect x="18" y="16" width="1.6" height="1.6" fill="${faint}"/>`)}A star brighter than magnitude 5, at its true direction, in three sizes by brightness.</li>
+  </ul>
+  <h3 id="docs-sources">Sources</h3>
+  <table><tr><th>Source</th><th>Gives</th><th>Asked</th><th>Last heard</th></tr>
+  ${lines.map((l) => `<tr><td>${esc(l.credit.text)}</td><td>${esc(l.name)}</td><td>${l.kind === 'polled' ? `by the site’s job, at most every ${Math.round(l.cadence / 60)} min` : 'by your browser'}</td><td>${esc(heard[l.id]?.words || '—')}</td></tr>`).join('')}
+  <tr><td>Yale Bright Star Catalogue (5th ed.)</td><td>the stars</td><td>kept on this site</td><td>—</td></tr>
+  <tr><td>Natural Earth via world-atlas</td><td>coastlines</td><td>kept on this site</td><td>${esc(state.coast || '—')}</td></tr></table>
+  <h3 id="docs-method">Method and limits</h3>
+  <p><b>One frame.</b> Centred on the Sun, the ecliptic and equinox of J2000, in kilometres, kept in double precision and taken from the camera before drawing, so nothing jitters at Voyager’s distance. The zoom is logarithmic; the coordinates are linear.</p>
+  <p><b>Positions.</b> JPL Horizons tables, hourly, asked once an hour by this site’s job for every visitor and interpolated here. Nothing is extrapolated: a body outside its table is not drawn, and the list says so.</p>
+  <p><b>The Earth.</b> The WGS84 ellipsoid, turning at its real rate (GMST, IAU 1982 precession); nutation and UT1 are left out, under a kilometre on the ground.</p>
+  <p><b>Links.</b> From DSN Now: each dish, its target, band and rate. A link’s line ends where the craft was when the signal now arriving left it, where Horizons’ table reaches back that far, and otherwise where it is now. A craft Horizons does not know is placed by its dish’s pointing (whole degrees) and the DSN’s range (3 figures), and says so.</p>
+  <p><b>Saturn’s rings</b> are drawn from the C ring’s inner edge to the A ring’s outer edge, in Saturn’s equator; they cast no shadow here.</p>
+  <p><b>Not shown yet:</b> the Sun’s own images, the solar wind and the satellites near the Earth. No body has a texture; each is a plain lit sphere.</p>
+  <h3 id="docs-keys">Keys and gestures</h3>
+  <ul><li>Point to learn, click or tap twice to hold, drag to turn, scroll or pinch to zoom.</li>
+  <li><kbd>Tab</kbd> to the stage, then <kbd>[</kbd> and <kbd>]</kbd> step through the marks nearest first, <kbd>Enter</kbd> holds one, <kbd>Esc</kbd> lets go.</li>
+  <li>Arrows turn, <kbd>+</kbd> and <kbd>−</kbd> zoom, <kbd>PageUp</kbd> and <kbd>PageDown</kbd> zoom by three. <kbd>Home</kbd> or <kbd>0</kbd> goes home. Double-click empty space to go home.</li>
+  <li><kbd>c</kbd> puts the caption away; <kbd>?</kbd> opens this. Add <kbd>?wall=1</kbd> to the address for a slow tour.</li></ul>
+  <h3 id="docs-credits">Credits</h3>
+  <p class="dim">${$('credits').innerHTML}</p>
+  <h3 id="docs-pages">The other pages</h3>
+  <ul><li><a href="../dsn/">The Deep Space Network, every dish, now</a></li><li><a href="../weather-above/">The weather above the weather</a></li><li><a href="../internet-weather/">The internet weather</a></li></ul>`;
+}, { onToggle: (open) => $('docsButton').setAttribute('aria-expanded', String(open)) });
+
+// ------------------------------------------------------------------ the bar, then start
 async function loadOpenBridge() {
-  for (const path of ['components/top-bar/top-bar.js', 'components/card/card.js']) {
+  for (const path of ['components/top-bar/top-bar.js']) {
     try { await import(`${OB}${path}`); } catch (error) { state.obError = error.message; }
   }
 }
-
-// the top bar's menu button shows or hides the docked list of bodies
-document.getElementById('topbar').addEventListener('menu-button-clicked', () => {
-  const open = !document.querySelector('.app').classList.toggle('no-left');
-  $('topbar').toggleAttribute('menubuttonactivated', open);
+$('topbar').addEventListener('menu-button-clicked', () => {
+  if (isPhone()) setSheet(sheetStop === 'peek' ? 'half' : 'peek');
+  else setIndex(!indexOpen);
 });
+$('topbar').addEventListener('dimming-button-clicked', () => {
+  const next = PALETTES[(PALETTES.indexOf(document.documentElement.dataset.obcTheme) + 1) % PALETTES.length];
+  palette(next);
+  readTokens(); paint();
+});
+$('docsButton').addEventListener('click', () => docs.toggle());
 
+let lastTick = performance.now();
+function tick(t) {
+  const dt = Math.min(100, t - lastTick);
+  lastTick = t;
+  arrows(dt);
+  sheetLoop(dt);
+  requestAnimationFrame(tick);
+}
 async function start() {
+  palette();
   readTokens();
   paint();
   resize();
+  layout();
   loadOpenBridge();
-  loadCoast().then(paint);
+  loadCoast(110).then(paint);
+  loadStars();
   await loadAll();
   const now = Date.now() / 1000;
   state.bodies = placeBodies(now);
@@ -702,8 +1251,16 @@ async function start() {
   readHash();
   addEventListener('hashchange', readHash);
   requestAnimationFrame(frame);
-  renderPanels();
-  setInterval(renderPanels, 1000);
+  requestAnimationFrame(tick);
+  const second = () => {
+    renderIndex(); renderInspector();
+    $('clock').textContent = `${utc(Date.now() / 1000)}`;
+    const v1 = state.bodies.get('-31'), e = state.bodies.get('399');
+    const fact = state.sel && state.bodies.get(state.sel) && state.sel !== '399' ? state.bodies.get(state.sel) : v1;
+    document.title = fact && e ? `${fact.name} · ${sky.lightTime(sky.length(sky.sub(fact.pos, e.pos)) / sky.C)} · the solar system` : 'The solar system';
+  };
+  second();
+  setInterval(second, 1000);
   setInterval(loadAll, 5 * 60 * 1000); // the job's files, not the sources: they change every 8 minutes at most
   addEventListener('load', () => { readTokens(); paint(); });
 }

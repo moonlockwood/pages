@@ -37,8 +37,9 @@ DSN_CONFIG = "https://eyes.nasa.gov/dsn/config.xml"
 DSN_NOW = "https://eyes.nasa.gov/dsn/data/dsn.xml"
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
 
-# Always placed: the planets, the Moon, and the craft at L1 and the farthest one.
-BODIES = ["199", "299", "399", "301", "499", "599", "699", "799", "899", "-92", "-78", "-31"]
+# Always placed: the planets, the Moon, the craft at L1, and both Voyagers (whose
+# heliopause crossings the page draws from their orbits now).
+BODIES = ["199", "299", "399", "301", "499", "599", "699", "799", "899", "-92", "-78", "-31", "-32"]
 TDB_MINUS_UTC = 69.184  # 32.184 s (TT - TAI) + 37 leap seconds, unchanged since 2017
 HOUR = 3600
 
