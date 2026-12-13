@@ -22,7 +22,8 @@ import io
 import struct
 import time
 
-from common import NotFound, iso, median_and_spread
+from common import median_and_spread
+from fetcher import NotFound, iso
 
 COLLECTORS = ["rrc00"]  # the collectors the page listens to on RIS Live
 DUMP_SECONDS = 300

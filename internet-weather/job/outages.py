@@ -10,7 +10,8 @@ carries the time it refers to.
 import json
 import urllib.parse
 
-from common import iso, median_and_spread
+from common import median_and_spread
+from fetcher import iso
 
 API = "https://api.ioda.inetintel.cc.gatech.edu/v2/signals/raw/country/"
 SIGNALS = {

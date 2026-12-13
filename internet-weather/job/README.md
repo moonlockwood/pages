@@ -1,15 +1,17 @@
 # The internet weather's scheduled job
 
 What a browser can't read, or shouldn't ask for once per viewer, is fetched here
-once for everyone and published as small JSON files on the branch
-`internet-weather-data` (one commit, force-pushed, no history). The page reads
-them from `https://raw.githubusercontent.com/moonlockwood/pages/internet-weather-data/<file>`,
+once for everyone and published as small JSON files under `internet-weather/`
+on the branch `data` (one commit, force-pushed, no history). The page reads
+them from `https://raw.githubusercontent.com/moonlockwood/pages/data/internet-weather/<file>`,
 which allows any origin and is cached for 5 minutes.
 
-The workflow is `.github/workflows/internet-weather.yml`. It runs every 10
-minutes (scheduled workflows run only from the default branch), takes the
-previous run's files from the data branch, runs `run.py`, and pushes the result.
-Python 3 standard library only; no keys, no accounts, no secrets.
+The job is one of every page's jobs run by `.github/workflows/data.yml`, every
+10 minutes (scheduled workflows run only from the default branch). Every
+source is asked through the shared polite fetcher, `jobs/fetcher.py`, and has
+its line in `sources.json` at the repository's root: its cadence, etiquette,
+terms and credit. See `DATA.md`. Python 3 standard library only; no keys, no
+accounts, no secrets.
 
 ## The files
 
@@ -25,13 +27,13 @@ A source that fails keeps its last good data, with that data's own `fetchedAt`
 and `refersTo`, and says `ok: false` with the error. A source that never
 worked has no data. Nothing stale is ever restamped as fresh.
 
-| file | source | cadence | holds |
+| file | source (line in `sources.json`) | cadence | holds |
 | --- | --- | --- | --- |
-| `routing.json` | RIPE RIS update dumps | every run | per collector: the latest 5-minute dump's UPDATE counts (all, announcing, withdrawing) and per second; a baseline per hour of the week (median and spread over four weeks); `history`: how many of the last four weeks' 672 hours are counted, and how many are gaps |
-| `outages.json` | IODA, Georgia Tech | 30 min | per country: BGP, active probing and darknet, each the newest real point with its time, against the median and spread of its own last 24 hours |
-| `tides.json` | Netnod, INEX, LONAP traffic statistics | every run (they publish every 5 minutes) | per exchange: the newest bits a second and its time, and its own daily curve (48 half hours, median and spread over the last week's earlier days, remade daily) |
-| `births.json` | every usable or qualified CT log in Google's log list | every run | per log: size, the time it refers to, rate since the last reading, and whether a browser may read it; the total entries a second; an hour-of-day baseline from the job's own last week |
-| `countries.json` | the five RIRs' delegated statistics | daily | registered country per AS, as merged `[first, last, country]` ranges |
+| `routing.json` | RIPE RIS update dumps (`ris-dumps`) | every run | per collector: the latest 5-minute dump's UPDATE counts (all, announcing, withdrawing) and per second; a baseline per hour of the week (median and spread over four weeks); `history`: how many of the last four weeks' 672 hours are counted, and how many are gaps |
+| `outages.json` | IODA, Georgia Tech (`ioda`) | 30 min | per country: BGP, active probing and darknet, each the newest real point with its time, against the median and spread of its own last 24 hours |
+| `tides.json` | Netnod, INEX, LONAP traffic statistics (`ixp-traffic`) | every run (they publish every 5 minutes) | per exchange: the newest bits a second and its time, and its own daily curve (48 half hours, median and spread over the last week's earlier days, remade daily) |
+| `births.json` | every usable or qualified CT log in Google's log list (`ct-logs`) | every run | per log: size, the time it refers to, rate since the last reading, and whether a browser may read it; the total entries a second; an hour-of-day baseline from the job's own last week |
+| `countries.json` | the five RIRs' delegated statistics (`rir-delegated`) | daily | registered country per AS, as merged `[first, last, country]` ranges |
 | `meta.json` | | every run | per source: `ok`, `error`, `attemptedAt`, `fetchedAt`, `refersTo`, failures, and when it will next be tried |
 | `state/routing-hours.json` | | every run | the job's own hourly counts for the last four weeks, from which the routing baseline is made |
 
@@ -67,12 +69,20 @@ past dump RIS lacks is recorded as a gap and not asked for again.
   DE-CIX answers this job's named request with 403 and is not asked again.
 - CT logs: the log list and one tree head or checkpoint per log once a run, eight at a time,
   each asked with the page's origin so the file can say which logs a browser may read.
+- The fetcher refuses a source until its cadence in `sources.json` has passed
+  since it was last asked, across runs: 8 minutes for the every-run sources,
+  28 for IODA, 23 hours 58 for the RIRs (the job runs every 10 minutes, 30 and
+  daily, and the scheduler runs a minute or two early or late).
 - After a failure a source waits its cadence times 2, 4, 8... up to six hours.
 
 ## Running it
 
     python internet-weather/job/run.py OUT [--cache DIR]
     python -m unittest discover -s internet-weather/job/tests
+
+OUT is the data branch's folder: the files go to `OUT/internet-weather/`, the
+fetcher's record to `OUT/fetcher.json`. A second run into the same OUT asks
+nothing that is not yet due.
 
 `--cache DIR` keeps the RIR files between local runs (`cache/` here is ignored by git).
 

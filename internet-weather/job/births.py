@@ -14,7 +14,8 @@ certificate, in two or more logs. The total is entries a second, and says so.
 import json
 from concurrent.futures import ThreadPoolExecutor
 
-from common import from_iso, iso, median_and_spread
+from common import median_and_spread
+from fetcher import from_iso, iso
 
 LOG_LIST = "https://www.gstatic.com/ct/log_list/v3/log_list.json"
 ORIGIN = "https://moonlockwood.github.io"

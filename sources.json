@@ -1,0 +1,136 @@
+{
+ "about": "Every data source the pages use: one line each. kind 'stream' is opened by each viewer's browser and is built for public clients; kind 'polled' is asked only by the scheduled job, through jobs/fetcher.py, never by a page. cadence is the least time in seconds between asks: for a polled source, between two visits of the job, each of which may make the several requests its etiquette says; for a stream, between a browser's reconnects. assets are the files the pages load that are not data: code, type, map geometry, and the project's own places. See DATA.md.",
+ "sources": [
+  {
+   "id": "ris-live",
+   "name": "RIPE RIS Live",
+   "endpoint": ["wss://ris-live.ripe.net/v1/ws/"],
+   "kind": "stream",
+   "cadence": 5,
+   "etiquette": {
+    "userAgent": "a browser sends its own; the client is named with ?client=internet-weather, as the manual asks",
+    "limits": "none published; one collector (rrc00), announcements only, a server-side filter; reconnects after 5 s, doubling to 5 min"
+   },
+   "terms": "Attribution to RIPE NCC required; paid products and commercial use restricted. A free public page is fine.",
+   "credit": {"text": "RIPE NCC RIS", "links": ["https://ris-live.ripe.net/"]},
+   "pages": ["internet-weather"]
+  },
+  {
+   "id": "wikimedia-eventstreams",
+   "name": "Wikimedia EventStreams",
+   "endpoint": ["https://stream.wikimedia.org/v2/stream/recentchange"],
+   "kind": "stream",
+   "cadence": 5,
+   "etiquette": {
+    "userAgent": "asked for; a browser sends its own and cannot change it",
+    "limits": "connections close after about 15 minutes; reconnect (Last-Event-ID); reconnects after 5 s, doubling to 5 min"
+   },
+   "terms": "Wikimedia content is CC BY-SA.",
+   "credit": {"text": "Wikimedia", "links": ["https://stream.wikimedia.org/"]},
+   "pages": ["internet-weather"]
+  },
+  {
+   "id": "rir-delegated",
+   "name": "AFRINIC, APNIC, ARIN, LACNIC and RIPE NCC delegated statistics",
+   "endpoint": [
+    "https://ftp.afrinic.net/pub/stats/afrinic/",
+    "https://ftp.apnic.net/stats/apnic/",
+    "https://ftp.arin.net/pub/stats/arin/",
+    "https://ftp.lacnic.net/pub/stats/lacnic/",
+    "https://ftp.ripe.net/pub/stats/ripencc/"
+   ],
+   "kind": "polled",
+   "cadence": 86280,
+   "etiquette": {
+    "userAgent": "the project's own (not asked for)",
+    "limits": "none published; each registry's extended-latest file once a visit, published daily"
+   },
+   "terms": "Public statistics published by the registries for reuse; credit the five registries.",
+   "credit": {"text": "AFRINIC, APNIC, ARIN, LACNIC, RIPE NCC statistics", "links": []},
+   "pages": ["internet-weather"]
+  },
+  {
+   "id": "ris-dumps",
+   "name": "RIPE NCC RIPE RIS update dumps (data.ris.ripe.net)",
+   "endpoint": ["https://data.ris.ripe.net/"],
+   "kind": "polled",
+   "cadence": 480,
+   "etiquette": {
+    "userAgent": "the project's own (not asked for)",
+    "limits": "none published; a visit asks only the 5-minute dumps published since the last (at most six), and until the four-week history is full at most six past dumps (about 5 MB each)"
+   },
+   "terms": "Attribution to RIPE NCC required; commercial use restricted. A free public page is fine.",
+   "credit": {"text": "RIPE NCC RIS", "links": ["https://ris-live.ripe.net/"]},
+   "pages": ["internet-weather"]
+  },
+  {
+   "id": "ioda",
+   "name": "IODA, Georgia Tech (api.ioda.inetintel.cc.gatech.edu)",
+   "endpoint": ["https://api.ioda.inetintel.cc.gatech.edu/v2/"],
+   "kind": "polled",
+   "cadence": 1680,
+   "etiquette": {
+    "userAgent": "the project's own (not asked for)",
+    "limits": "none published; calls are slow (13 to 47 s); a visit makes one call per signal (three), every country in each"
+   },
+   "terms": "Every response says 'Copyright (c) 2021-2025 Georgia Tech Research Corporation. All Rights Reserved.' No licence found; display rests on asking them, an open question.",
+   "credit": {"text": "IODA, Georgia Tech", "links": ["https://ioda.inetintel.cc.gatech.edu/"]},
+   "pages": ["internet-weather"]
+  },
+  {
+   "id": "ixp-traffic",
+   "name": "Netnod, INEX and LONAP public traffic statistics",
+   "endpoint": [
+    "https://ixstats.netnod.se/api/traffic_stats",
+    "https://www.inex.ie/ixp/grapher/ixp",
+    "https://portal.lonap.net/grapher/ixp"
+   ],
+   "kind": "polled",
+   "cadence": 480,
+   "etiquette": {
+    "userAgent": "the project's own (not asked for)",
+    "limits": "none published; they publish every 5 minutes; a visit asks each exchange's last day (30 to 50 KB), and its last week once a day. DE-CIX refuses the named request (403) and is not asked"
+   },
+   "terms": "None published; public statistics pages, credited with a link.",
+   "credit": {"text": "Netnod, INEX, LONAP", "links": ["https://www.netnod.se/", "https://www.inex.ie/", "https://www.lonap.net/"]},
+   "pages": ["internet-weather"]
+  },
+  {
+   "id": "ct-logs",
+   "name": "Certificate transparency logs in Google's log list (each log's operator)",
+   "endpoint": ["https://www.gstatic.com/ct/log_list/v3/log_list.json"],
+   "kind": "polled",
+   "cadence": 480,
+   "etiquette": {
+    "userAgent": "the project's own; Geomys asks for an email in it for tiles, which are not read (only checkpoints)",
+    "limits": "none published for tree heads; a visit asks the log list, then one signed tree head or checkpoint per usable or qualified log (the hosts the list names), eight at a time"
+   },
+   "terms": "Public logs, built to be monitored; credited as certificate transparency.",
+   "credit": {"text": "CT logs", "links": ["https://certificate.transparency.dev/"]},
+   "pages": ["internet-weather"],
+   "note": "The internet weather's births layer also reads, from each viewer's browser, the size of up to eight logs that allow any origin, once a minute each. The URLs come from births.json, not from the page's code."
+  }
+ ],
+ "assets": [
+  {
+   "url": "https://cdn.jsdelivr.net/npm/",
+   "what": "three.js, d3-geo, topojson-client, world-atlas (Natural Earth land and countries), IBM Plex Mono",
+   "credit": {"text": "Natural Earth via world-atlas; IBM Plex Mono", "links": ["https://www.naturalearthdata.com/", "https://github.com/topojson/world-atlas", "https://github.com/IBM/plex"]}
+  },
+  {
+   "url": "https://rsms.me/inter/",
+   "what": "Inter, the type",
+   "credit": {"text": "Inter", "links": ["https://rsms.me/inter/"]}
+  },
+  {
+   "url": "https://raw.githubusercontent.com/moonlockwood/pages/",
+   "what": "the project's own data branch, which the pages read",
+   "credit": {"text": "this project", "links": []}
+  },
+  {
+   "url": "https://moonlockwood.github.io/",
+   "what": "the project's own site, named as the Origin when the job asks a CT log whether a browser may read it",
+   "credit": {"text": "this project", "links": []}
+  }
+ ]
+}

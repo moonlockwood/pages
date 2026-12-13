@@ -2,7 +2,7 @@
 delegated statistics files. Registered country is where the network is registered with its
 regional registry, which is not always where its addresses are used."""
 
-from common import iso
+from fetcher import iso
 import calendar
 import time
 

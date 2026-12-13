@@ -11,7 +11,8 @@ named request with 403, so it is left out; AMS-IX publishes only drawn graphs.
 import json
 import statistics
 
-from common import from_iso, iso, median_and_spread
+from common import median_and_spread
+from fetcher import from_iso, iso
 
 NETNOD = "https://ixstats.netnod.se/api/traffic_stats?time_period="
 EXCHANGES = {

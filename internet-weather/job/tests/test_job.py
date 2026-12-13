@@ -14,6 +14,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "jobs"))
 
 import births  # noqa: E402
 import countries  # noqa: E402
@@ -21,7 +22,8 @@ import outages  # noqa: E402
 import routing  # noqa: E402
 import run  # noqa: E402
 import tides  # noqa: E402
-from common import NotFound, median_and_spread  # noqa: E402
+from common import median_and_spread  # noqa: E402
+from fetcher import Fetcher, NotFound  # noqa: E402
 
 T = calendar.timegm((2026, 12, 14, 0, 0, 0))  # a Monday, 00:00 UTC
 
@@ -272,6 +274,9 @@ class FailedSource(unittest.TestCase):
     def setUp(self):
         self.out = tempfile.mkdtemp()
 
+    def run_job(self, now, fetch):
+        return run.run(self.out, Fetcher(self.out, now, fetch))
+
     def read(self, name):
         with open(os.path.join(self.out, name + ".json")) as f:
             return json.load(f)
@@ -292,12 +297,12 @@ class FailedSource(unittest.TestCase):
                 raise TimeoutError("timed out")
             return good(url)
 
-        run.run(self.out, T + 3600, good)
+        self.run_job(T + 3600, good)
         before = self.read("outages")
         self.assertTrue(before["ok"])
         self.assertEqual(before["refersTo"], "2026-12-14T00:05:00Z")
 
-        meta = run.run(self.out, T + 3600 + 1800, broken)
+        meta = self.run_job(T + 3600 + 1800, broken)
         after = self.read("outages")
         self.assertFalse(after["ok"])
         self.assertEqual(after["error"], "TimeoutError: timed out")
@@ -305,11 +310,11 @@ class FailedSource(unittest.TestCase):
         self.assertEqual((after["fetchedAt"], after["refersTo"]), (before["fetchedAt"], before["refersTo"]))
         self.assertEqual(after["countries"], before["countries"])
         self.assertTrue(self.read("routing")["ok"])
-        self.assertEqual(meta["sources"]["outages"]["nextAttemptAfter"], "2026-12-14T02:30:00Z")  # backs off
+        self.assertEqual(meta["sources"]["outages"]["nextAttemptAfter"], "2026-12-14T02:26:00Z")  # backs off: 2 x 1680 s
 
-        run.run(self.out, T + 3600 + 1800 + 600, good)  # not yet: still failed, not asked again
+        self.run_job(T + 3600 + 1800 + 600, good)  # not yet: still failed, not asked again
         self.assertFalse(self.read("outages")["ok"])
-        run.run(self.out, T + 3600 + 1800 + 3600, good)  # after the backoff
+        self.run_job(T + 3600 + 1800 + 3600, good)  # after the backoff
         self.assertTrue(self.read("outages")["ok"])
         self.assertEqual(json.load(open(os.path.join(self.out, "meta.json")))["sources"]["outages"]["failures"], 0)
 
@@ -317,7 +322,7 @@ class FailedSource(unittest.TestCase):
         def broken(url):
             raise OSError("unreachable")
 
-        run.run(self.out, T, broken)
+        self.run_job(T, broken)
         file = self.read("countries")
         self.assertEqual((file["ok"], file["fetchedAt"], file["refersTo"]), (False, None, None))
         self.assertNotIn("asn", file)
