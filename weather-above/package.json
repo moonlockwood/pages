@@ -1,0 +1,9 @@
+{
+  "name": "weather-above-the-weather",
+  "private": true,
+  "type": "module",
+  "description": "Jet stream, pressure levels and vertical wind shear from live Open-Meteo data. Static page: open index.html via any static server.",
+  "scripts": {
+    "test": "node test/logic.test.mjs && node test/smoke.test.mjs && node --import ./test/register.mjs test/render.test.mjs"
+  }
+}

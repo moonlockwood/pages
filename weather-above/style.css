@@ -1,0 +1,163 @@
+/* style.css — layout, and the page's own colours as OpenBridge tokens.
+   Every colour is an OpenBridge palette token (openbridge.css, palette from
+   <html data-obc-theme>), so night, dusk, day and bright all follow. The
+   globe uses OpenBridge's simple chart colours; render.js reads the --w-*
+   names below and re-reads them when the palette changes. */
+
+:root {
+  --w-text: var(--element-active-color);
+  --w-text-dim: var(--element-neutral-color);
+  --w-border: var(--border-divider-color);
+
+  /* the globe: OpenBridge's simple chart (deep water, land, land outline) */
+  --w-sphere: var(--navigation-chart-simple-depdw-color);
+  --w-land: var(--navigation-chart-simple-lndare-color);
+  --w-coast: var(--navigation-chart-simple-lndare-outline-color);
+  --w-graticule: var(--border-divider-color);
+  --w-rim: var(--instrument-frame-tertiary-color);
+  /* threads, calm dots, the jet axis (OpenBridge's "enhanced" colour), stale data */
+  --w-trail: var(--element-active-color);
+  --w-calm: var(--element-inactive-color);
+  --w-accent: var(--instrument-enhanced-primary-color);
+  /* the quiet ring where the instrument is reading */
+  --w-mark: var(--element-neutral-color);
+  --w-stale: var(--element-disabled-color);
+  /* "no data": the backdrop as a veil, hairlines, and the dotted 80° edge */
+  --w-missing-fill: var(--container-backdrop-color);
+  --w-missing-line: var(--element-disabled-color);
+  --w-edge: var(--element-inactive-color);
+  /* shear shading */
+  --w-shade: var(--instrument-enhanced-secondary-color);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--container-backdrop-color);
+  color: var(--w-text);
+  font-family: 'Noto Sans', sans-serif;
+  font-size: var(--font-size-075, 12px);
+  overflow: hidden;
+}
+a { color: var(--w-text); }
+[hidden] { display: none !important; }
+
+/* ------------------------------------------------------------------ the OpenBridge application frame
+   As in OpenBridge's own applications: a 48 px top bar; side panels docked to
+   the screen's edges, one column wide (--global-size-spacing-column-width,
+   320 px at regular size), backdrop-coloured with an outline on the inner
+   edge, 4 px padding and 8 px between the cards they hold; the chart (here
+   the globe) fills the rest, with a tool bar docked under it. Panels are
+   square; only the cards inside keep OpenBridge's card radius. */
+.bar { position: fixed; inset: 0 0 auto 0; height: 48px; z-index: 10; }
+.bar obc-top-bar { display: block; height: 48px; }
+.brilliance { position: fixed; top: 52px; right: 8px; z-index: 11; width: 320px; } /* 4 px under the dimming button */
+
+.app {
+  --col: var(--global-size-spacing-column-width, 320px);
+  position: fixed; inset: 48px 0 0 0;
+  display: grid;
+  grid-template-columns: var(--col) minmax(0, 1fr) var(--col);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: 'left map right' 'left toolbar right';
+}
+.app.no-left { grid-template-columns: 0 minmax(0, 1fr) var(--col); }
+.app.no-left .side-left { display: none; }
+
+.side {
+  display: flex; flex-direction: column; gap: 8px; padding: 4px;
+  background: var(--container-backdrop-color);
+  overflow-y: auto; min-height: 0;
+}
+.side-left { grid-area: left; border-right: 1px solid var(--border-outline-color); }
+.side-right { grid-area: right; border-left: 1px solid var(--border-outline-color); }
+.side obc-card { flex: 0 0 auto; }
+/* OpenBridge's own label-spacing token, tightened so five level options fit one column */
+.side obc-toggle-button-group { --ui-components-toggle-button-toggle-button-item-label-spacing: 4px; }
+
+.map-area { grid-area: map; position: relative; min-width: 0; min-height: 0; }
+#stage { position: absolute; inset: 0; background: var(--container-backdrop-color); cursor: grab; touch-action: none; }
+#stage:active { cursor: grabbing; }
+#stage .layer { position: absolute; inset: 0; pointer-events: none; }
+
+.toolbar {
+  grid-area: toolbar;
+  display: flex; align-items: center; gap: 12px;
+  min-height: var(--app-components-tool-bar-touch-target-size, 48px);
+  padding: 0 var(--app-components-tool-bar-margin-global, 4px);
+  background: var(--container-section-color);
+  border-top: 1px solid var(--border-divider-color);
+}
+.toolbar-note { color: var(--w-text-dim); margin-left: auto; padding-right: 8px; }
+
+/* ------------------------------------------------------------------ inside the cards */
+.card-body { width: 100%; padding: 0 12px 12px; }
+.side h3 { font-size: var(--font-size-075, 12px); font-weight: 600; color: var(--w-text-dim); margin: 12px 0 6px; }
+.side section { border-top: 1px solid var(--border-divider-color); margin-top: 12px; }
+.row { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+.note { color: var(--w-text-dim); line-height: 1.45; margin: 6px 0 2px; }
+.readout-big { font-size: var(--font-size-100, 16px); font-weight: 600; margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+.time-row { display: flex; align-items: center; gap: 8px; }
+.time-row obc-slider { flex: 1; min-width: 0; }
+.hint { color: var(--w-text-dim); margin: 6px 0 0; }
+
+/* the instrument, arranged as OpenBridge arranges one in a side panel: the
+   dial, then its readouts right-aligned in rows, a divider, the position */
+.instrument { display: grid; justify-items: center; gap: 4px; }
+.instrument obc-watch { width: 200px; height: 200px; }
+.readouts { justify-self: stretch; display: grid; justify-items: end; gap: 4px; padding: 0 8px; }
+.divider { justify-self: stretch; height: 1px; margin: 8px 0; background: var(--border-outline-color); }
+.point-note { justify-self: stretch; min-height: 3em; margin: 0; }
+
+/* key/value */
+.kv { display: grid; grid-template-columns: 76px 1fr; gap: 4px 10px; margin: 8px 0; }
+.kv dt { color: var(--w-text-dim); }
+.kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.status-list { list-style: none; margin: 0; padding: 0; }
+.status-list li { margin: 3px 0; padding-left: 18px; position: relative; line-height: 1.35; }
+.status-list .ic { position: absolute; left: 0; width: 14px; text-align: center; }
+.status-list em { color: var(--w-text-dim); font-style: normal; }
+.st-ok .ic { color: var(--instrument-enhanced-primary-color); }
+.st-error .ic, .st-error { color: var(--alert-alarm-color); }
+.st-waiting .ic, .st-loading .ic, .st-empty .ic, .st-scheduled .ic { color: var(--alert-caution-color); }
+.st-note { color: var(--w-text-dim); }
+.attrib { margin-top: 12px; color: var(--w-text-dim); line-height: 1.5; }
+
+/* ------------------------------------------------------------------ legend */
+.lg-row { margin-bottom: 8px; }
+.lg-label { color: var(--w-text-dim); }
+.lg-ramp { height: 6px; border-radius: 2px; margin: 4px 0 2px; border: 1px solid var(--w-border); background-color: var(--w-sphere); }
+.lg-ramp-trail { background-image: linear-gradient(90deg, color-mix(in srgb, var(--w-trail) 10%, transparent), var(--w-trail)); }
+.lg-ramp-shade { background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--w-shade) 55%, transparent)); }
+.lg-ramp-stale { background-image: linear-gradient(90deg, color-mix(in srgb, var(--w-stale) 20%, transparent), var(--w-stale)); }
+.lg-ticks { display: flex; justify-content: space-between; color: var(--w-text-dim); font-variant-numeric: tabular-nums; }
+.lg-jet { margin: 0 0 8px; }
+.lg-keys { display: flex; flex-direction: column; gap: 4px; color: var(--w-text-dim); }
+.sw { display: inline-block; width: 18px; height: 12px; vertical-align: -2px; margin-right: 8px; border-radius: 2px; border: 1px solid var(--w-border); background: var(--w-sphere); }
+.sw-jet { background: linear-gradient(90deg, transparent 10%, var(--w-accent) 10% 90%, transparent 90%) center / 100% 2px no-repeat, var(--w-sphere); }
+.sw-missing { background: repeating-linear-gradient(-45deg, var(--w-missing-line) 0 0.8px, transparent 0.8px 5px), var(--w-sphere); }
+.sw-calm { background: radial-gradient(circle, var(--w-calm) 0 1px, transparent 1.5px) 0 0 / 6px 6px, var(--w-sphere); }
+.sw-stale { background: linear-gradient(90deg, transparent 20%, var(--w-stale) 20% 80%, transparent 80%) center / 100% 2px no-repeat, var(--w-sphere); }
+
+/* ------------------------------------------------------------------ banner: a strip docked to the top of the
+   globe's area, OpenBridge alert colour on its leading edge (alert-frame weight) */
+.banner {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 2;
+  padding: 8px 16px; line-height: 1.45;
+  background: var(--container-section-color); color: var(--w-text);
+  border-bottom: 1px solid var(--border-divider-color);
+  border-left: var(--global-size-spacing-border-weight-alertframe, 4px) solid var(--alert-caution-color);
+}
+.banner.alarm { border-left-color: var(--alert-alarm-color); }
+.banner b { letter-spacing: 0.04em; }
+
+/* ------------------------------------------------------------------ small screens */
+@media (max-width: 1100px) {
+  .app { grid-template-columns: var(--col) minmax(0, 1fr) 0; }
+  .side-right { display: none; }
+}
+@media (max-width: 720px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto minmax(0, 45%); grid-template-areas: 'map' 'toolbar' 'left'; }
+  .side-left { border-right: 0; border-top: 1px solid var(--border-outline-color); }
+}
