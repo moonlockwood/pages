@@ -1,0 +1,26 @@
+# vendor: what the pages load that others made
+
+Every page loads its code, type and map geometry from here, the site itself,
+never from a CDN: a blocker or a browser's protections may refuse a CDN, and
+the page then goes blank. Each folder is one pinned version, with its licence.
+
+- `three@0.170.0/`: three.js, `build/three.module.js` as published. MIT.
+- `d3-geo@3.1.1/`: d3-geo with d3-array 3.2.5 inside, one ES module. ISC.
+- `topojson-client@3.1.0/`: one ES module. ISC.
+- `world-atlas@2.0.2/`: Natural Earth land (1:110m, 1:50m) and countries
+  (1:50m) as TopoJSON, as published. ISC; Natural Earth is public domain.
+- `openbridge-webcomponents@1.0.1/`: the OpenBridge components the pages use,
+  at the package's own paths under `dist/`, with lit 3 inside, shared through
+  `chunks/`; and `openbridge.css` as published. Apache-2.0 (`LICENSE`); lit is
+  BSD-3-Clause (`LICENSE.lit`). 1.0.1 is the last Apache-2.0 release.
+- `noto-sans@5.3.1/`, `ibm-plex-mono@5.3.2/`: Fontsource's CSS for the weights
+  the pages use, and only the font files that CSS names. SIL OFL 1.1.
+- `inter@4.1/`: InterVariable, upright and italic, from rsms.me/inter, with a
+  two-line `inter.css`. SIL OFL 1.1.
+
+How it was built: the npm packages at these versions (and esbuild), then
+three.js, world-atlas, the CSS and the font files copied as published;
+d3-geo, topojson-client and the OpenBridge components bundled by esbuild as
+minified ES modules (OpenBridge with one entry per component and split chunks,
+`process.env.NODE_ENV` set to production). To add a component, rebuild the
+OpenBridge folder with it among the entries.

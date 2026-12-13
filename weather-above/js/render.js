@@ -6,7 +6,7 @@
 // thread; threads dim toward the globe's edge. The jet core's spine (its axis)
 // gets OpenBridge's "enhanced" colour. Every colour is a palette token, read
 // from CSS (retheme() re-reads them when the palette changes).
-import { geoOrthographic, geoEquirectangular, geoPath, geoGraticule10 } from 'https://cdn.jsdelivr.net/npm/d3-geo@3/+esm';
+import { geoOrthographic, geoEquirectangular, geoPath, geoGraticule10 } from '../../vendor/d3-geo@3.1.1/d3-geo.js';
 import { sampleField, coreMask, onCore, onSpine, JET_CORE_MS } from './field.js';
 import { LAT_LIMIT } from './data.js';
 
@@ -195,8 +195,8 @@ export class Stage {
     this.onStatus('coastlines', 'loading', 'Natural Earth 1:110m via world-atlas');
     try {
       const [{ feature }, topo] = await Promise.all([
-        import('https://cdn.jsdelivr.net/npm/topojson-client@3/+esm'),
-        fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then((r) => {
+        import('../../vendor/topojson-client@3.1.0/topojson-client.js'),
+        fetch(new URL('../../vendor/world-atlas@2.0.2/land-110m.json', import.meta.url)).then((r) => {
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           return r.json();
         }),

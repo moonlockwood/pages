@@ -12,7 +12,7 @@ import { dishShape, mount, project, dot, TO_CAMERA, beamwidth } from './dish.js'
 // The solar system job's files: the data branch, which raw.githubusercontent.com
 // serves to any origin. On the bench, the samples beside that job: '../solar-system/job/samples/'.
 const DATA_URL = 'https://raw.githubusercontent.com/moonlockwood/pages/data/solar-system/';
-const OB = 'https://cdn.jsdelivr.net/npm/@oicl/openbridge-webcomponents@1.0.1/dist/';
+const OB = '../vendor/openbridge-webcomponents@1.0.1/';
 const FRESH = { dsn: 30 * 60, positions: 2 * 3600, sites: 2 * 86400 };
 const ORDER = ['gdscc', 'mdscc', 'cdscc'];
 const ZONE = { gdscc: 'America/Los_Angeles', mdscc: 'Europe/Madrid', cdscc: 'Australia/Sydney' };
@@ -468,7 +468,7 @@ $('stage').addEventListener('keydown', (e) => {
 // ------------------------------------------------------------------ OpenBridge, then start
 async function loadOpenBridge() {
   for (const path of ['components/top-bar/top-bar.js', 'components/card/card.js']) {
-    try { await import(`${OB}${path}/+esm`); } catch (error) { state.obError = error.message; }
+    try { await import(`${OB}${path}`); } catch (error) { state.obError = error.message; }
   }
 }
 

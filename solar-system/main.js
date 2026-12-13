@@ -12,8 +12,8 @@ import * as sky from './sky.js';
 // The job's files: the data branch, which raw.githubusercontent.com serves to
 // any origin. On the bench, the samples beside the job: './job/samples/'.
 const DATA_URL = 'https://raw.githubusercontent.com/moonlockwood/pages/data/solar-system/';
-const LAND = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json';
-const OB = 'https://cdn.jsdelivr.net/npm/@oicl/openbridge-webcomponents@1.0.1/dist/';
+const LAND = '../vendor/world-atlas@2.0.2/land-110m.json';
+const OB = '../vendor/openbridge-webcomponents@1.0.1/';
 
 // Mean radii, km (IAU WG on cartographic coordinates, 2015); the Earth is drawn as the WGS84 ellipsoid.
 const RADII = { 10: 695700, 199: 2439.4, 299: 6051.8, 399: 6371.0, 301: 1737.4, 499: 3389.5, 599: 69911, 699: 58232, 799: 25362, 899: 24622 };
@@ -679,7 +679,7 @@ function busiestSite() {
 // ------------------------------------------------------------------ OpenBridge, then start
 async function loadOpenBridge() {
   for (const path of ['components/top-bar/top-bar.js', 'components/card/card.js']) {
-    try { await import(`${OB}${path}/+esm`); } catch (error) { state.obError = error.message; }
+    try { await import(`${OB}${path}`); } catch (error) { state.obError = error.message; }
   }
 }
 

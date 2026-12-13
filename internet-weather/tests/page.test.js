@@ -38,11 +38,11 @@ test('nothing on the page generates data', () => {
   }
 });
 
-test('every CDN dependency is pinned', () => {
+test('every library is pinned and served from the site itself', () => {
   const map = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
   assert.deepEqual(Object.keys(map.imports).sort(), ['d3-geo', 'three', 'topojson-client']);
   for (const url of Object.values(map.imports)) {
-    assert.match(url, /^https:\/\/cdn\.jsdelivr\.net\/npm\/[a-z0-9-]+@\d+\.\d+\.\d+\//, url);
+    assert.match(url, /^\.\.\/vendor\/[a-z0-9-]+@\d+\.\d+\.\d+\//, url);
   }
   const ground = readFileSync(join(here, 'ground.js'), 'utf8');
   assert.match(ground, /world-atlas@2\.0\.2\/land-50m\.json/);

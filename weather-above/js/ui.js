@@ -1,4 +1,4 @@
-// ui.js — OpenBridge web components, loaded at runtime from jsDelivr.
+// ui.js — OpenBridge web components, loaded at runtime from this site's vendor/ folder.
 //
 // Package: @oicl/openbridge-webcomponents, pinned to 1.0.1: that release is
 // licensed Apache-2.0 (later releases are AGPL-3.0 until their own change
@@ -7,7 +7,7 @@
 // data" says so; the keyboard shortcuts still work.
 
 export const OB_VERSION = '1.0.1';
-const BASE = `https://cdn.jsdelivr.net/npm/@oicl/openbridge-webcomponents@${OB_VERSION}/dist/`;
+const BASE = new URL(`../../vendor/openbridge-webcomponents@${OB_VERSION}/`, import.meta.url).href;
 export const OB_COMPONENTS = {
   'obc-top-bar': 'components/top-bar/top-bar.js',
   'obc-brilliance-menu': 'components/brilliance-menu/brilliance-menu.js',
@@ -24,7 +24,7 @@ export const PALETTES = ['night', 'dusk', 'day', 'bright'];
 export async function loadOpenBridge() {
   const entries = await Promise.all(Object.entries(OB_COMPONENTS).map(async ([tag, path]) => {
     try {
-      await import(/* @vite-ignore */ `${BASE}${path}/+esm`);
+      await import(/* @vite-ignore */ `${BASE}${path}`);
       return [tag, customElements.get(tag) ? { ok: true } : { ok: false, error: 'loaded but not defined' }];
     } catch (e) {
       return [tag, { ok: false, error: e.message }];

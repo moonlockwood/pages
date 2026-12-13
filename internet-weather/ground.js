@@ -30,7 +30,7 @@ import { subsolarPoint, unitVector } from './sun.js';
 import { ground as colours, accent, rgb } from './palette.js';
 import { surfaceGrid, coastSegments } from './geometry.js';
 
-export const LAND_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-50m.json';
+export const LAND_URL = '../vendor/world-atlas@2.0.2/land-50m.json';
 
 const GRID_STEP = 1; // degrees per cell of the surface grid
 const DENSIFY = 1; // degrees: longer coast segments are subdivided

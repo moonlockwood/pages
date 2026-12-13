@@ -8,7 +8,10 @@ people are watching, no source is asked more often than its line allows.
 - `sources.json` is the one registry. Each source has one line: its id, name,
   endpoint, kind, cadence, etiquette, terms, credit, and the pages that use it.
   `assets` lists the files the pages load that are not data (code, type, map
-  geometry, the project's own places), each with its credit.
+  geometry, the project's own places), each with its credit. Every one is
+  served from the site itself: third-party code, type and geometry are pinned
+  in `vendor/` with their licences (see `vendor/README.md`), never loaded from
+  a CDN, which a blocker or a browser's protections may refuse.
 - A source is one of two kinds.
   - A **stream** is built for public clients (a WebSocket, an event stream).
     Each viewer's browser opens it, with one narrow subscription. Its cadence
@@ -79,7 +82,7 @@ The first fail when:
 They read the addresses written in the code. The second watches each page
 at run time: it opens the page in headless Edge, muted, for two minutes and
 records every request. It fails if any goes anywhere but a stream's host, the
-site's own files (any page's), an asset, or the data branch. A request to anywhere else is
+site's own files (any page's, and `vendor/`), or the data branch. A request to anywhere else is
 blocked before it leaves the machine. It catches what the first cannot: an
 address a page takes from data while it runs. It needs Microsoft Edge.
 

@@ -171,19 +171,14 @@
  ],
  "assets": [
   {
-   "url": "https://cdn.jsdelivr.net/npm/",
-   "what": "three.js, d3-geo, topojson-client, world-atlas (Natural Earth land and countries), IBM Plex Mono, Noto Sans, OpenBridge web components 1.0.1 (Apache-2.0)",
-   "credit": {"text": "Natural Earth via world-atlas; IBM Plex Mono; Noto Sans; OpenBridge", "links": ["https://www.naturalearthdata.com/", "https://github.com/topojson/world-atlas", "https://github.com/IBM/plex", "https://www.openbridge.no/", "https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents", "https://www.apache.org/licenses/LICENSE-2.0"]}
+   "url": "https://moonlockwood.github.io/pages/vendor/",
+   "what": "the code, type and map geometry the pages load, pinned and served from the site itself, each with its licence (vendor/README.md): three.js 0.170.0, d3-geo 3.1.1, topojson-client 3.1.0, world-atlas 2.0.2 (Natural Earth land and countries), OpenBridge web components 1.0.1 (Apache-2.0), Noto Sans 5.3.1, IBM Plex Mono 5.3.2, Inter 4.1",
+   "credit": {"text": "Natural Earth via world-atlas; Inter; IBM Plex Mono; Noto Sans; OpenBridge", "links": ["https://www.naturalearthdata.com/", "https://github.com/topojson/world-atlas", "https://rsms.me/inter/", "https://github.com/IBM/plex", "https://www.openbridge.no/", "https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents", "https://www.apache.org/licenses/LICENSE-2.0"]}
   },
   {
    "url": "https://commons.wikimedia.org/",
    "what": "the DSN page's photographs: each downloaded once, resized and kept in dsn/img/, never loaded from the source by the page; each credited on the page with its licence",
    "credit": {"text": "each photographer and licence, as the DSN page shows", "links": ["https://commons.wikimedia.org/", "https://www.nasa.gov/", "https://creativecommons.org/licenses/"]}
-  },
-  {
-   "url": "https://rsms.me/inter/",
-   "what": "Inter, the type",
-   "credit": {"text": "Inter", "links": ["https://rsms.me/inter/"]}
   },
   {
    "url": "https://raw.githubusercontent.com/moonlockwood/pages/data/",
