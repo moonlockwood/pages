@@ -1,0 +1,124 @@
+/* The page's colours are OpenBridge palette tokens (openbridge.css, the night
+   palette from <html data-obc-theme>). main.js reads the --s-* names for the
+   drawing. The frame is OpenBridge's application frame: a 48 px top bar,
+   square side panels docked to the edges, a tool bar under the stage. */
+
+:root {
+  --s-text: var(--element-active-color);
+  --s-dim: var(--element-neutral-color);
+  --s-faint: var(--element-inactive-color);
+  --s-off: var(--element-disabled-color);
+  --s-space: var(--container-backdrop-color);
+  --s-earth: var(--instrument-frame-tertiary-color);
+  --s-coast: var(--element-inactive-color);
+  --s-body: var(--element-neutral-color);
+  --s-sun: var(--element-active-color);
+  --s-link: var(--instrument-enhanced-primary-color);
+  --s-link-faint: var(--instrument-enhanced-secondary-color);
+  --s-caution: var(--alert-caution-color);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--s-space);
+  color: var(--s-text);
+  font-family: 'Noto Sans', sans-serif;
+  font-size: var(--font-size-075, 12px);
+  overflow: hidden;
+}
+a { color: var(--s-text); }
+[hidden] { display: none !important; }
+
+.bar { position: fixed; inset: 0 0 auto 0; height: 48px; z-index: 10; }
+.bar obc-top-bar { display: block; height: 48px; }
+
+.app {
+  --col: var(--global-size-spacing-column-width, 320px);
+  position: fixed; inset: 48px 0 0 0;
+  display: grid;
+  grid-template-columns: var(--col) minmax(0, 1fr) var(--col);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: 'left map right' 'left toolbar right';
+}
+.app.no-left { grid-template-columns: 0 minmax(0, 1fr) var(--col); }
+.app.no-left .side-left { display: none; }
+.side {
+  display: flex; flex-direction: column; gap: 8px; padding: 4px;
+  background: var(--s-space);
+  overflow-y: auto; min-height: 0;
+}
+.side-left { grid-area: left; border-right: 1px solid var(--border-outline-color); }
+.side-right { grid-area: right; border-left: 1px solid var(--border-outline-color); }
+.side obc-card { flex: 0 0 auto; }
+
+.map-area { grid-area: map; position: relative; min-width: 0; min-height: 0; }
+#stage { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+#stage:active { cursor: grabbing; }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#stage canvas.overlay { pointer-events: none; }
+
+.toolbar {
+  grid-area: toolbar;
+  display: flex; align-items: center; gap: 16px;
+  min-height: var(--app-components-tool-bar-touch-target-size, 48px);
+  padding: 0 12px;
+  background: var(--container-section-color);
+  border-top: 1px solid var(--border-divider-color);
+}
+.toolbar-note { color: var(--s-dim); }
+.toolbar-note.right { margin-left: auto; font-variant-numeric: tabular-nums; }
+.scale { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; min-width: 320px; }
+.scale-bar { height: 8px; border: 1px solid var(--s-text); border-top: 0; width: 0; }
+
+.card-body { width: 100%; padding: 0 12px 12px; }
+.note { color: var(--s-dim); line-height: 1.45; margin: 6px 0 2px; }
+.hint { color: var(--s-dim); margin: 8px 0 0; }
+.attrib { margin-top: 12px; color: var(--s-dim); line-height: 1.5; }
+.readout-big { font-size: var(--font-size-200, 24px); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.kv { display: grid; grid-template-columns: 92px 1fr; gap: 4px 10px; margin: 8px 0 0; }
+.kv dt { color: var(--s-dim); }
+.kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.bodies, .links, .status-list { list-style: none; margin: 0; padding: 0; }
+.bodies li {
+  display: grid; grid-template-columns: 1fr auto; gap: 0 8px;
+  padding: 5px 8px; cursor: pointer; border-left: 2px solid transparent;
+  font-variant-numeric: tabular-nums;
+}
+.bodies li:hover { background: var(--container-section-color); }
+.bodies li.on { border-left-color: var(--s-link); background: var(--container-section-color); }
+.bodies li .what { color: var(--s-dim); grid-column: 1 / -1; }
+.bodies li .lt { color: var(--s-dim); }
+.bodies li.absent { color: var(--s-off); cursor: default; }
+.bodies .group { color: var(--s-dim); font-weight: 600; padding: 10px 8px 2px; cursor: default; border: 0; }
+
+.links li { padding: 6px 0; border-bottom: 1px solid var(--border-divider-color); line-height: 1.45; cursor: pointer; }
+.links li:last-child { border-bottom: 0; }
+.links .head { font-weight: 600; }
+.links .sub { color: var(--s-dim); font-variant-numeric: tabular-nums; }
+
+.status-list li { margin: 4px 0; padding-left: 18px; position: relative; line-height: 1.4; }
+.status-list .ic { position: absolute; left: 0; width: 14px; text-align: center; }
+.status-list em { color: var(--s-dim); font-style: normal; }
+.st-fresh .ic { color: var(--s-link); }
+.st-stale .ic { color: var(--s-caution); }
+.st-absent .ic, .st-absent { color: var(--s-off); }
+
+.banner {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 2;
+  padding: 8px 16px; line-height: 1.45;
+  background: var(--container-section-color); color: var(--s-text);
+  border-bottom: 1px solid var(--border-divider-color);
+  border-left: var(--global-size-spacing-border-weight-alertframe, 4px) solid var(--alert-caution-color);
+}
+
+@media (max-width: 1100px) {
+  .app { grid-template-columns: 0 minmax(0, 1fr) var(--col); }
+  .side-left { display: none; }
+}
+@media (max-width: 720px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto minmax(0, 40%); grid-template-areas: 'map' 'toolbar' 'right'; }
+  .side-right { border-left: 0; border-top: 1px solid var(--border-outline-color); }
+}
