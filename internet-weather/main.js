@@ -107,6 +107,7 @@ $('listen').addEventListener('click', async () => {
 // ------------------------------------------------------------------ the clock
 
 let lastMinute = null;
+const VEIL = { waiting: 1, stale: 1, dead: 2 };
 
 function tick() {
   const now = Date.now();
@@ -117,6 +118,8 @@ function tick() {
   $('status').textContent = summary ?? '';
   $('status').hidden = !summary;
   sound.sync(snapshots);
+  // No data is never drawn as calm: an absent layer hatches the land (ground.js).
+  snapshots.forEach((s, i) => ground?.setVeil(i, VEIL[s.freshness.state] ?? 0));
   const minute = Math.floor(now / 60_000);
   if (minute !== lastMinute) {
     lastMinute = minute;

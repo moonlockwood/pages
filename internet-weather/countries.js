@@ -1,5 +1,5 @@
 // The world's countries, for layers that speak about one: where it is, its
-// outline, and places inside it to draw at. From Natural Earth's admin-0
+// outline, and random places on its land to draw at. From Natural Earth's admin-0
 // countries (world-atlas 2.0.2, public domain), keyed by ISO 3166 alpha-2,
 // the codes the regional registries and IODA use.
 //
@@ -7,7 +7,8 @@
 // job's countries.json (the five RIRs' delegated statistics).
 
 import { feature } from 'topojson-client';
-import { geoBounds, geoCentroid, geoContains } from 'd3-geo';
+import { geoBounds, geoCentroid } from 'd3-geo';
+import { ShapeUtils, Vector2 } from 'three';
 
 export const COUNTRIES_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json';
 
@@ -47,28 +48,45 @@ export function loadCountries(url = COUNTRIES_URL) {
   return loading;
 }
 
-const R2 = [0.7548776662466927, 0.5698402909980532]; // a low-discrepancy sequence over the plane
-const POOL = 128;
-
 /**
- * A place inside a country for a key (a 32-bit number, such as a hash of a
- * prefix): the same key always lands on the same place. Places are found once
- * per country, evenly spread over its land; a country too small to find them
- * in is drawn at its centroid.
+ * A fresh random point on a country's land, uniform over its area: the
+ * country's polygons are cut into triangles once, then each point picks a
+ * triangle by its area (scaled by the cosine of its latitude, so equal areas
+ * on the ground are equally likely) and a point within it. This is where an
+ * event is drawn, never what it is: the event itself is real.
  */
-export function placeIn(country, key) {
-  if (!country.pool) {
-    const [[w, s], [e, n]] = geoBounds(country.shape);
-    const width = (e >= w ? e : e + 360) - w;
-    country.pool = [];
-    for (let i = 1; i <= 4000 && country.pool.length < POOL; i++) {
-      const lon = w + ((i * R2[0]) % 1) * width;
-      const p = [lon > 180 ? lon - 360 : lon, s + ((i * R2[1]) % 1) * (n - s)];
-      if (geoContains(country.shape, p)) country.pool.push(p);
+export function randomPointIn(country) {
+  if (!country.triangles) {
+    const triangles = [];
+    let total = 0;
+    for (const polygon of country.shape.coordinates) {
+      const rings = polygon.map((ring) => ring.slice(0, -1).map(([x, y]) => new Vector2(x, y)));
+      const points = rings.flat();
+      for (const [a, b, c] of ShapeUtils.triangulateShape(rings[0], rings.slice(1))) {
+        const [p, q, r] = [points[a], points[b], points[c]];
+        const area = Math.abs((q.x - p.x) * (r.y - p.y) - (r.x - p.x) * (q.y - p.y)) / 2;
+        total += area * Math.cos((((p.y + q.y + r.y) / 3) * Math.PI) / 180);
+        triangles.push({ p, q, r, upTo: total });
+      }
     }
-    if (country.pool.length === 0) country.pool.push(country.centroid);
+    country.triangles = triangles;
+    country.area = total;
   }
-  return country.pool[key % country.pool.length];
+  const list = country.triangles;
+  if (!list.length || !(country.area > 0)) return country.centroid;
+  const want = Math.random() * country.area;
+  let lo = 0;
+  let hi = list.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (list[mid].upTo < want) lo = mid + 1;
+    else hi = mid;
+  }
+  const { p, q, r } = list[lo];
+  let u = Math.random();
+  let v = Math.random();
+  if (u + v > 1) [u, v] = [1 - u, 1 - v];
+  return [p.x + u * (q.x - p.x) + v * (r.x - p.x), p.y + u * (q.y - p.y) + v * (r.y - p.y)];
 }
 
 /** A small, fast 32-bit hash of a string (FNV-1a). */

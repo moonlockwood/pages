@@ -1,6 +1,6 @@
 // Rain: the one renderer for a stream of fine marks. Each drop is a short,
 // low-contrast vertical streak that appears where it is placed, falls a few
-// pixels and fades, about two seconds in all. Drops live in a ring
+// pixels and fades, about a second in all. Drops live in a ring
 // buffer drawn as one points object; the shader does the falling, so a frame
 // costs one uniform. The page renders only while drops are alive, at about
 // 30 frames a second. With reduced motion, drops appear and fade in place.
@@ -10,10 +10,10 @@ import { ink, accent, rgb } from './palette.js';
 import { reducedMotion } from './motion.js';
 
 const CAPACITY = 2048;
-const LIFE = 2.2; // seconds
-const FALL = 9; // pixels over a life
-const SIZE = 9; // pixels: the streak's length
-const OPACITY = 0.24;
+const LIFE = 1.2; // seconds
+const FALL = 6; // pixels over a life
+const SIZE = 6; // pixels: the streak's length
+const OPACITY = 0.2;
 
 const vertexShader = /* glsl */ `
   uniform float uTime, uLife, uFall, uSize, uPixelRatio, uPxPerUnit;
@@ -39,7 +39,7 @@ const fragmentShader = /* glsl */ `
   varying float vTint;
   void main() {
     vec2 c = gl_PointCoord - 0.5;
-    float across = 1.0 - smoothstep(0.35 / uSize, 1.1 / uSize, abs(c.x)); // about a pixel wide
+    float across = 1.0 - smoothstep(0.2 / uSize, 0.8 / uSize, abs(c.x)); // under a pixel wide
     float along = 1.0 - smoothstep(0.15, 0.5, abs(c.y)) ;
     float a = vAlpha * uOpacity * across * along * (0.6 + 0.4 * (0.5 - c.y)); // heavier at the foot
     if (a < 0.004) discard;

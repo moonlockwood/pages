@@ -25,7 +25,7 @@ Offline tests, Node 20 or later, no packages to install:
 | `layers/routing.js` | routing rain: RIS Live (rrc00, announcements only), placed by registered country, density against the job's hour-of-week baseline, squalls, grains |
 | `layers/outages.js` | outages: the job's IODA file, each country's darkness (darknet weighted at 0.4), dims, outlines, names, bells |
 | `data.js` | **the one setting** for where the job's files are read: the samples on the bench, the data branch once published |
-| `countries.js` | Natural Earth countries by ISO code, places inside each, and an AS's registered country |
+| `countries.js` | Natural Earth countries by ISO code, a random point on each one's land (the page's one use of chance: where a real event is drawn), and an AS's registered country |
 | `rain.js` | the rain renderer: a ring of drops falling and fading in one shader |
 | `labels.js` | words on the data at a place |
 | `instruments.js` | the voices: a grain of rain, a held low bell |

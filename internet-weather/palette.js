@@ -13,7 +13,8 @@ export const ground = Object.freeze({
   land: '#272421', // one step lighter than sea
   coast: '#5b5955', // a hairline, lighter than land and nearly neutral
   dayLift: 0.024, // how much lighter the sunlit side is (0..1 of full scale), through a soft twilight
-  dim: '#160f0a', // where a country is hurt the land sinks toward this: darker, and warm
+  dim: '#0b0a09', // where a country is hurt the land sinks toward this: lightness only
+  veilLift: 0.045, // how much lighter the hatching of an absent layer is: very faint
 });
 
 export const ink = Object.freeze({

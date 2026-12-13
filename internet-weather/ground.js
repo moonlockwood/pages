@@ -6,7 +6,10 @@
 //            through a soft twilight, with no line at the terminator. The
 //            sun's position comes from the clock (sun.js); setTime() moves it.
 //            A second mask, set by a layer through shade(), sinks hurt
-//            countries toward a dark warm tone: lightness and the warm accent only.
+//            countries toward darkness: lightness only. Absence is hatched
+//            on the land (setVeil): a hatched outline along the coasts while
+//            a layer is stale or not yet heard, a hatched veil over all land
+//            while it is dead, at one angle per layer, as on the freshness line.
 //   coast    hairline segments, from the same Natural Earth land.
 //   weather  an empty group where layer renderers add their marks.
 //
@@ -48,13 +51,34 @@ const fragmentShader = /* glsl */ `
   uniform float uDayLift;
   uniform sampler2D uShade;
   uniform vec3 uDim;
+  uniform vec4 uVeil; // per layer: 0 heard, 1 stale or waiting, 2 dead
+  uniform float uVeilLift;
   varying vec2 vLonLat;
+
+  // One-pixel hatching lines every five pixels, at an angle, fixed to the screen.
+  float hatch(float angle) {
+    float u = dot(gl_FragCoord.xy, vec2(cos(angle), sin(angle)));
+    return 1.0 - step(1.0, mod(u, 5.0));
+  }
+
+  float cover(float level, float land, float band) {
+    return level > 1.5 ? land : level > 0.5 ? band : 0.0;
+  }
 
   void main() {
     vec2 uv = vec2((vLonLat.x + 180.0) / 360.0, (vLonLat.y + 90.0) / 180.0);
     float land = texture2D(uLand, uv).r;
     vec3 colour = mix(uSea, uLandColour, land);
     colour = mix(colour, uDim, texture2D(uShade, uv).r * land);
+
+    // The land's edge: within four pixels of a coast, on the land side.
+    vec2 e = 4.0 * fwidth(uv);
+    float edge = abs(land - texture2D(uLand, uv + vec2(e.x, 0.0)).r) + abs(land - texture2D(uLand, uv - vec2(e.x, 0.0)).r)
+               + abs(land - texture2D(uLand, uv + vec2(0.0, e.y)).r) + abs(land - texture2D(uLand, uv - vec2(0.0, e.y)).r);
+    float band = clamp(edge, 0.0, 1.0) * land;
+    float veil = max(max(cover(uVeil.x, land, band) * hatch(2.356), cover(uVeil.y, land, band) * hatch(0.785)),
+                     max(cover(uVeil.z, land, band) * hatch(0.0), cover(uVeil.w, land, band) * hatch(1.571)));
+    colour += uVeilLift * veil;
 
     float lon = radians(vLonLat.x);
     float lat = radians(vLonLat.y);
@@ -148,6 +172,8 @@ export function createGround({ canvas, projector, padding = () => ({ top: 0, rig
     uDayLift: { value: colours.dayLift },
     uShade: { value: blank },
     uDim: { value: new THREE.Vector3(...rgb(colours.dim)) },
+    uVeil: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uVeilLift: { value: colours.veilLift },
   };
   const surface = new THREE.Mesh(
     buildSurface(projector),
@@ -242,6 +268,14 @@ export function createGround({ canvas, projector, padding = () => ({ top: 0, rig
     requestRender();
   }
 
+  /** How absent the layer in a slot (0..3, the page's layer order) is: 0 heard, 1 stale or waiting, 2 dead. */
+  function setVeil(slot, level) {
+    const v = uniforms.uVeil.value;
+    if (slot > 3 || v.getComponent(slot) === level) return;
+    v.setComponent(slot, level);
+    requestRender();
+  }
+
   /** A place's outline as hairlines in the weather group, in an accent ('warm' or 'cool'). Returns it with dispose(). */
   function outline(rings, tone) {
     const line = new THREE.LineSegments(
@@ -276,6 +310,7 @@ export function createGround({ canvas, projector, padding = () => ({ top: 0, rig
   return {
     loadLand,
     shade,
+    setVeil,
     outline,
     setTime,
     setProjector,

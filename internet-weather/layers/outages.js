@@ -1,6 +1,6 @@
 // Outages: IODA's signals per country, read from the scheduled job's
 // outages.json. Each country is drawn by how far its signals sit below its
-// own last 24 hours: it sinks toward a dark warm tone by that amount, and
+// own last 24 hours: it sinks toward darkness by that amount (lightness only), and
 // while it is dark its outline appears in the warm accent, its name is
 // written on it, and a low bell with its own fixed pitch is held.
 //
@@ -43,6 +43,9 @@ export function darkness(signals, signalsReferTo = {}) {
   }
   return best;
 }
+
+/** How far a country sinks toward darkness: plainly darker once dark, faintly for a smaller dip. */
+const shadeFor = (amount) => (amount >= DARK ? Math.min(1, 0.5 + 2 * amount) : 4 * amount);
 
 export const definition = {
   id: 'outages',
@@ -91,7 +94,7 @@ export function start({ layer, ground, sound }) {
     if (!ground || !atlas) return;
     const showing = layer.snapshot().freshness.state !== Freshness.DEAD; // a dead feed draws nothing as if calm
     const now = showing ? dark.filter((d) => atlas.has(d.code)) : [];
-    ground.shade(now.map((d) => ({ shape: atlas.get(d.code).shape, amount: Math.min(1, d.amount * 3) })));
+    ground.shade(now.map((d) => ({ shape: atlas.get(d.code).shape, amount: shadeFor(d.amount) })));
     const outlined = new Set(now.filter((d) => d.amount >= DARK).map((d) => d.code));
     for (const code of outlined) if (!outlines.has(code)) outlines.set(code, ground.outline(atlas.get(code).rings, 'warm'));
     for (const [code, line] of outlines) {

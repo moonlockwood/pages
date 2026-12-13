@@ -18,10 +18,9 @@ import { grain } from '../instruments.js';
 const COLLECTOR = 'rrc00';
 const RIS_LIVE = 'wss://ris-live.ripe.net/v1/ws/?client=internet-weather';
 const SUBSCRIPTION = { type: 'ris_subscribe', data: { host: COLLECTOR, type: 'UPDATE', require: 'announcements' } };
-const DROPS_PER_SECOND = 240; // drawn while the rate is as usual for this hour
-const GRAIN_EVERY = 16; // one grain of sound for every few drops drawn
+const DROPS_PER_SECOND = 300; // drawn while the rate is as usual for this hour
+const GRAIN_EVERY = 20; // one grain of sound for every few drops drawn
 const SILENT = 30 * SECOND; // an open connection this long without a message has stalled: it is closed and opened again
-const JITTER = 0.6; // degrees a drop may sit from its place, by its prefix
 
 // Squalls: counted in 10-second buckets against an average that learns over about 8 minutes.
 const BUCKET = 10 * SECOND;
@@ -136,9 +135,7 @@ export function start({ layer, ground, sound }) {
     carry -= 1;
     const prefix = d.announcements?.[0]?.prefixes?.[0] ?? '';
     const key = tools.hash(prefix);
-    const [lon, lat] = tools.placeIn(country, key);
-    const x = lon + (((key >>> 20) & 255) / 255 - 0.5) * JITTER;
-    const y = lat + (((key >>> 12) & 255) / 255 - 0.5) * JITTER;
+    const [x, y] = tools.randomPointIn(country);
     const cool = squalls.at(code) != null;
     layer.event({ t, origin, country: code, prefix }, { counted: true });
     rain?.drop(x, y, cool);
