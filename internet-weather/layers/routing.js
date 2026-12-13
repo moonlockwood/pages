@@ -171,6 +171,7 @@ export function start({ layer, ground, sound }) {
   function showSqualls() {
     if (!ground || !atlas || !labels) return;
     const now = squalls.active();
+    layer.setAttention(now.size > 0);
     for (const [code, squall] of now) {
       const country = atlas.get(code);
       if (!country) continue;

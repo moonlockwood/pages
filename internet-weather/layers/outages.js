@@ -143,6 +143,7 @@ export function start({ layer, ground, sound }) {
     const dead = layer.snapshot().freshness.state === Freshness.DEAD;
     const n = dark.filter((d) => d.amount >= DARK).length;
     const count = dead ? null : `${n} ${n === 1 ? 'country' : 'countries'} dark`;
+    layer.setAttention(!dead && n > 0);
     layer.setNote([count, note].filter(Boolean).join(', '));
     if (dead !== wasDead) draw();
     wasDead = dead;

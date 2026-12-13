@@ -23,7 +23,7 @@ function sources(dir = here) {
 
 test('the five core layers, and until one is heard the page says so plainly', () => {
   assert.deepEqual(layerModules.map((m) => m.definition.id), ['routing', 'outages', 'tides', 'births', 'voices']);
-  assert.match(html, /<p id="status">No layer is live yet\.<\/p>/);
+  assert.match(html, /<span id="status">No layer is live yet\.<\/span>/);
   assert.match(html, /<p id="legend" aria-live="polite">Sound is off\.<\/p>/);
 });
 

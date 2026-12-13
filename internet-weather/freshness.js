@@ -21,6 +21,27 @@ function element(tag, className, text) {
   return el;
 }
 
+/**
+ * A layer departs from itself when it is stale or dead, busier or quieter than
+ * usual, or its module says so (a squall, a dark country, an exchange off its
+ * curve). Only then does its line come forward from "about this data".
+ */
+export function departs(s) {
+  return s.freshness.state === 'stale' || s.freshness.state === 'dead' || s.attention
+    || s.deviation.direction === 'more' || s.deviation.direction === 'less';
+}
+
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
+/** The foot's one quiet line: "five layers · all fresh", or which are not. */
+export function summaryText(snapshots) {
+  const count = `${WORDS[snapshots.length] ?? snapshots.length} layers`;
+  const fresh = snapshots.filter((s) => s.freshness.state === 'fresh').length;
+  if (fresh === snapshots.length) return `${count} · all fresh`;
+  const others = snapshots.filter((s) => s.freshness.state !== 'fresh').map((s) => `${s.name.toLowerCase()} ${s.freshness.state}`);
+  return `${count} · ${fresh} fresh, ${others.join(', ')}`;
+}
+
 export function renderFreshness(list, snapshots) {
   const keep = new Set();
   let previous = null;

@@ -5,7 +5,7 @@
 
 import { createRegistry, liveSummary, SECOND } from './layers.js';
 import { layerModules } from './layers/index.js';
-import { renderFreshness } from './freshness.js';
+import { renderFreshness, departs, summaryText } from './freshness.js';
 import { createSound } from './sound.js';
 import { formatPlace } from './sun.js';
 import * as motion from './motion.js';
@@ -21,7 +21,7 @@ let ground = null;
 const padding = (width, height) => ({
   top: width < 640 ? 64 : 52,
   right: 20,
-  bottom: height < 560 ? 150 : 185, // five freshness lines and the credits
+  bottom: height < 560 ? 48 : 56, // one quiet line at rest
   left: 20,
 });
 
@@ -69,6 +69,7 @@ const sound = createSound({ onPlan: renderSound });
 
 function renderSound(plan) {
   $('legend').textContent = plan.legend;
+  $('legend').hidden = !plan.on; // at rest, only the listen control
   const button = $('listen');
   button.setAttribute('aria-pressed', String(plan.on));
   button.textContent = plan.on ? 'stop listening' : 'listen';
@@ -113,10 +114,12 @@ function tick() {
   const now = Date.now();
   registry.tick(now);
   const snapshots = registry.snapshot(now);
-  renderFreshness($('freshness'), snapshots);
+  renderFreshness($('freshness'), snapshots); // every line, behind "about this data"
+  renderFreshness($('forward'), snapshots.filter(departs)); // only those departing from themselves
   const summary = liveSummary(snapshots);
   $('status').textContent = summary ?? '';
   $('status').hidden = !summary;
+  $('summary').textContent = summary ? '' : summaryText(snapshots);
   sound.sync(snapshots);
   // No data is never drawn as calm: an absent layer hatches the land (ground.js).
   registry.list().forEach((layer, i) => {

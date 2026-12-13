@@ -352,6 +352,7 @@ export function createLayer(config, { now = Date.now, futureToleranceMs = 5 * SE
   let level = null; // { value, t } for measure "level"
   let nextLearn = null;
   let note = null; // one plain line the layer's module wants said beside its freshness
+  let attention = false; // the layer's module says it departs from itself (a squall, a dark country)
   const counted = def.measure === 'count' ? createRateCounter(def.rate) : null;
   const shown = createRateCounter(def.rate);
   const baseline = def.baseline ? createBaseline(def.baseline) : null;
@@ -468,6 +469,7 @@ export function createLayer(config, { now = Date.now, futureToleranceMs = 5 * SE
       deviation,
       thinning,
       note,
+      attention,
     };
   }
 
@@ -476,7 +478,12 @@ export function createLayer(config, { now = Date.now, futureToleranceMs = 5 * SE
     note = text || null;
   }
 
-  return { definition: def, heard, fail, count, event, sample, onEvent, tick, snapshot, baseline, setNote };
+  /** Say whether the layer departs from itself in a way its module alone can see; its line then comes forward. */
+  function setAttention(value) {
+    attention = Boolean(value);
+  }
+
+  return { definition: def, heard, fail, count, event, sample, onEvent, tick, snapshot, baseline, setNote, setAttention };
 }
 
 // ---------------------------------------------------------------- the registry

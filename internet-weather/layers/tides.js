@@ -12,6 +12,8 @@ import { tideBed } from '../instruments.js';
 
 const FULL = 3e12; // bits a second drawn at the largest diameter
 const DIAMETER = { least: 8, most: 38 }; // pixels
+// Where each exchange's words sit, out at sea, far enough apart that they never touch.
+const SEA = { netnod: [3, 67], inex: [-27, 56], lonap: [-22, 46] };
 
 export const definition = {
   id: 'tides',
@@ -35,6 +37,7 @@ export function start({ layer, ground, sound }) {
   let exchanges = {};
   let note = null;
   let bed = null;
+  const hovered = new Set();
 
   async function read() {
     try {
@@ -55,21 +58,41 @@ export function start({ layer, ground, sound }) {
   function draw() {
     if (!labels) return;
     const now = Date.now();
+    let departing = false;
     for (const [key, x] of Object.entries(exchanges)) {
       const state = freshnessAt({ createdAt: now, lastHeard: Date.parse(x.at) }, definition.freshness, now).state;
       const usual = compareToBaseline(x.bitsPerSecond, { ready: x.expected != null, expected: x.expected, spread: x.spread });
-      const words = { more: 'above its usual for this time of day', less: 'below its usual for this time of day', usual: 'usual for this time of day' };
-      labels.set(`tide-${key}`, {
+      const off = state === Freshness.FRESH && (usual.direction === 'more' || usual.direction === 'less');
+      const tone = off ? { more: 'cool', less: 'warm' }[usual.direction] : 'plain';
+      departing ||= off || state !== Freshness.FRESH;
+      // The circle, its area the counted bits a second; it carries no words at rest.
+      const circle = labels.set(`tide-${key}`, {
         lon: x.lon,
         lat: x.lat,
-        text: `${x.name}, ${x.city}`,
-        value: `${formatBits(x.bitsPerSecond)}, ${words[usual.direction] ?? 'no daily curve yet'}`,
-        tone: state === Freshness.FRESH ? { more: 'cool', less: 'warm' }[usual.direction] ?? 'plain' : 'plain',
-        side: key === 'inex' ? 'left' : 'right', // Dublin's words go west, clear of London's
+        text: '',
+        tone,
         size: DIAMETER.least + (DIAMETER.most - DIAMETER.least) * Math.sqrt(Math.min(1, x.bitsPerSecond / FULL)),
         state,
       });
+      const mark = circle.querySelector('.mark');
+      mark.onmouseenter = () => (hovered.add(key), draw());
+      mark.onmouseleave = () => (hovered.delete(key), draw());
+      // Its words come out to open sea, on a hairline, when it departs from its curve or is pointed at.
+      if (off || state !== Freshness.FRESH || hovered.has(key)) {
+        const words = { more: 'above its usual for this time of day', less: 'below its usual for this time of day', usual: 'usual for this time of day' };
+        const stale = state === Freshness.FRESH ? '' : `, ${state}`;
+        labels.set(`tide-words-${key}`, {
+          lon: SEA[key][0],
+          lat: SEA[key][1],
+          from: [x.lon, x.lat],
+          side: 'left',
+          tone,
+          text: `${x.name}, ${x.city}`,
+          value: `${formatBits(x.bitsPerSecond)}, ${words[usual.direction] ?? 'no daily curve yet'}${stale}`,
+        });
+      } else labels.remove(`tide-words-${key}`);
     }
+    layer.setAttention(departing);
   }
 
   /** The exchanges together against their curves: about 1 when usual. */

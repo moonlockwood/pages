@@ -88,13 +88,15 @@ button:hover, button:focus-visible { border-bottom-color: var(--text); outline: 
 #sun-label .mark { border-color: var(--faint); width: 6px; height: 6px; left: -3px; top: -3px; }
 #sun-label .value { color: #4a4540; }
 /* Labels a layer puts on the data: warm for hurt, cool for more than usual. */
-.label.warm .mark, .label.cool .mark { display: none; }
+.label.warm .mark, .label.cool .mark, .label.plain .mark { display: none; }
 .label.warm .words, .label.cool .words { left: 6px; top: -6px; text-shadow: 0 0 3px var(--page), 0 0 6px var(--page); }
 .label .text + .value { margin-left: 5px; }
 .label.warm { color: var(--accent-warm); }
 .label.cool { color: var(--accent-cool); }
 .label.warm .value, .label.cool .value { color: var(--quiet); }
 /* A sized mark: a circle whose diameter is an amount (tides), swelling slowly as it changes. */
+.label .leader { position: absolute; left: 0; top: 0; height: 1px; background: var(--faint); transform-origin: 0 0; }
+.label.sized .mark { pointer-events: auto; }
 .label.sized .mark { display: block; border-color: var(--quiet); transition: width 4s ease, height 4s ease, left 4s ease, top 4s ease; }
 .label.sized .words { top: -6px; text-shadow: 0 0 3px var(--page), 0 0 6px var(--page); }
 .label.sized.cool .mark { border-color: var(--accent-cool); }
@@ -102,10 +104,6 @@ button:hover, button:focus-visible { border-bottom-color: var(--text); outline: 
 .label.plain { color: var(--quiet); }
 .label[data-state='stale'] .mark { border-style: dashed; }
 .label[data-state='dead'] .mark { background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(216, 209, 198, 0.16) 3px 4px); }
-/* Births: a band above the map where sparks appear; absent, it is dashed (stale) or hatched (dead). */
-#births-band { position: absolute; height: 9px; pointer-events: none; border-top: 1px solid transparent; }
-#births-band[data-state='stale'], #births-band[data-state='waiting'] { border-top: 1px dashed var(--faint); }
-#births-band[data-state='dead'] { border-top: 1px solid var(--faint); background: repeating-linear-gradient(135deg, transparent 0 3px, rgba(216, 209, 198, 0.16) 3px 4px); }
 
 /* ---------------------------------------------------------------- type around the map */
 
@@ -130,35 +128,40 @@ h1 {
 }
 
 #clock { color: var(--quiet); white-space: pre; }
-#top-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-#about summary { cursor: pointer; color: var(--faint); list-style: none; text-align: right; }
-#about summary::-webkit-details-marker { display: none; }
-#about summary:hover, #about[open] summary { color: var(--quiet); }
-.about-body {
-  position: absolute;
-  right: 0;
-  margin-top: 6px;
-  width: min(440px, calc(100vw - 48px));
-  padding: 10px 12px;
-  background: rgba(22, 20, 18, 0.92);
-  border: 1px solid var(--hairline);
-}
-.about-body p { margin: 0 0 8px; }
-.about-body p:last-child { margin-bottom: 0; }
-.about-body b { color: var(--text); font-weight: 500; }
 
 #layers {
   position: absolute;
   left: 24px;
-  bottom: 50px;
-  max-width: calc(66% - 24px);
+  bottom: 16px;
+  max-width: calc(70% - 24px);
 }
 
 #layers p { margin: 0; }
 #status { color: var(--text); }
 #notice { color: var(--quiet); margin-top: 4px; }
 
-#freshness { list-style: none; margin: 0; padding: 0; }
+#freshness, #forward { list-style: none; margin: 0; padding: 0; }
+#forward { margin-bottom: 4px; text-shadow: 0 0 3px var(--page), 0 0 6px var(--page); }
+#foot { color: var(--faint); }
+#foot #summary::after { content: ' \00b7 '; }
+#about { display: inline; }
+#about summary { display: inline; cursor: pointer; color: var(--faint); list-style: none; }
+#about summary::-webkit-details-marker { display: none; }
+#about summary:hover, #about[open] summary { color: var(--quiet); }
+.about-body {
+  position: absolute;
+  left: 0;
+  bottom: 22px;
+  width: min(640px, calc(100vw - 48px));
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding: 10px 12px;
+  background: rgba(22, 20, 18, 0.94);
+  border: 1px solid var(--hairline);
+}
+.about-body p { margin: 8px 0 0; }
+.about-body b { color: var(--text); font-weight: 500; }
+.about-body .credits { color: var(--faint); font-size: 10.5px; }
 
 /* One quiet line per layer: name, source, last heard. */
 .layer { display: flex; gap: 10px; align-items: baseline; margin-top: 3px; }
@@ -181,8 +184,8 @@ h1 {
 #sound {
   position: absolute;
   right: 24px;
-  bottom: 40px;
-  max-width: calc(40% - 24px);
+  bottom: 16px;
+  max-width: calc(30% - 24px);
   text-align: right;
 }
 #sound p { margin: 3px 0 0; }
@@ -191,24 +194,13 @@ h1 {
 #voices li { display: inline-block; margin-left: 10px; }
 #voices li[data-audible='false'] button { color: var(--quiet); }
 
-#credits {
-  position: absolute;
-  left: 24px;
-  right: 24px;
-  bottom: 14px;
-  font-size: 10.5px;
-  color: var(--faint);
-}
-#credits a { border-bottom-color: transparent; }
-#credits a:hover, #credits a:focus-visible { border-bottom-color: var(--faint); }
 
 .noscript { position: fixed; left: 24px; top: 60px; color: var(--text); }
 
 @media (max-width: 640px) {
   #layers, #sound { position: absolute; max-width: none; left: 20px; right: 20px; text-align: left; }
-  #sound { bottom: 64px; }
-  #layers { bottom: 100px; }
-  #credits { left: 20px; right: 20px; }
+  #sound { bottom: 16px; }
+  #layers { bottom: 40px; }
 }
 
 /* Nothing on this page animates for decoration; with reduced motion on, nothing transitions at all. */

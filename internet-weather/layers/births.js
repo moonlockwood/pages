@@ -2,10 +2,10 @@
 // reachable log grows (births.json): that true total, entries a second, is
 // said in words against its own hour of the day. The page itself reads a
 // sample: the fastest-growing logs that let a browser read their size, each
-// once a minute. Each new entry they report is a spark in a band above the
+// once a minute. Each new entry they report is a very faint spark somewhere in the sky around the
 // map, thinned with the ratio stated, spread over the minute after the reading
 // that counted it (when within that minute it was logged is not known, and a
-// spark's place along the band means nothing). Heard as high, soft ticks.
+// spark's place in the sky means nothing). Heard as high, soft ticks.
 
 import { readJobFile } from '../data.js';
 import { SECOND, MINUTE, Freshness } from '../layers.js';
@@ -14,7 +14,7 @@ import { tick } from '../instruments.js';
 const SAMPLE = 8; // logs read by the page
 const EVERY = MINUTE; // each sampled log's size is read once a minute
 const SPARKS_PER_SECOND = 5;
-const BAND = 12; // pixels above the map's flat top
+const MARGIN = 36; // pixels kept clear at the top and foot, where the words are
 
 export const definition = {
   id: 'births',
@@ -25,6 +25,7 @@ export const definition = {
   unit: 'entries/s',
   rate: { bucketMs: 10 * SECOND, windowMs: 5 * MINUTE },
   voice: { degree: 3, pan: 0 },
+  absence: { land: 3 }, // the sky has no land: an absent births layer hatches the land upright
 };
 
 export function start({ layer, ground, sound }) {
@@ -32,7 +33,6 @@ export function start({ layer, ground, sound }) {
   let job = null;
   let sample = []; // [{ name, url, tiled, size }]
   let carry = 0;
-  const band = document.getElementById('births-band');
   const timers = [];
 
   async function readJob() {
@@ -81,23 +81,25 @@ export function start({ layer, ground, sound }) {
   function show() {
     layer.event({ t: Date.now() }, { counted: true, heard: false });
     if (!marks) return;
-    const b = ground.projector.bounds;
-    const x = b.minX + (b.maxX - b.minX) * (0.22 + 0.56 * Math.random()); // above the map's flat top
-    marks.at(x, b.maxY + BAND / ground.view.scale, { size: 3 + 2 * Math.random() });
+    const [x, y] = skyPoint();
+    if (x == null) return;
+    marks.at(x, y, { size: 2 + 2 * Math.random() });
     const bus = sound.on ? sound.busFor(definition.id) : null;
-    if (bus) tick(bus, { degree: Math.floor(Math.random() * 4), pan: (x / b.maxX) * 0.8 });
+    if (bus) tick(bus, { degree: Math.floor(Math.random() * 4), pan: Math.max(-1, Math.min(1, x / ground.projector.bounds.maxX)) });
   }
 
-  function placeBand() {
-    const b = ground.projector.bounds;
+  /** A random point of the sky: the screen outside the projection's edge, clear of the words. */
+  function skyPoint() {
     const v = ground.view;
-    const left = (b.minX + (b.maxX - b.minX) * 0.22 - v.left) * v.scale;
-    Object.assign(band.style, {
-      left: `${Math.round(left)}px`,
-      width: `${Math.round((b.maxX - b.minX) * 0.56 * v.scale)}px`,
-      top: `${Math.round((v.top - b.maxY) * v.scale - BAND - 4)}px`,
-    });
-    band.hidden = false;
+    for (let i = 0; i < 20; i++) {
+      const x = v.left + (Math.random() * v.width) / v.scale;
+      const y = v.top - (MARGIN + Math.random() * (v.height - 2 * MARGIN)) / v.scale;
+      const place = ground.projector.invert(x, y);
+      const back = place && ground.projector.project(place[0], place[1]);
+      const onMap = back && Math.abs(place[0]) <= 180 && Math.abs(place[1]) <= 90 && Math.hypot(back[0] - x, back[1] - y) < 1e-6;
+      if (!onMap) return [x, y];
+    }
+    return [null, null];
   }
 
   function jobNote() {
@@ -112,16 +114,12 @@ export function start({ layer, ground, sound }) {
   }
 
   function everySecond() {
-    const state = layer.snapshot().freshness.state;
-    band.dataset.state = state;
     layer.setNote(`sparks: ${sample.length} browser-readable logs, each minute's growth spread over the next; ${jobNote()}`);
   }
 
   (async () => {
     if (ground) {
-      marks = (await import('../marks.js')).createMarks(ground, { life: 0.9, fall: 0, size: 4, opacity: 0.55, round: true });
-      ground.onLayout(placeBand);
-      placeBand();
+      marks = (await import('../marks.js')).createMarks(ground, { life: 1.4, fall: 0, size: 3, opacity: 0.3, round: true });
     }
     await readJob();
     // One sampled log is read every few seconds in turn, so each is read once a minute.
