@@ -85,4 +85,7 @@ address a page takes from data while it runs. It needs Microsoft Edge.
 
 Each page's own tests run beside its code: for the internet weather,
 `python -m unittest discover -s internet-weather/job/tests` and, in
-`internet-weather/`, `node --test tests/`.
+`internet-weather/`, `node --test tests/`; for the DSN page,
+`node --test dsn/tests/`; for the weather above the weather,
+`python -m unittest discover -s weather-above/job/tests` and, in
+`weather-above/`, `npm test`.

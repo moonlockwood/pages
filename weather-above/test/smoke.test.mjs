@@ -1,5 +1,5 @@
-// Smoke test: boots js/app.js against a tiny DOM stub, a fake Open-Meteo and
-// a virtual clock (so the paced, ~2-minute load runs in a moment).
+// Smoke test: boots js/app.js against a tiny DOM stub, a fake job file and a
+// virtual clock.
 // Catches wiring errors (missing element ids, typos, exceptions in panel
 // rendering). It cannot test canvas drawing: render.js imports d3-geo from a
 // CDN, which Node cannot load offline, so the app reports "Renderer failed"
@@ -50,8 +50,6 @@ globalThis.window = globalThis;
 globalThis.window.addEventListener = () => {};
 globalThis.customElements = { get: () => undefined };
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' });
-const store = new Map();
-globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
 
 // ---- virtual clock: timers run in virtual-time order, only when the app is idle
 const realSetTimeout = globalThis.setTimeout;
@@ -77,75 +75,54 @@ async function runFor(ms) {
   vnow = Math.max(vnow, end);
 }
 
-// Fake API: the rest-of-the-globe cover (two requests of 174) is rate-limited every time.
-const { LEVELS } = await import('../js/data.js');
+// Fake job file on the data branch: westerly 20 m/s, a 65 m/s jet near 40°N at 250 hPa.
+const { LEVELS, GRID, gridPoints, DATA_URL } = await import('../js/data.js');
 const T0 = Math.floor(vnow / 3600000) * 3600 - 3 * 3600;
 const times = Array.from({ length: 27 }, (_, k) => T0 + k * 3600);
-let calls = 0;
-const sends = [];
+const b64 = (a) => Buffer.from(a.buffer).toString('base64');
+const winds = { ver: 3, sig: GRID.sig, levels: LEVELS, times, model: 'gfs_global', fetchedAt: vnow - 2 * 3600000, runInit: (T0 - 3 * 3600) * 1000, requests: 6, fetched: b64(new Uint8Array(GRID.nCells).fill(1)), u: {}, v: {} };
+for (const L of LEVELS) {
+  const u = new Int16Array(times.length * GRID.nCells);
+  for (const p of gridPoints()) for (let t = 0; t < times.length; t++) u[t * GRID.nCells + p.cell] = L === 250 && Math.abs(p.lat - 40) <= 5 ? 650 : 200;
+  winds.u[L] = b64(u); winds.v[L] = b64(new Int16Array(times.length * GRID.nCells));
+}
+const file = { source: 'Open-Meteo', ok: true, error: null, attemptedAt: '2026-12-12T22:00:00Z', fetchedAt: '2026-12-12T22:00:00Z', winds };
+const asked = [];
 globalThis.fetch = async (url) => {
-  calls++;
-  const u = new URL(url);
-  if (u.pathname.endsWith('meta.json')) return new Response(JSON.stringify({ last_run_initialisation_time: T0 - 3 * 3600, last_run_availability_time: T0 }), { status: 200 });
-  const lats = u.searchParams.get('latitude').split(',').map(Number);
-  sends.push([vnow, lats.length, lats[0]]);
-  if (lats.length === 174) return new Response(JSON.stringify({ error: true, reason: 'Minutely API request limit exceeded. Please try again in one minute.' }), { status: 429 });
-  const body = lats.map((lat) => {
-    const hourly = { time: times };
-    for (const L of LEVELS) { hourly[`wind_speed_${L}hPa`] = times.map(() => (L === 250 && Math.abs(lat - 40) <= 5 ? 65 : 20)); hourly[`wind_direction_${L}hPa`] = times.map(() => 250); }
-    return { latitude: lat, hourly, hourly_units: {} };
-  });
-  return new Response(JSON.stringify(body), { status: 200 });
+  asked.push(String(url));
+  return new Response(JSON.stringify(file), { status: 200 });
 };
 
 const errors = [];
 process.on('unhandledRejection', (e) => errors.push(e));
-const t0 = vnow;
 await import('../js/app.js');
-await runFor(20000);
+await runFor(5000);
 
 const s = globalThis.wotw.state;
 assert.deepEqual([...missing], [], `ids used by app.js but absent from index.html: ${[...missing]}`);
 assert.deepEqual(errors, []);
-assert.ok(s.ds, 'dataset adopted within 20 s');
-assert.ok(s.loading, 'still loading in stages');
-assert.ok(s.ds.fetched.some((x) => x), 'first band in');
-assert.match(byId.get('gridNote').textContent, /stages/);
-assert.match(byId.get('banner').innerHTML, /PARTIAL DATA/);
-console.log('after 20 s :', byId.get('gridNote').textContent);
-console.log('banner     :', byId.get('banner').innerHTML.replace(/<[^>]+>/g, ''));
-
-await runFor(12 * 60000); // two rate-limited requests each retry twice (65 s apart)
-assert.ok(!s.loading, 'load finished');
-assert.equal(s.ds.batches.filter((b) => b.status === 'error').length, 2, 'two rest-of-globe requests failed');
-assert.ok(s.field.coverage > 0.3 && s.field.coverage < 0.95, `coverage ${s.field.coverage}`);
-assert.match(byId.get('banner').innerHTML, /PARTIAL DATA/);
+assert.ok(s.ds && !s.loading, 'the job\'s grid adopted');
+assert.deepEqual(asked, [new URL('winds.json', DATA_URL).href], 'the page asks only the job\'s file');
+assert.ok(s.field.coverage > 0.999, `coverage ${s.field.coverage}`);
+assert.ok(byId.get('banner').hidden, 'no banner for a fresh, complete grid');
 assert.match(byId.get('kvValid').textContent, /UTC/);
 assert.match(byId.get('kvRun').textContent, /GFS \d\dZ/);
 assert.match(byId.get('kvSource').innerHTML, /Open-Meteo/);
+assert.match(byId.get('gridNote').textContent, /5° in the jet bands/);
 // the "About this data" fold
 assert.ok(byId.get('about').hidden, 'about folded by default');
 byId.get('aboutRow').children[0].click();
 assert.ok(!byId.get('about').hidden, 'about opens');
-assert.match(byId.get('batchList').innerHTML, /5° jet band 25–60°N \(stronger jet, measured: mean 250 hPa wind \d+ vs 20 m\/s\)/);
+assert.match(byId.get('batchList').innerHTML, /Last visit .*: ok/);
+assert.match(byId.get('kvBudget').textContent, /asks Open-Meteo nothing/);
 assert.match(byId.get('sysList').innerHTML, /Renderer failed|OpenBridge/);
-assert.match(byId.get('kvBudget').textContent, /This browser/);
 // shear pair
 assert.ok(byId.get('secShear').hidden && !byId.get('secLevel').hidden);
 const group = byId.get('segMode').children[0]; // an <obc-toggle-button-group>
 for (const f of group.listeners.value) f({ detail: { value: 'shear' } });
 assert.ok(!byId.get('secShear').hidden && byId.get('secLevel').hidden);
 assert.match(byId.get('topbar').getAttribute('pagename'), /shear 850 → 250/);
-// minute budget respected by the real app
-for (const [t] of sends) {
-  const n = sends.filter(([x]) => x <= t && t - x < 60000).reduce((a, [, k]) => a + k, 0);
-  assert.ok(n <= 450, `minute window ${n}`);
-}
-assert.ok(store.has('wotw-cache-v3'), 'cached');
-console.log('sends      :', sends.map(([t, n, lat]) => `${Math.round((t - t0) / 1000)}s:${n}@${lat}`).join(' '));
-console.log('banner     :', byId.get('banner').innerHTML.replace(/<[^>]+>/g, ''));
 console.log('run        :', byId.get('kvRun').textContent);
-console.log('grid       :', byId.get('gridNote').textContent);
-console.log('requests   :', byId.get('batchList').innerHTML.replace(/<[^>]+>/g, ' | '));
-console.log(`\nsmoke ok (${calls} fake requests)`);
+console.log('the job    :', byId.get('batchList').innerHTML.replace(/<[^>]+>/g, ''));
+console.log(`\nsmoke ok (${asked.length} request, to the job's file)`);
 process.exit(0);

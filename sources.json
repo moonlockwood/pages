@@ -150,6 +150,23 @@
    "terms": "JPL public data; credited as JPL Horizons.",
    "credit": {"text": "JPL Horizons, NASA/JPL-Caltech SSD", "links": ["https://ssd.jpl.nasa.gov/horizons/"]},
    "pages": ["solar-system", "dsn"]
+  },
+  {
+   "id": "open-meteo",
+   "name": "Open-Meteo forecast API, NOAA GFS on pressure levels",
+   "endpoint": [
+    "https://api.open-meteo.com/v1/forecast",
+    "https://api.open-meteo.com/data/ncep_gfs025/static/meta.json"
+   ],
+   "kind": "polled",
+   "cadence": 3480,
+   "etiquette": {
+    "userAgent": "the project's own (not asked for)",
+    "limits": "free tier: 600 calls a minute, 5,000 an hour, 10,000 a day, a request counted once per location (at 10 variables). A visit asks which GFS run is served (one small file); only when a new run is out, about every 6 hours, it asks the grid: 1,176 locations in six requests, one after another and 35 s apart (at most 392 calls in any minute), about 4,700 calls a day"
+   },
+   "terms": "CC BY 4.0; the free API is for non-commercial use. A free public page is fine.",
+   "credit": {"text": "Weather data by Open-Meteo.com (CC BY 4.0)", "links": ["https://open-meteo.com/"]},
+   "pages": ["weather-above"]
   }
  ],
  "assets": [

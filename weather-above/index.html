@@ -6,10 +6,12 @@
   <title>The weather above the weather</title>
   <link rel="icon" href="data:," />
   <meta name="description" content="Jet streams, pressure levels and vertical wind shear from live Open-Meteo model data, drawn as long particle threads on a slowly turning globe, in the OpenBridge design system." />
-  <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <!-- OpenBridge is designed with Noto Sans -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" />
+  <!-- OpenBridge is designed with Noto Sans (SIL Open Font License 1.1), here from Fontsource on jsDelivr -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5/400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5/500.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5/600.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5/700.css" />
   <!-- OpenBridge palettes (night, dusk, day, bright; chosen by data-obc-theme on <html>) and size tokens -->
   <link rel="stylesheet" id="ob-css" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@oicl/openbridge-webcomponents@1.0.1/dist/openbridge.css"
         onload="window.__obCss='loaded'" onerror="window.__obCss='failed'" />
@@ -94,11 +96,10 @@
             <dt>Fetched</dt><dd id="kvFetched">—</dd>
             <dt>Grid</dt><dd id="kvGrid">—</dd>
             <dt>Coverage</dt><dd id="kvCoverage">—</dd>
-            <dt>Budget</dt><dd id="kvBudget">—</dd>
+            <dt>Asking</dt><dd id="kvBudget">—</dd>
           </dl>
-          <h3>Requests</h3>
+          <h3>The job</h3>
           <ul class="status-list" id="batchList"></ul>
-          <div id="refetchRow" class="row"></div>
           <h3>Page parts</h3>
           <ul class="status-list" id="sysList"></ul>
           <p class="hint">Drag to rotate · scroll to zoom · point or touch to read the wind · keys 1–5 level · ←/→ hour · S wind/shear · G globe/map · A this panel · the top bar's menu button shows or hides the controls, its dimming button picks the palette</p>
@@ -106,7 +107,7 @@
             Interface: <a href="https://www.openbridge.no/" target="_blank" rel="noopener">OpenBridge</a> design system web components
             (<a href="https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents" target="_blank" rel="noopener">@oicl/openbridge-webcomponents</a> 1.0.1,
             Ocean Industries Concept Lab, AHO), used unmodified under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a> ·
-            Coastlines: Natural Earth via world-atlas</p>
+            Coastlines: Natural Earth via world-atlas · Type: Noto Sans</p>
         </div>
       </obc-card>
     </aside>

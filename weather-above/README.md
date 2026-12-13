@@ -13,7 +13,8 @@ The page uses ES modules, so serve the folder over HTTP rather than opening it w
 npx serve .        # or: python -m http.server, or any static server
 ```
 
-Everything else (model data, map, UI components) is fetched by the browser at runtime. No keys, no accounts.
+The model data is read from the scheduled job's file on the data branch (see Data); the map and UI
+components come from jsDelivr. No keys, no accounts.
 
 ## What you see
 
@@ -41,7 +42,7 @@ Everything else (model data, map, UI components) is fetched by the browser at ru
   frame) and grow back once it rests.
 * **The instrument (right panel):** OpenBridge's north-up watch dial with its wind symbol, plus two OpenBridge
   instrument fields, showing the real wind (or shear) at the point under the pointer or the point last
-  touched, at the chosen level and hour, sampled from the grid already loaded (no extra request). SPD is m/s;
+  touched, at the chosen level and hour, sampled from the grid already read (no extra request). SPD is m/s;
   FROM is the direction the wind blows from. OpenBridge draws its wind symbol by Beaufort force, which ends
   at 12 (32.7 m/s and above), so the note under the dial says so when the jet is faster than that. In shear
   mode the fields show the shear's size and the direction it points to. A quiet ring (the palette's neutral
@@ -49,48 +50,41 @@ Everything else (model data, map, UI components) is fetched by the browser at ru
 * **Layout:** OpenBridge's application frame (see below): the controls docked on the left (Layer card: Wind /
   Shear, the five levels, the shear pair, all toggle-button groups; Valid time card: slider, Now, model run,
   source), the instrument and legend docked on the right, the globe in the middle, and a tool bar docked under
-  it with Globe/Map, **About this data** (which takes over the right panel: requests, grid, budget, page parts,
-  Refetch) and the turning note. The top bar's menu button shows or hides the left panel.
+  it with Globe/Map, **About this data** (which takes over the right panel: the job's last visit, grid, coverage, how
+  Open-Meteo is asked, page parts) and the turning note. The top bar's menu button shows or hides the left panel.
 * **Palettes:** night is the default. The top bar's dimming button opens OpenBridge's brilliance menu
   (palette only: night, dusk, day, bright); the whole page, globe included, is redrawn in that palette.
 
 ## Data
 
-* **Source:** [Open-Meteo](https://open-meteo.com/) forecast API (`/v1/forecast`), fetched by the browser itself.
-  Weather data by Open-Meteo.com, CC BY 4.0. The free tier is for non-commercial use.
+* **Source:** [Open-Meteo](https://open-meteo.com/) forecast API (`/v1/forecast`), NOAA GFS. Weather data by
+  Open-Meteo.com, CC BY 4.0. The free tier is for non-commercial use.
+* **Who asks:** never the page. The scheduled job (`job/run.py`, through the shared polite fetcher and its line
+  in `sources.json`; see `DATA.md` at the root) asks Open-Meteo at most once an hour which GFS run it serves
+  (`/data/ncep_gfs025/static/meta.json`). Only when a new run is out, about every 6 hours, does it fetch the
+  grid, once for every viewer: 1,176 locations in six requests of 196, sent one after another 35 s apart (at
+  most 392 of the free 600 calls in any minute), about 4,700 of the free 10,000 calls a day. It writes `weather-above/winds.json` on the data branch; the page reads that
+  file when it opens and again every 15 minutes. A visit that fails keeps the last good grid, and the page says
+  the last visit failed.
 * **Variables:** `wind_speed_{L}hPa` and `wind_direction_{L}hPa` for 5 levels = **10 hourly variables**, so each
-  location counts as one call. `models=gfs_global`, `cell_selection=nearest`, `past_hours=3`, `forecast_hours=24`,
-  `wind_speed_unit=ms`, `timeformat=unixtime`. If the API rejects that (HTTP 400) the page falls back to the
-  default `best_match` blend and says so.
+  location counts as one call. `models=gfs_global`, `cell_selection=nearest`, `wind_speed_unit=ms`,
+  `timeformat=unixtime`, and one window of 27 hours for every request of a visit (`start_hour`, `end_hour`: 3 h
+  before the visit's hour to 23 h after), so the requests always agree.
 * **Grid (1,176 points, 80°S–80°N):** rows of constant latitude, 5° apart in the jet bands (20–65° N and S)
   with longitude spacing chosen per row so points are about as far apart east–west as north–south (≈550 km),
-  and 10° apart elsewhere. Sampled bilinearly in u/v.
-* **Load order (paced, measured):** the first request is both 25–60° jet bands at 10° (204 points). From it
-  the page measures which jet is stronger right now: the mean 250 hPa wind speed over each band at the hour
-  nearest now. That jet's band is sharpened to 5° next (312 points, done about a minute in), then the rest of
-  the globe at 10° (348), then the other band at 5° (312). Same 1,176 points and 7 requests as any full load,
-  in about three minutes. The measurement is shown in the panel while loading and in About this data; if the
-  first request fails the order is north first and the page says it was not measured. Until the rest arrives,
-  the globe outside the bands shows the "no data" texture and a PARTIAL DATA banner that says it is loading.
-* **Limits:** Open-Meteo's free tier allows 600 calls/min, 5,000/hour, 10,000/day, with multi-location
-  requests counted per location and >10 variables counted as fractional extra calls. The page assumes the
-  worst reading of that and keeps its own log (in `localStorage`) of what this browser sent: at most
-  450 per rolling minute, 3,000 per hour, 7,000 per day. One full load is ≈1,176 calls in 7 requests of
-  ≤204 points (URLs under 2,000 characters), sent one at a time over about three minutes.
-* **Cache and refresh:** the grid is cached in `localStorage` (int16, ≈0.9 MB). A reload uses the cache; a
-  half-finished load from the same hour is completed rather than restarted. The page refetches only when a
-  newer GFS run is out (checked every 15 min from `/data/ncep_gfs025/static/meta.json`), the cached hours run
-  out, or the copy is over 6 h old, and never automatically more than once per 10 minutes.
+  and 10° apart elsewhere. Sampled bilinearly in u/v. The job reads the grid and levels from `js/data.js`, so
+  the two never differ.
+* **The file:** u and v as int16 tenths of m/s, little-endian, base64 (−32768 is no data), with the hours, the
+  model run and when it was fetched.
 
 ## Honest states
 
 | State | How it looks |
 | --- | --- |
 | Calm air (< 1 m/s) | still, faint dots, no trails |
-| No data (not requested poleward of 80°, failed request, `null` values) | a slight darkening with faint hairlines; a dotted line marks the 80° edge; no particles |
+| No data (not requested poleward of 80°, the job's file not readable, `null` values) | a slight darkening with faint hairlines; a dotted line marks the 80° edge; no particles |
 | Partial data | that texture over the missing area + a **PARTIAL DATA** banner with the missing share |
-| Still loading | the same, with the banner saying it is loading in stages |
-| Stale data (fetched > 7 h ago, all hours past, or model run > 18 h old) | threads in the palette's "disabled" colour, no accent + a **STALE DATA** banner |
+| Stale data (fetched > 13 h ago, all hours past, or model run > 18 h old) | threads in the palette's "disabled" colour, no accent + a **STALE DATA** banner |
 
 Missing values are kept as `NaN` from parsing all the way to drawing. They are never turned into zero wind.
 
@@ -135,10 +129,12 @@ Missing values are kept as `NaN` from parsing all the way to drawing. They are n
 npm test
 ```
 
-* `test/logic.test.mjs`: grid, load order measured from the first request, URL length, minute budget (fake clock), failed and
-  rate-limited requests, resume, fallback variant, sampling on the reduced grid, shear, cache, staleness.
-* `test/smoke.test.mjs`: boots `js/app.js` against a DOM stub, a fake API (rest-of-globe cover rate-limited) and
-  a virtual clock; checks staging, banners, the About fold, the mode toggle, the shear pair and the budget.
+* `test/logic.test.mjs`: grid, the job's file read back (no data stays no data), sampling on the reduced grid,
+  shear, staleness.
+* `test/smoke.test.mjs`: boots `js/app.js` against a DOM stub, a fake job file and a virtual clock; checks it
+  asks only the job's file, the panels, the About fold, the mode toggle and the shear pair.
+* `job/tests/test_job.py` (`python -m unittest discover -s weather-above/job/tests` from the root): the grid is
+  fetched once per GFS run, the same run is not fetched again, and a failed visit keeps the last grid.
 * `test/render.test.mjs`: particle code against a canvas stub and a local d3-geo stand-in: direction, speed vs
   segment length, accent only on a continuous core and only on its axis, no trails in no-data areas, calm dots,
   the stale colour, idle rest-and-glide that stops on touch.

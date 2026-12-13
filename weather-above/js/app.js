@@ -1,8 +1,5 @@
 // app.js — wires data, field, renderer and OpenBridge UI together.
-import {
-  LEVELS, GRID, VARIANTS, BUDGET, LIMITS, LAT_LIMIT, Budget, planBatches, requestWeight,
-  loadCached, saveCache, loadDataset, fetchModelRun, nearestTimeIndex, staleness, fetchReason, isComplete,
-} from './data.js';
+import { LEVELS, GRID, LAT_LIMIT, readWinds, nearestTimeIndex, staleness } from './data.js';
 import { buildField, makeField, sampleField, fromDirection, toDirection, coreMask, onCore, JET_CORE_MS, CORE_MIN_KM } from './field.js';
 import { loadOpenBridge, toggleGroup, button, setTopBar, PALETTES, OB_VERSION } from './ui.js';
 
@@ -16,8 +13,7 @@ const ABOUT_LEVEL = {
 };
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const MIN_REFETCH_MS = 30 * 60 * 1000;
-const MIN_AUTO_RETRY_MS = 10 * 60 * 1000;
+const READ_EVERY_MS = 15 * 60 * 1000; // the job's file changes at most once an hour
 
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, '0');
@@ -25,14 +21,13 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 const state = {
   mode: 'wind', level: 250, lower: 850, upper: 250, proj: 'globe',
-  tIndex: 0, ds: null, run: null, runTried: false,
-  loading: false, liveError: null, notes: [], batches: null, lastAttempt: 0,
+  tIndex: 0, ds: null, job: null,
+  loading: false, liveError: null,
   ob: null, coast: { state: 'loading', msg: 'loading' }, stageError: null,
   field: null, stale: { stale: false, reasons: [], newerRun: false },
   aboutOpen: false, spinNote: '', palette: 'night', point: null,
 };
 let stage = null;
-const budget = new Budget();
 const ctl = {};
 
 function fmtUTC(ms) {
@@ -67,7 +62,7 @@ function fieldTitle() {
 // --------------------------------------------------------------- update cycle
 function update(soft = false) {
   const ds = state.ds;
-  state.stale = staleness(ds, state.run);
+  state.stale = staleness(ds, null);
   state.field = ds ? buildField(ds, state.tIndex, state) : emptyField();
   if (stage) stage.setField(state.field, { stale: state.stale.stale, soft });
   renderPanels();
@@ -92,11 +87,6 @@ function syncControls() {
   $('legendCard').hidden = state.aboutOpen; // About uses the whole right side
 }
 
-function batchSummary() {
-  const batches = state.loading && state.batches ? state.batches : state.ds?.batches || state.batches || [];
-  return batches;
-}
-
 function renderPanels() {
   syncControls();
   const ds = state.ds, f = state.field;
@@ -110,66 +100,44 @@ function renderPanels() {
     $('timeLabel').textContent = `${fmtUTC(t)} · ${fmtRel(t)}`;
     $('kvValid').textContent = `${fmtUTC(t)} (${fmtRel(t)}; hour ${state.tIndex + 1} of ${ds.times.length})`;
   } else {
-    $('timeLabel').textContent = state.loading ? 'fetching…' : 'no data yet';
+    $('timeLabel').textContent = state.loading ? 'reading…' : 'no data yet';
     $('kvValid').textContent = 'no data yet';
   }
-  const init = ds?.runInit ?? (ds?.model === 'gfs_global' ? state.run?.init : null);
+  const init = ds?.runInit ?? null;
   if (init) {
     const lead = ds ? Math.round((ds.times[state.tIndex] * 1000 - init) / 3600000) : null;
     const d = new Date(init);
     $('kvRun').textContent = `GFS ${pad(d.getUTCHours())}Z ${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${lead !== null ? ` · forecast +${lead} h` : ''}${state.stale.newerRun ? ' · newer run out' : ''}`;
-  } else if (ds && ds.model !== 'gfs_global') {
-    $('kvRun').textContent = 'not reported for the best_match blend';
   } else {
-    $('kvRun').textContent = state.runTried ? 'not available (metadata request failed)' : '—';
+    $('kvRun').textContent = '—';
   }
-  $('kvSource').innerHTML = `${ds ? esc(ds.model === 'gfs_global' ? 'NOAA GFS' : 'best_match blend') : 'NOAA GFS'} via <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)${ds ? ` · fetched ${fmtAgo(ds.fetchedAt)}${ds.source === 'cache' ? ' (cached)' : ''}` : ''}`;
+  $('kvSource').innerHTML = `NOAA GFS via <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)${ds ? ` · fetched ${fmtAgo(ds.fetchedAt)}` : ''}`;
 
-  // grid status line: which stage of the paced load are we at?
-  const batches = batchSummary();
-  const open = batches.filter((b) => ['pending', 'scheduled', 'loading', 'waiting'].includes(b.status));
-  const failed = batches.filter((b) => b.status === 'error' || b.status === 'empty');
-  let gridNote;
-  if (!ds) gridNote = state.loading ? 'Loading both jet bands at 10° first, to measure which jet is stronger.' : '';
-  else if (open.length) {
-    const next = open[0];
-    const eta = next.eta ? next.eta - Date.now() : 0;
-    gridNote = `Loading in stages to stay inside Open-Meteo’s limits. Next: ${next.label.replace(/ \(\d\/\d\)$/, '')}${eta > 1000 ? ` in ~${Math.ceil(eta / 1000)} s` : '…'}`;
-  } else if (f?.refined) gridNote = 'Grid: 5° in the jet bands (20–65° N and S), 10° elsewhere.';
-  else if (failed.length) gridNote = 'Grid: incomplete; some requests failed (see About this data).';
-  else gridNote = 'Grid: 5° jet bands not fully loaded.';
-  $('gridNote').textContent = gridNote;
+  $('gridNote').textContent = !ds ? '' : f?.refined ? 'Grid: 5° in the jet bands (20–65° N and S), 10° elsewhere.' : 'Grid: incomplete (see About this data).';
 
-  if (state.aboutOpen) renderAbout(batches);
+  if (state.aboutOpen) renderAbout();
   $('spinNote').textContent = state.spinNote;
   renderPoint();
   renderLegend();
   renderBanner();
 }
 
-function renderAbout(batches) {
-  const ds = state.ds, f = state.field;
+function renderAbout() {
+  const ds = state.ds, f = state.field, job = state.job;
   $('kvFetched').textContent = ds
-    ? `${fmtUTC(ds.fetchedAt)} (${fmtAgo(ds.fetchedAt)}) · ${ds.source === 'cache' ? 'from this browser’s cache' : 'live'}${state.loading ? ' · loading…' : ''}`
-    : state.loading ? 'fetching…' : '—';
-  $('kvGrid').textContent = `${GRID.nCells} points in ${GRID.rows.length} rows, ${GRID.latMin}°…${GRID.latMax}° lat. 5° rows with ≈550 km east–west spacing in 20–65° N/S; 10° rows elsewhere. Loaded in stages: both 25–60° jet bands at 10°, then the stronger one (measured from that first request) at 5°, the rest of the globe, and the other band. Bilinear in u/v.`;
+    ? `${fmtUTC(ds.fetchedAt)} (${fmtAgo(ds.fetchedAt)}) by the scheduled job${state.loading ? ' · reading…' : ''}`
+    : state.loading ? 'reading…' : '—';
+  $('kvGrid').textContent = `${GRID.nCells} points in ${GRID.rows.length} rows, ${GRID.latMin}°…${GRID.latMax}° lat. 5° rows with ≈550 km east–west spacing in 20–65° N/S; 10° rows elsewhere. Fetched whole${ds?.requests ? ` in ${ds.requests} requests` : ''}. Bilinear in u/v.`;
   $('kvCoverage').textContent = ds
     ? `${(f.coverage * 100).toFixed(1)}% of the 80°S–80°N belt has data for this layer and hour. Poleward of 80° is not requested.`
     : '0% — nothing loaded';
-  const u = budget.usage();
-  $('kvBudget').textContent = `This browser, last minute / hour / day: ${Math.round(u.minute)} / ${Math.round(u.hour)} / ${Math.round(u.day)} calls. Page budget ${BUDGET.minute} / ${BUDGET.hour.toLocaleString('en')} / ${BUDGET.day.toLocaleString('en')}; Open-Meteo free limits ${LIMITS.minute} / ${LIMITS.hour.toLocaleString('en')} / ${LIMITS.day.toLocaleString('en')}. A full load is ≈${GRID.nCells} calls (1 per location at 10 variables).`;
+  $('kvBudget').textContent = `This page asks Open-Meteo nothing. A scheduled job asks it once an hour which GFS run it serves, and only when a new run is out (about every 6 h) fetches the grid, ≈${GRID.nCells} calls, once for every viewer. Open-Meteo's free limits are 600 / 5,000 / 10,000 calls a minute / hour / day.`;
 
-  const icon = { ok: '●', loading: '◌', waiting: '◌', scheduled: '◷', pending: '○', error: '✕', empty: '◐' };
-  const word = { ok: 'ok', loading: 'loading', waiting: 'waiting', scheduled: 'scheduled', pending: 'queued', error: 'failed', empty: 'empty' };
-  const plan = planBatches();
-  const rows = batches.length ? batches : plan.map((b, k) => ({ index: k, key: b.key, label: b.label, n: b.points.length, status: 'pending', message: '' }));
-  let html = rows.map((b) => {
-    const eta = b.eta && b.eta > Date.now() ? ` in ~${Math.ceil((b.eta - Date.now()) / 1000)} s` : '';
-    return `<li class="st-${b.status}"><span class="ic">${icon[b.status] || '?'}</span>${esc(b.label)}: ${b.n} points — ${word[b.status] || b.status}${eta}${b.message ? ` <em>(${esc(b.message)})</em>` : ''}</li>`;
-  }).join('');
-  const notes = [...new Set([...(ds?.notes || []), ...state.notes])];
-  html += notes.map((n) => `<li class="st-note"><span class="ic">i</span>${esc(n)}</li>`).join('');
-  $('batchList').innerHTML = html;
+  const icon = { ok: '●', loading: '◌', error: '✕' };
+  const at = (iso) => (iso ? `${fmtUTC(Date.parse(iso))} (${fmtAgo(Date.parse(iso))})` : 'never');
+  $('batchList').innerHTML = job
+    ? `<li class="st-${job.ok ? 'ok' : 'error'}"><span class="ic">${icon[job.ok ? 'ok' : 'error']}</span>Last visit ${at(job.attemptedAt)}: ${job.ok ? 'ok' : `failed <em>(${esc(job.error || 'unknown')})</em>`}; last worked ${at(job.fetchedAt)}</li>`
+    : `<li class="st-${state.liveError ? 'error' : 'loading'}"><span class="ic">${icon[state.liveError ? 'error' : 'loading']}</span>${state.liveError ? `The job's file could not be read <em>(${esc(state.liveError)})</em>` : 'reading the job’s file…'}</li>`;
 
   const sys = [];
   if (state.ob) {
@@ -184,7 +152,6 @@ function renderAbout(batches) {
   sys.push([state.coast.state, `Coastlines: ${esc(state.coast.msg)}`]);
   if (state.stageError) sys.push(['error', `Renderer failed to load: ${esc(state.stageError)}`]);
   $('sysList').innerHTML = sys.map(([s, t]) => `<li class="st-${s}"><span class="ic">${icon[s] || '●'}</span>${t}</li>`).join('');
-  renderRefetch();
 }
 
 function renderLegend() {
@@ -214,35 +181,18 @@ function renderBanner() {
   const lines = [];
   let level = 'warn';
   const ds = state.ds;
-  if (!ds && state.loading) lines.push('Fetching model winds from Open-Meteo… The textured globe means <b>no data yet</b>, not calm air.');
+  if (!ds && state.loading) lines.push('Reading the model winds… The textured globe means <b>no data yet</b>, not calm air.');
   if (!ds && !state.loading && state.liveError) { lines.push(`<b>NO DATA.</b> ${esc(state.liveError)}. The texture means no data; nothing here is calm air.`); level = 'alarm'; }
   if (state.stale.stale) { lines.push(`<b>STALE DATA</b> — ${esc(state.stale.reasons.join('; '))}. Trails are drawn grey.`); level = 'alarm'; }
   if (ds && state.liveError) lines.push(`Request problem: ${esc(state.liveError)}.`);
+  if (ds && state.job && !state.job.ok) lines.push(`The job's last visit to Open-Meteo failed (${esc(state.job.error || 'unknown')}); this is the grid it fetched before.`);
   if (ds && state.field && state.field.coverage < 0.999) {
-    lines.push(state.loading
-      ? `<b>PARTIAL DATA</b> — loading in stages: ${((1 - state.field.coverage) * 100).toFixed(0)}% of the 80°S–80°N belt is not here yet (textured).`
-      : `<b>PARTIAL DATA</b> — ${((1 - state.field.coverage) * 100).toFixed(0)}% of the 80°S–80°N belt has no data for this layer (textured).`);
+    lines.push(`<b>PARTIAL DATA</b> — ${((1 - state.field.coverage) * 100).toFixed(0)}% of the 80°S–80°N belt has no data for this layer (textured).`);
   }
   const el = $('banner');
   el.hidden = lines.length === 0;
   el.className = `banner ${level}`;
   el.innerHTML = lines.map((l) => `<div>${l}</div>`).join('');
-}
-
-function refetchState() {
-  const ds = state.ds;
-  if (state.loading) return { ok: false, why: 'loading…' };
-  if (!budget.canAfford(requestWeight(GRID.nCells))) return { ok: false, why: 'this browser’s hourly/daily budget would be exceeded' };
-  if (ds && ds.source === 'live' && isComplete(ds) && Date.now() - ds.fetchedAt < MIN_REFETCH_MS) return { ok: false, why: `complete and fresh; allowed ${Math.ceil((MIN_REFETCH_MS - (Date.now() - ds.fetchedAt)) / 60000)} min from now` };
-  return { ok: true, why: `costs ≈${GRID.nCells} of the ${LIMITS.day.toLocaleString('en')}/day free calls, paced over ~3 min` };
-}
-
-function renderRefetch() {
-  if (!ctl.refetch) return;
-  const r = refetchState();
-  ctl.refetch.toggleAttribute('disabled', !r.ok);
-  ctl.refetch.classList.toggle('is-disabled', !r.ok);
-  ctl.refetchNote.textContent = r.why;
 }
 
 // --------------------------------------------------------------- data flow
@@ -256,72 +206,22 @@ function adoptDataset(ds, soft = false) {
   update(soft && same);
 }
 
-async function refresh({ resume = false } = {}) {
+/** Read the job's file; adopt its grid when it is a new one. */
+async function refresh() {
   if (state.loading) return;
   state.loading = true;
-  state.lastAttempt = Date.now();
   state.liveError = null;
-  state.notes = [];
   renderPanels();
-  const prev = state.ds;
-  const prevGood = prev && isComplete(prev) && !staleness(prev, null).stale;
-  const base = resume && prev && !isComplete(prev) && new Date(prev.fetchedAt).getUTCHours() === new Date().getUTCHours() && Date.now() - prev.fetchedAt < 3600000 ? prev : null;
-  let result;
   try {
-    result = await loadDataset({
-      base, run: state.run, budget,
-      onBatch: (b) => { state.batches = b; renderPanels(); },
-      onProgress: (ds) => {
-        // Show progress live unless we'd be replacing a complete, recent copy.
-        if (!prevGood || isComplete(ds)) { adoptDataset(ds, true); saveCache(ds); }
-      },
-    });
+    const { job, ds } = await readWinds();
+    state.job = job;
+    if (ds && ds.fetchedAt !== state.ds?.fetchedAt) adoptDataset(ds);
+    if (!ds) state.liveError = job.error || 'the job has not fetched the grid yet';
   } catch (e) {
-    result = { ds: null, batches: state.batches || [], notes: [], error: e };
+    state.liveError = e.message;
   }
   state.loading = false;
-  state.notes = result.notes || [];
-  const bs = result.batches || [];
-  const okCount = bs.filter((b) => b.status === 'ok').length;
-  if (result.ds && okCount > 0) {
-    const complete = isComplete(result.ds);
-    if (!complete && prevGood) {
-      state.liveError = `${bs.length - okCount} of ${bs.length} requests failed; kept the previous complete copy`;
-    } else {
-      if (state.ds !== result.ds) adoptDataset(result.ds);
-      saveCache(result.ds);
-      if (!complete) {
-        const why = bs.find((b) => b.status !== 'ok')?.message;
-        state.liveError = `${bs.length - okCount} of ${bs.length} requests failed${why ? ` (${why})` : ''}`;
-      }
-      if (!result.ds.runInit && result.ds.model === 'gfs_global') loadRun(true);
-    }
-  } else {
-    state.liveError = bs.map((b) => b.message).find(Boolean) || result.error?.message || 'no request succeeded';
-  }
   update();
-}
-
-async function loadRun(stamp = false) {
-  const run = await fetchModelRun('gfs_global');
-  state.runTried = true;
-  if (run) state.run = run;
-  if (stamp && run && state.ds && !state.ds.runInit && state.ds.model === 'gfs_global') {
-    state.ds.runInit = run.init;
-    saveCache(state.ds);
-  }
-  const st = staleness(state.ds, state.run);
-  if (st.stale !== state.stale.stale || st.newerRun !== state.stale.newerRun) update(); else renderPanels();
-  return run;
-}
-
-function maybeRefresh() {
-  if (state.loading) return;
-  const why = fetchReason(state.ds, state.run);
-  if (!why) return;
-  if (state.lastAttempt && Date.now() - state.lastAttempt < MIN_AUTO_RETRY_MS) return;
-  if (!budget.canAfford(requestWeight(60))) return; // the page says so in About this data
-  refresh({ resume: true });
 }
 
 function stepTime(dh) {
@@ -434,7 +334,7 @@ function buildControls() {
   });
   $('timeBtns').append(button('Now', { title: 'The hour nearest to now', onClick: () => { if (state.ds) { state.tIndex = nearestTimeIndex(state.ds.times); update(); } } }));
 
-  ctl.about = button('About this data', { title: 'Requests, grid, budget and page parts', onClick: () => toggleAbout() });
+  ctl.about = button('About this data', { title: 'The job, grid, coverage and page parts', onClick: () => toggleAbout() });
   ctl.about.setAttribute('aria-controls', 'about');
   $('aboutRow').append(ctl.about);
 
@@ -442,10 +342,6 @@ function buildControls() {
     { value: 'globe', label: 'Globe' }, { value: 'map', label: 'Map' },
   ], { value: state.proj, label: 'Projection', onChange: (v) => setProj(v) });
 
-  ctl.refetch = button('Refetch', { title: 'Fetch a fresh copy of the grid from Open-Meteo', onClick: () => { if (refetchState().ok) refresh(); } });
-  ctl.refetchNote = document.createElement('span');
-  ctl.refetchNote.className = 'hint';
-  $('refetchRow').append(ctl.refetch, ctl.refetchNote);
 
   // the top bar's menu button shows or hides the docked controls panel
   $('topbar').addEventListener('menu-button-clicked', () => {
@@ -506,35 +402,18 @@ async function boot() {
     state.coast = { state: 'error', msg: 'not drawn (renderer failed)' };
   }
 
-  const cached = loadCached();
-  if (cached) adoptDataset(cached); else update();
+  update();
+  refresh();
 
-  if (!cached) {
-    // Nothing to show yet: start fetching at once, learn the model run alongside.
-    const runP = loadRun();
-    refresh();
-    runP.then((run) => {
-      if (run && state.ds && !state.ds.runInit && state.ds.model === 'gfs_global') { state.ds.runInit = run.init; saveCache(state.ds); renderPanels(); }
-    });
-  } else {
-    await Promise.race([loadRun(), new Promise((r) => setTimeout(r, 6000))]);
-    maybeRefresh();
-  }
-
-  // Keep staleness honest while the page is open; check for new model runs.
-  let ticks = 0;
+  // Keep staleness honest while the page is open; read the job's file again for a new run.
   setInterval(() => {
-    ticks++;
-    const st = staleness(state.ds, state.run);
+    const st = staleness(state.ds, null);
     if (st.stale !== state.stale.stale) update(); else renderPanels();
-    if (ticks % 15 === 0) loadRun().then(() => maybeRefresh());
-    else maybeRefresh();
   }, 60 * 1000);
-  // a lighter tick for countdowns while requests are scheduled
-  setInterval(() => { if (state.loading) renderPanels(); }, 5000);
+  setInterval(refresh, READ_EVERY_MS);
 }
 
 boot();
 
 // for debugging in the console
-window.wotw = { state, VARIANTS, budget, setPalette };
+window.wotw = { state, setPalette };
