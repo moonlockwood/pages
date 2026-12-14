@@ -81,10 +81,16 @@ The first fail when:
 
 They read the addresses written in the code. The second watches each page
 at run time: it opens the page in headless Edge, muted, for two minutes and
-records every request. It fails if any goes anywhere but a stream's host, the
-site's own files (any page's, and `vendor/`), or the data branch. A request to anywhere else is
-blocked before it leaves the machine. It catches what the first cannot: an
-address a page takes from data while it runs. It needs Microsoft Edge.
+records every request the page makes, and every request of each worker the
+page starts: dedicated, shared and service workers, and a worker's own
+workers. Each is held before it runs until its requests are watched. It fails
+if any goes anywhere but a stream's host, the site's own files (any page's,
+and `vendor/`), or the data branch. A request to anywhere else is blocked
+before it leaves the machine. It catches what the first cannot: an address a
+page or its worker takes from data while it runs. It proves itself on a
+broken page, written for the test into a folder outside the site, whose
+dedicated, shared and service workers each ask an unregistered host; all
+three must be caught. It needs Microsoft Edge.
 
 Each page's own tests run beside its code: for the internet weather,
 `python -m unittest discover -s internet-weather/job/tests` and, in
