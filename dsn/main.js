@@ -43,7 +43,26 @@ async function load(name) {
     state.failed[name] = { why: error.message, at: Date.now() / 1000 };
   }
 }
-const loadAll = () => Promise.all(['sites', 'dsn', 'positions'].map(load));
+/** Each link now, as dish|direction ('down', 'up' or 'quiet'). */
+function linkKeys() {
+  const keys = new Set();
+  for (const cx of complexes()) for (const dish of cx.dishes) {
+    if (!dish.targets.length) continue;
+    const dirs = new Set(dish.targets.flatMap((t) => t.active.map((sg) => sg.dir)));
+    for (const dir of dirs.size ? dirs : ['quiet']) keys.add(`${dish.name}|${dir}`);
+  }
+  return keys;
+}
+// links that a new DSN Now file brought: each draws itself out from its dish once (§5.5.2)
+const grow = { keys: new Set(), at: 0 };
+async function loadAll() {
+  const before = state.data.dsn ? { time: state.data.dsn.time, keys: linkKeys() } : null;
+  await Promise.all(['sites', 'dsn', 'positions'].map(load));
+  if (before && state.data.dsn && state.data.dsn.time !== before.time) {
+    grow.keys = new Set([...linkKeys()].filter((k) => !before.keys.has(k)));
+    grow.at = performance.now();
+  }
+}
 
 /** When a file was last heard, in unix seconds. */
 function heardAt(name) {
@@ -220,6 +239,8 @@ const textWidth = (text, px, weight = 400) => { measure.font = `${weight} ${px}p
 
 // ------------------------------------------------------------------ drawing a complex
 const num = (x) => x.toFixed(1);
+// each band's labels as last drawn, so one that loses its room fades out rather than vanishing (§5.3.4)
+const lastLabels = new Map();
 const BEAM = 0.8; // a beam's drawn length in three dimensions, as a share of the sky over the ground; the same for every dish
 
 /**
@@ -333,11 +354,19 @@ function drawComplex(cx, W, H, slot, x0 = 0) {
     const dirs = [...new Set(active.map((sg) => sg.dir))].sort();
     const lines = dirs.length ? dirs : ['quiet'];
     const tag = `data-dish="${esc(dish.name)}"`;
+    const t = primary(dish);
+    // the outer part of the beam answers the pointer for its craft, clear of the bowl
+    layer.push(`<path class="beam" ${tag} data-craft="${esc(t.id)}" d="M${num(sx + (ex - sx) * 0.3)} ${num(sy + (ey - sy) * 0.3)} L${num(ex)} ${num(ey)}"/>`);
     lines.forEach((dir, n) => {
+      const since = performance.now() - grow.at;
+      const growing = grow.keys.has(`${dish.name}|${dir}`) && since < 700;
+      if (growing) {
+        layer.push(`<mask id="g-${esc(dish.name)}-${dir}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><path class="grow" d="M${num(sx)} ${num(sy)} L${num(ex)} ${num(ey)}" pathLength="1" stroke-dasharray="1 1" stroke-width="16" style="animation-delay:-${Math.round(since)}ms"/></mask><g mask="url(#g-${esc(dish.name)}-${dir})">`);
+      }
       const off = lines.length > 1 ? (n ? 2.5 : -2.5) : 0;
       const ox = -uy * off, oy = ux * off;
       const d = `M${num(sx + ox)} ${num(sy + oy)} L${num(ex + ox)} ${num(ey + oy)}`;
-      if (dir === 'quiet') { layer.push(`<path class="link quiet" ${tag} d="${d}"/>`); return; }
+      if (dir === 'quiet') { layer.push(`<path class="link quiet" ${tag} d="${d}"/>${growing ? '</g>' : ''}`); return; }
       const fade = endOpacity < 0.99 ? ` style="stroke-opacity:1" mask="url(#f-${esc(dish.name)})"` : '';
       if (endOpacity < 0.99 && n === 0) {
         layer.push(`<mask id="f-${esc(dish.name)}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><linearGradient id="fg-${esc(dish.name)}" gradientUnits="userSpaceOnUse" x1="${num(sx)}" y1="${num(sy)}" x2="${num(ex)}" y2="${num(ey)}"><stop offset="0" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="${endOpacity.toFixed(2)}"/></linearGradient><rect width="${W}" height="${H}" fill="url(#fg-${esc(dish.name)})"/></mask>`);
@@ -353,8 +382,8 @@ function drawComplex(cx, W, H, slot, x0 = 0) {
         const step = PULSE_SPEED / perSecond;
         layer.push(`<path class="pulse ${dir}" ${tag} d="${d}" stroke-dasharray="0.01 ${num(step)}" style="--step:${num(step)}px;--period:${(1 / perSecond).toFixed(3)}s"/>`);
       }
+      if (growing) layer.push('</g>');
     });
-    const t = primary(dish);
     const more = dish.targets.length - 1;
     const down = active.find((sg) => sg.dir === 'down'), up = active.find((sg) => sg.dir === 'up');
     const second = active.length ? [down ? `↓ ${down.rate ? sky.rate(down.rate) : 'carrier'}` : '', up ? '↑' : ''].filter(Boolean).join('  ') : 'no signal';
@@ -363,7 +392,7 @@ function drawComplex(cx, W, H, slot, x0 = 0) {
 
   /** Each craft's two lines at its beam's end, by priority: talking first, then the rest; a label with no room is left out. */
   function place() {
-    const placed = [], out = [];
+    const placed = [], out = [], now = new Map();
     const gap = 4, pad = 0.5 * R;
     const hits = (b) => [...boxes, ...placed].some((o) => b.x < o.x + o.w + gap && b.x + b.w + gap > o.x && b.y < o.y + o.h + gap && b.y + b.h + gap > o.y);
     const inside = (b) => b.x >= 2 && b.x + b.w <= W - 2 && b.y >= 2 && b.y + b.h <= ground - 4;
@@ -388,10 +417,17 @@ function drawComplex(cx, W, H, slot, x0 = 0) {
       }
       if (!spot) continue; // no room: the rollover and the inspector carry it
       placed.push(spot);
-      out.push(`<g class="label${a.talking ? '' : ' quiet'}" data-dish="${esc(a.dish.name)}" data-craft="${esc(a.t.id)}">`
-        + `<text x="${num(spot.x)}" y="${num(spot.y + 0.8 * lh)}" font-size="${fs}"><tspan class="name">${esc(name)}</tspan>${a.more ? `<tspan class="dim"> +${a.more}</tspan>` : ''}</text>`
-        + `<text x="${num(spot.x)}" y="${num(spot.y + 1.8 * lh)}" font-size="${fs}" class="dim">${esc(a.second)}</text></g>`);
+      const inner = `<text x="${num(spot.x)}" y="${num(spot.y + 0.8 * lh)}" font-size="${fs}"><tspan class="name">${esc(name)}</tspan>${a.more ? `<tspan class="dim"> +${a.more}</tspan>` : ''}</text>`
+        + `<text x="${num(spot.x)}" y="${num(spot.y + 1.8 * lh)}" font-size="${fs}" class="dim">${esc(a.second)}</text>`;
+      const key = `${a.dish.name}|${a.t.id}`;
+      const html = (cls) => `<g class="label${a.talking ? '' : ' quiet'}${cls}" data-dish="${esc(a.dish.name)}" data-craft="${esc(a.t.id)}">${inner}</g>`;
+      now.set(key, html);
+      out.push(html(''));
     }
+    // a label drawn last time with no room now fades out where it was; after a resize the band simply re-fits (§3.4.3)
+    const before = lastLabels.get(cx.name);
+    if (before && before.W === W && before.H === H) for (const [key, html] of before.labels) if (!now.has(key)) out.push(html(' leaving'));
+    lastLabels.set(cx.name, { W, H, labels: now });
     return out.join('');
   }
 }
@@ -420,21 +456,24 @@ function drawWorld() {
     if (cx.lat == null) continue;
     const [x, y] = proj([cx.lon, cx.lat]);
     // Goldstone's name under its dot, Madrid's above, Canberra's to the right: clear of each other at any size
+    // every offset a whole step of the 4 px grid (a quarter of the root)
     const [dx, dy, anchor] = { gdscc: [0, 1.0, 'middle'], mdscc: [0.25, -0.5, 'start'], cdscc: [0.5, 0.25, 'start'] }[cx.name];
     parts.push(`<circle cx="${num(x)}" cy="${num(y)}" r="${num(0.1875 * R)}" style="fill:var(--h-ink)"/>`
-      + `<text x="${num(x + dx * R)}" y="${num(y + dy * R)}" text-anchor="${anchor}" font-size="${fm}" style="paint-order:stroke;stroke:var(--h-section);stroke-width:3px">${esc(cx.friendlyName)}</text>`);
+      + `<text x="${num(x + dx * R)}" y="${num(y + dy * R)}" text-anchor="${anchor}" font-size="${fm}" style="paint-order:stroke;stroke:var(--h-section);stroke-width:${num(0.25 * R)}px">${esc(cx.friendlyName)}</text>`
+      + `<circle class="place" data-place="${cx.name}" cx="${num(x)}" cy="${num(y)}" r="${num(0.75 * R)}"/>`);
   }
+  parts.push(`<circle class="place" data-place="sun" cx="${num(sunx)}" cy="${num(suny)}" r="${num(0.75 * R)}"/>`);
   // the compass, drawn once: the drawings below are seen from the south, 12° up
   if (!isPhone()) {
     const cxp = left + mapW + 3 * R, cyp = H / 2, rx = 1.5 * R, ry = rx * Math.sin(12 * DEG);
     parts.push(`<g aria-hidden="true"><ellipse cx="${num(cxp)}" cy="${num(cyp)}" rx="${num(rx)}" ry="${num(ry)}" style="fill:none;stroke:var(--h-dim)"/>`
       + `<line x1="${num(cxp)}" y1="${num(cyp)}" x2="${num(cxp)}" y2="${num(cyp - ry)}" style="stroke:var(--h-ink);stroke-width:1.5"/>`
-      + `<text x="${num(cxp)}" y="${num(cyp - ry - 0.375 * R)}" text-anchor="middle" font-size="${fm}">N</text>`
-      + `<text x="${num(cxp)}" y="${num(cyp + ry + 0.875 * R)}" text-anchor="middle" font-size="${fm}" class="dim">S</text>`
-      + `<text x="${num(cxp + rx + 0.375 * R)}" y="${num(cyp + 0.25 * R)}" font-size="${fm}">E</text>`
-      + `<text x="${num(cxp - rx - 0.375 * R)}" y="${num(cyp + 0.25 * R)}" text-anchor="end" font-size="${fm}" class="dim">W</text>`
-      + `<text x="${num(cxp + rx + 1.5 * R)}" y="${num(cyp - 0.125 * R)}" font-size="${fm}" class="dim">Each dish below is seen from the south,</text>`
-      + `<text x="${num(cxp + rx + 1.5 * R)}" y="${num(cyp + 0.875 * R)}" font-size="${fm}" class="dim">12° above the horizon: north is away, east right.</text></g>`);
+      + `<text x="${num(cxp)}" y="${num(cyp - ry - 0.5 * R)}" text-anchor="middle" font-size="${fm}">N</text>`
+      + `<text x="${num(cxp)}" y="${num(cyp + ry + 1.0 * R)}" text-anchor="middle" font-size="${fm}" class="dim">S</text>`
+      + `<text x="${num(cxp + rx + 0.5 * R)}" y="${num(cyp + 0.25 * R)}" font-size="${fm}">E</text>`
+      + `<text x="${num(cxp - rx - 0.5 * R)}" y="${num(cyp + 0.25 * R)}" text-anchor="end" font-size="${fm}" class="dim">W</text>`
+      + `<text x="${num(cxp + rx + 1.5 * R)}" y="${num(cyp)}" font-size="${fm}" class="dim">Each dish below is seen from the south,</text>`
+      + `<text x="${num(cxp + rx + 1.5 * R)}" y="${num(cyp + 1.0 * R)}" font-size="${fm}" class="dim">12° above the horizon: north is away, east right.</text></g>`);
   }
   host.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${parts.join('')}</svg>`;
   clearTimeout(worldTimer);
@@ -442,7 +481,7 @@ function drawWorld() {
 }
 
 // ------------------------------------------------------------------ photographs (§6)
-const PORTRAIT_SIZES = '(max-width: 599px) calc(100vw - 2rem), (min-width: 3840px) 860px, (min-width: 1920px) 420px, 300px';
+const PORTRAIT_SIZES = '(max-width: 599px) calc(100vw - 2rem), 10rem'; // the column is at most 10rem wide (style.css)
 const CRAFT_SIZES = '(min-width: 3840px) 640px, (min-width: 1920px) 400px, (min-width: 600px) 320px, 100vw';
 const shortLicence = (p) => p.licence.text.split(',')[0];
 const creditLine = (p, full = false) => `${esc(p.by)} · <a href="${p.licence.link}" rel="noopener">${esc(full ? p.licence.text : shortLicence(p))}</a> · <a href="${p.source}" rel="noopener">source</a>`;
@@ -644,10 +683,29 @@ function hoverOn(el, touch = false) {
   const name = el.dataset.dish;
   const f = findDish(name);
   if (!f) return;
-  const craft = el.classList.contains('label') ? el.dataset.craft : null;
+  const craft = el.dataset.craft || null;
   state.hover = name;
   for (const d of $('complexes').querySelectorAll('.dish')) d.classList.toggle('hover', d.dataset.dish === name);
-  roll.show(anchorOf(el, touch), craft ? craftRollover(f, craft) : dishRollover(f), `${name}|${craft || ''}`);
+  const anchor = anchorOf(el, touch);
+  if (el.classList.contains('beam')) anchor.r = 0;
+  roll.show(anchor, craft ? craftRollover(f, craft) : dishRollover(f), `${name}|${craft || ''}`);
+}
+/** A place on the world strip: a complex's local time and sky, or the Sun's overhead point. */
+function placeOn(el, touch = false) {
+  const now = Date.now() / 1000, where = el.dataset.place;
+  const ll = (lat, lon) => `${Math.abs(lat).toFixed(0)}° ${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(0)}° ${lon >= 0 ? 'E' : 'W'}`;
+  let c;
+  if (where === 'sun') {
+    const [lon, lat] = subsolar(now);
+    c = { title: 'The Sun overhead', rows: [['Place', ll(lat, lon)]], note: 'The ring is where the Sun stands straight up now; the shade is night.' };
+  } else {
+    const cx = complexes().find((x) => x.name === where);
+    if (!cx) return;
+    const t = localTime(ZONE[cx.name], now), day = daylight(cx.lat, cx.lon, now);
+    const talking = cx.dishes.filter((d) => d.status === 'talking').length;
+    c = { title: cx.friendlyName, hero: vu(t.time, ''), rows: [['Date', `${esc(t.date)} · ${esc(t.offset)}`], ['Sky', day ? `${day.word} · the Sun ${Math.abs(day.e).toFixed(0)}° ${day.e >= 0 ? 'up' : 'down'}` : 'not known'], ['Place', ll(cx.lat, cx.lon)], ['Dishes', state.data.dsn ? `${talking} of ${cx.dishes.length} talking` : `${cx.dishes.length}, not heard yet`]] };
+  }
+  roll.show({ ...anchorOf(el, touch), r: 4 }, c, `place|${where}`);
 }
 function hoverOff() {
   state.hover = null;
@@ -673,7 +731,7 @@ function craftRollover({ cx, dish }, craftId) {
   const t = dish.targets.find((x) => String(x.id) === String(craftId)) || primary(dish);
   const rows = [];
   const range = t.downRange || t.upRange;
-  if (range) rows.push(['Distance', distanceVU(range)]);
+  if (range > 0) rows.push(['Distance', distanceVU(range)]); // DSN Now writes -1 for a range it does not give
   for (const sg of t.active) rows.push([sg.dir === 'down' ? '↓ Down' : '↑ Up', `${esc(sg.band)} band · ${sg.dir === 'down' ? (sg.rate ? vu(...sky.rate(sg.rate).split(' ')) : 'carrier') : sg.power ? vu(sg.power, 'kW') : 'sent'}`]);
   rows.push(['Dish', `${esc(dish.label)}, ${esc(cx.friendlyName)}`]);
   const down = t.active.find((sg) => sg.dir === 'down' && sg.rate);
@@ -681,9 +739,12 @@ function craftRollover({ cx, dish }, craftId) {
     ? `${rateSay(down.rate)} Its pulses run one a second for each tenfold of the rate.`
     : t.active.length ? 'A signal with no rate given is drawn as a steady line.' : 'Assigned to this dish, but no signal is flowing: a dotted line.';
   const f = freshness('dsn');
+  const pic = CRAFT[String(t.id)];
+  const thumb = pic ? `<span class="r-thumb"><picture><source type="image/avif" srcset="img/${pic.name}-320.avif"><source type="image/webp" srcset="img/${pic.name}-320.webp"><img src="img/${pic.name}-320.jpg" width="48" height="48" alt="" decoding="async" style="object-position:${pic.fx * 100}% ${pic.fy * 100}%"></picture></span>` : '';
+  const light = t.rtlt > 0 ? vu(...splitTime(sky.lightTime(t.rtlt / 2))) : '';
   return {
     title: craftName(t.name, t.id),
-    hero: t.rtlt > 0 ? `${vu(...splitTime(sky.lightTime(t.rtlt / 2)))}` : null,
+    hero: thumb + light || null,
     rows, note,
     fresh: f.state === 'fresh' ? null : `${f.words}${f.state === 'stale' ? ' · stale' : ''}`,
   };
@@ -739,8 +800,8 @@ function craftHTML(t, dish, cx) {
     rows.push([sg.dir === 'down' ? '↓ Down' : '↑ Up', esc(what)]);
   }
   const range = t.downRange || t.upRange;
-  rows.push(['Range', range ? `${distanceVU(range)}${range > 0.05 * sky.AU ? ` <span class="u">· ${esc(figures(range))} km</span>` : ''}` : 'not given']);
-  rows.push(['Light, one way', t.rtlt > 0 ? esc(sky.lightTime(t.rtlt / 2)) : 'not given']);
+  rows.push(['Range', range > 0 ? `${distanceVU(range)}${range > 0.05 * sky.AU ? ` <span class="u">· ${esc(figures(range))} km</span>` : ''}` : 'not given']);
+  rows.push(['Light, one way', t.rtlt > 0 ? esc(sky.lightTime(t.rtlt / 2, true)) : 'not given']);
   html += `<dl class="i-rows">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
   const down = t.active.find((sg) => sg.dir === 'down');
   const words = down?.power != null && down.power < 0 ? powerSay(down.power) : null;
@@ -859,7 +920,7 @@ function layout() {
   const w = innerWidth, app = $('app');
   app.classList.toggle('wall', isWall());
   document.body.className = `obc-component-size-${w >= 3840 ? 'xl' : w >= 2560 ? 'large' : w >= 1920 ? 'medium' : 'regular'}`;
-  app.classList.toggle('inspector-docked', w >= 1024);
+  app.classList.toggle('inspector-docked', w >= 1024 && !isWall()); // the wall docks nothing (§3.4)
   app.classList.toggle('inspector-open', !!findDish(state.sel));
   $('topbar').setAttribute('pagename', w < 600 ? 'The Deep Space Network' : '');
 }
@@ -870,19 +931,23 @@ let lastPointer = 'mouse';
 stage.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; }, true);
 stage.addEventListener('pointerover', (e) => {
   if (e.pointerType === 'touch') return;
-  const el = e.target.closest('.dish, .label');
+  const place = e.target.closest('.place');
+  if (place) { placeOn(place); return; }
+  const el = e.target.closest('.dish, .label, .beam');
   if (el) hoverOn(el);
 });
 stage.addEventListener('pointerout', (e) => {
   if (e.pointerType === 'touch') return;
-  const el = e.target.closest('.dish, .label');
+  const el = e.target.closest('.dish, .label, .beam, .place');
   if (el && !el.contains(e.relatedTarget)) hoverOff();
 });
 stage.addEventListener('click', (e) => {
   const frame = e.target.closest('.photo .frame');
   if (frame) { if (!frame.closest('.failed')) openLightbox(frame); return; }
   if (e.target.closest('a')) return;
-  const el = e.target.closest('.dish, .label');
+  const place = e.target.closest('.place');
+  if (place) { if (lastPointer === 'touch') placeOn(place, true); return; }
+  const el = e.target.closest('.dish, .label, .beam');
   if (!el) { hoverOff(); release(); return; }
   // touch: the first tap is the hover, the second holds (§8.4.1)
   const key = `${el.dataset.dish}|${el.dataset.craft || ''}`;
