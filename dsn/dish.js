@@ -82,6 +82,30 @@ export function dishShape(D, az, el) {
 /** The mount: an alidade from the ground to the elevation axis, in the plane through the axis. */
 export const mount = (D) => [[-0.21 * D, 0, 0], [-0.11 * D, axisHeight(D), 0], [0.11 * D, axisHeight(D), 0], [0.21 * D, 0, 0]].map(project);
 
+/**
+ * A dish whose pointing is not reported, at rest: its mount, and over it the
+ * bowl's silhouette as it would stand pointing straight up, with its rim. The
+ * page draws the silhouette as a dashed ghost filled with the ground, so the
+ * mount is wholly behind it (bowl or back, §9.3.2) and never shows through.
+ */
+export function restingShape(D) {
+  const rest = dishShape(D, 0, 90 * Math.PI / 180);
+  const faces = rest.items.filter((i) => i.kind === 'inside' || i.kind === 'back');
+  const outline = hull(faces.flatMap((f) => f.pts));
+  const edge = faces.filter((f) => f.rim).map((f) => f.pts[1]); // painted far to near, so put back in order round the ring
+  const mid = [0, 1].map((k) => edge.reduce((t, p) => t + p[k], 0) / edge.length);
+  const rim = edge.sort((p, q) => Math.atan2(p[1] - mid[1], p[0] - mid[0]) - Math.atan2(q[1] - mid[1], q[0] - mid[0]));
+  return { items: [{ kind: 'mount', pts: mount(D) }, { kind: 'ghost', pts: outline }, { kind: 'ghost-rim', pts: rim }] };
+}
+
+/** The convex hull of points on screen, anticlockwise (the bowl is convex, so this is its silhouette). */
+export function hull(points) {
+  const p = points.map((q) => [q[0], q[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const turn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list) => { const h = []; for (const q of list) { while (h.length >= 2 && turn(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q); } h.pop(); return h; };
+  return [...half(p), ...half([...p].reverse())];
+}
+
 // ------------------------------------------------------------------ the beam's width
 const C = 299792458; // m/s
 export const BAND_GHZ = { S: 2.3, X: 8.4, Ka: 32 };

@@ -52,6 +52,8 @@
 svg text { font-family: var(--f-sans); fill: var(--h-ink); }
 svg .dim { fill: var(--h-dim); }
 svg .ground { stroke: var(--h-divider); stroke-width: 1; }
+svg .ghost { fill: var(--h-backdrop); stroke: var(--h-dim); stroke-width: 1; stroke-dasharray: 2 3; stroke-linejoin: round; }
+svg .ghost.rim { fill: none; }
 svg .dish { cursor: pointer; outline: none; transition: opacity var(--d-quick) var(--e-out); }
 svg .hit { fill: transparent; pointer-events: all; }
 svg .mark { stroke: var(--h-dim); stroke-width: 1.5; opacity: 0; transition: opacity var(--d-touch) var(--e-out); }

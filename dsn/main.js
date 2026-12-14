@@ -10,7 +10,7 @@ import { geoEquirectangular, geoPath, geoCircle } from '../vendor/d3-geo@3.1.1/d
 import { feature } from '../vendor/topojson-client@3.1.0/topojson-client.js';
 import { caption as makeCaption, rollover as makeRollover, drawer as makeDrawer, palette, PALETTES, age, utc, vu, esc } from '../house/surfaces.js';
 import { SITES, CRAFT, NO_PHOTO } from './pictures.js';
-import { dishShape, mount, project, dot, TO_CAMERA, beamwidth } from './dish.js';
+import { dishShape, restingShape, project, dot, TO_CAMERA, beamwidth } from './dish.js';
 
 // The solar system job's files: the data branch, which raw.githubusercontent.com
 // serves to any origin. On the bench, the samples beside that job: '../solar-system/job/samples/'.
@@ -234,7 +234,7 @@ function drawComplex(cx, W, H, slot, x0 = 0) {
   const top = 0.5 * R;
   const s = Math.max(0.2, Math.min(((ground - top) * 0.6) / 74, (slot * 0.9) / 70)); // px per metre, the same for every dish here
   const stale = freshness('dsn').state !== 'fresh';
-  const behind = [], body = [], front = [], under = [], asks = [], boxes = [];
+  const behind = [], body = [], front = [], under = [], asks = [], boxes = [], words = [];
   body.push(`<line class="ground" x1="0" x2="${W}" y1="${ground}" y2="${ground}"/>`);
   cx.dishes.forEach((dish, i) => {
     const xc = x0 + slot * (i + 0.5);
@@ -244,8 +244,16 @@ function drawComplex(cx, W, H, slot, x0 = 0) {
     const path = (pts) => `M${pts.map((p) => `${X(p)} ${Y(p)}`).join(' L')} Z`;
     const g = [];
     let shape = null;
-    if (!dish.pose) g.push(`<path d="${path(mount(D))}" style="fill:${mix(C.metal, C.bg, k)}"/>`);
-    else {
+    if (!dish.pose) {
+      // pointing not reported: the bowl at rest as a dashed ghost, filled with the ground so the mount stays behind it (§4.5)
+      const [base, ghost, rim] = restingShape(D).items;
+      g.push(`<path d="${path(base.pts)}" style="fill:${mix(C.metal, C.bg, k)}"/>`, `<path class="ghost" d="${path(ghost.pts)}"/>`, `<path class="ghost rim" d="${path(rim.pts)}"/>`);
+      const lines = textWidth('pointing not reported', fs) <= slot - 0.5 * R ? ['pointing not reported'] : ['pointing', 'not reported'];
+      const w = Math.max(...lines.map((l) => textWidth(l, fs))), y0 = ground - Math.max(...ghost.pts.map((p) => p[1])) * s - 4 - lines.length * lh;
+      const x = Math.min(W - w / 2 - 2, Math.max(w / 2 + 2, xc));
+      boxes.push({ x: x - w / 2, y: y0, w, h: lines.length * lh });
+      under.push(`<g class="under" data-dish="${esc(dish.name)}">${lines.map((l, n) => `<text x="${num(x)}" y="${num(y0 + (n + 0.8) * lh)}" text-anchor="middle" font-size="${fs}" class="dim">${l}</text>`).join('')}</g>`);
+    } else {
       shape = dishShape(D, dish.live.az * DEG, dish.live.el * DEG);
       for (const it of shape.items) {
         if (it.kind === 'mount') g.push(`<path d="${path(it.pts)}" style="fill:${mix(C.metal, C.bg, k)}"/>`);
@@ -264,26 +272,45 @@ function drawComplex(cx, W, H, slot, x0 = 0) {
     const box = { x: xc - half, y: ground - high, w: 2 * half, h: high };
     boxes.push(box);
     const hitW = Math.max(44, Math.min(slot - 4, box.w + 16));
-    const words = SHORT[dish.status];
-    // its words under the ground: the size goes when the slot is too narrow for it
-    const room = slot - 0.5 * R;
-    const withSize = textWidth(`${dish.label} · ${sizeWords(dish)}`, fs, 500) <= room;
-    const line1W = textWidth(withSize ? `${dish.label} · ${sizeWords(dish)}` : dish.label, fs, 500);
-    const wordsW = Math.max(line1W, textWidth(words, fs));
-    const tx = Math.min(W - wordsW / 2 - 2, Math.max(wordsW / 2 + 2, xc));
-    boxes.push({ x: tx - wordsW / 2, y: ground, w: wordsW, h: 2 * lh + 2 });
+    words.push({ dish, xc });
     const aria = `${dish.label}, ${sizeWords(dish)}, ${cx.friendlyName}: ${STATUS[dish.status]}`;
     body.push(`<g class="dish" data-dish="${esc(dish.name)}" tabindex="0" role="button" aria-label="${esc(aria)}">`
       + `<rect class="hit" x="${num(xc - hitW / 2)}" y="${num(Math.min(box.y - 4, ground - 44))}" width="${num(hitW)}" height="${num(ground - Math.min(box.y - 4, ground - 44) + 2 * lh + 4)}"/>`
       + g.join('')
       + `<line class="mark" x1="${num(xc - half)}" x2="${num(xc + half)}" y1="${ground}" y2="${ground}"/>`
       + `</g>`);
-    under.push(`<g class="under" data-dish="${esc(dish.name)}"><text x="${num(tx)}" y="${num(ground + 0.8 * lh + 2)}" text-anchor="middle" font-size="${fs}"><tspan font-weight="500">${esc(dish.label)}</tspan>${withSize ? `<tspan class="dim"> · ${esc(sizeWords(dish))}</tspan>` : ''}</text>`
-      + `<text x="${num(tx)}" y="${num(ground + 1.8 * lh + 2)}" text-anchor="middle" font-size="${fs}" class="dim">${esc(words)}</text></g>`);
     if (shape && dish.targets.length) beam(dish, shape, X, Y, shape.facing ? front : behind);
   });
+  underWords();
   const labels = place();
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${behind.join('')}${body.join('')}${front.join('')}${under.join('')}${labels}</svg>`;
+
+  /**
+   * Each dish's two lines under the ground: its name and size, then its state.
+   * A line may lean into a neighbour's room, the row packed left to right with
+   * a gap, so a long one ("DSS 65 · 34 m HEF") is kept whole; the sizes go
+   * only when the whole row cannot hold them.
+   */
+  function underWords() {
+    const gap = 0.75 * R, pad = 0.5 * R;
+    const lay = (withSize) => {
+      const row = words.map(({ dish, xc }) => {
+        const line1 = withSize ? `${dish.label} · ${sizeWords(dish)}` : dish.label;
+        return { dish, xc, withSize, w: Math.max(textWidth(line1, fs, 500), textWidth(SHORT[dish.status], fs)) };
+      });
+      let edge = pad;
+      for (const r of row) { r.x = Math.max(r.xc, edge + r.w / 2); edge = r.x + r.w / 2 + gap; }
+      edge = W - pad;
+      for (const r of [...row].reverse()) { r.x = Math.min(r.x, edge - r.w / 2); edge = r.x - r.w / 2 - gap; }
+      return row[0] && row[0].x - row[0].w / 2 < pad - 0.5 ? null : row;
+    };
+    const row = lay(true) || lay(false) || words.map(({ dish, xc }) => ({ dish, xc, x: xc, withSize: false, w: Math.max(textWidth(dish.label, fs, 500), textWidth(SHORT[dish.status], fs)) }));
+    for (const { dish, x, w, withSize } of row) {
+      boxes.push({ x: x - w / 2, y: ground, w, h: 2 * lh + 2 });
+      under.push(`<g class="under" data-dish="${esc(dish.name)}"><text x="${num(x)}" y="${num(ground + 0.8 * lh + 2)}" text-anchor="middle" font-size="${fs}"><tspan font-weight="500">${esc(dish.label)}</tspan>${withSize ? `<tspan class="dim"> · ${esc(sizeWords(dish))}</tspan>` : ''}</text>`
+        + `<text x="${num(x)}" y="${num(ground + 1.8 * lh + 2)}" text-anchor="middle" font-size="${fs}" class="dim">${esc(SHORT[dish.status])}</text></g>`);
+    }
+  }
 
   /** The beam: out of the bowl's centre along the boresight, projected like the dish. */
   function beam(dish, shape, X, Y, layer) {
@@ -637,7 +664,7 @@ function dishRollover({ cx, dish }) {
   const down = t?.active.find((sg) => sg.dir === 'down');
   const hero = down?.rate ? `↓ ${vu(...sky.rate(down.rate).split(' '))}` : vu(dish.size || '—', dish.size ? 'm' : '');
   const note = !dish.pose
-    ? (dish.status === 'absent' ? 'DSN Now has not been heard, so no dish is turned.' : 'Not in DSN Now’s live state, so its pointing is not reported: only its mount is drawn.')
+    ? (dish.status === 'absent' ? 'DSN Now has not been heard, so no dish is turned.' : 'Not in DSN Now’s live state, so its pointing is not reported: its bowl is drawn at rest, dashed.')
     : `Turned to the pointing DSN Now reports, seen from the south: ${dishShape(34, dish.live.az * DEG, dish.live.el * DEG).facing ? 'its bowl faces you' : 'its back faces you'}.`;
   const f = freshness('dsn');
   return { title: `${dish.label} · ${cx.friendlyName}`, hero, rows, note, fresh: f.state === 'fresh' ? null : `${f.words}${f.state === 'stale' ? ' · stale' : ''}` };
@@ -913,7 +940,7 @@ const docs = makeDrawer(() => {
   ${lines.map((l) => `<tr><td>${esc(l.credit.text)}</td><td>${esc(l.name)}</td><td>${l.kind === 'polled' ? `by the site’s job, at most every ${dur(l.cadence)}` : 'by your browser'}</td><td>${esc(heard[l.id]?.words.replace(/^.*?(last heard|did not load|not heard yet)/, '$1') || '—')}</td></tr>`).join('')}
   <tr><td>Natural Earth via world-atlas</td><td>the land in the world strip</td><td>kept on this site</td><td>—</td></tr></table>
   <h3 id="docs-method">Method and limits</h3>
-  <p><b>Pointing.</b> Each dish is turned to the azimuth and elevation DSN Now reports, in whole degrees, and seen from the south and 12° above the horizon, orthographic. A dish the feed does not list is idle and its pointing is not reported, so only its mount is drawn.</p>
+  <p><b>Pointing.</b> Each dish is turned to the azimuth and elevation DSN Now reports, in whole degrees, and seen from the south and 12° above the horizon, orthographic. A dish the feed does not list is idle and its pointing is not reported, so its bowl is drawn at rest as a dashed outline, with the words “pointing not reported”.</p>
   <p><b>Beams.</b> Each beam leaves its dish’s centre along the boresight, drawn in the same view as the dish, so the bowl’s axis and the beam are one line. Every beam has the same length in three dimensions: one pointing at you is short and fades, one across the view is long. A beam is cut where it would leave its band. The craft is named at the beam’s end; it is not at that place on the page.</p>
   <p><b>Beamwidth.</b> Computed, about 70 λ/D degrees, with λ from the band (S 2.3, X 8.4, Ka 32 GHz): 0.036° for a 70 m dish at X band and 0.074° for a 34 m. At the drawn length that is a hairline, so the beam is a line, not a cone.</p>
   <p><b>Range and light.</b> Range is DSN Now’s, to three figures. One-way light-time is half its round-trip light-time. The pointing check takes the craft’s place from JPL Horizons at the DSN file’s own time and measures the angle between it and the dish’s reported pointing; whole-degree pointing alone allows up to about 0.7°.</p>
