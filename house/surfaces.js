@@ -80,7 +80,7 @@ export function rollover(host) {
     let x = a.x + gap, y = a.y - h / 2;
     if (x + w > W - 8) x = a.x - gap - w;                 // the side with room
     if (x < 8) { x = Math.max(8, Math.min(W - w - 8, a.x - w / 2)); y = a.touch || a.y - gap - h > 8 ? a.y - gap - h : a.y + gap; }
-    if (a.touch) y = Math.max(8, a.y - gap - h);          // above the finger
+    if (a.touch) y = a.y - gap - h >= 8 ? a.y - gap - h : a.y + gap; // above the finger, or below it when there is no room: never over it
     el.style.left = `${Math.round(x)}px`;
     el.style.top = `${Math.round(Math.max(8, Math.min(H - h - 8, y)))}px`;
   };

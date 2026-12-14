@@ -1,163 +1,151 @@
-/* style.css — layout, and the page's own colours as OpenBridge tokens.
-   Every colour is an OpenBridge palette token (openbridge.css, palette from
-   <html data-obc-theme>), so night, dusk, day and bright all follow. The
-   globe uses OpenBridge's simple chart colours; render.js reads the --w-*
-   names below and re-reads them when the palette changes. */
+/* The weather above the weather: the house (../house/house.css) over
+   OpenBridge's palettes. This file names the globe's colours as tokens and
+   places the stage, the index, the inspector and the phone sheet (art
+   direction §3.3, §3.4). render.js reads the --w-* names. */
 
 :root {
-  --w-text: var(--element-active-color);
-  --w-text-dim: var(--element-neutral-color);
-  --w-border: var(--border-divider-color);
-
   /* the globe: OpenBridge's simple chart (deep water, land, land outline) */
   --w-sphere: var(--navigation-chart-simple-depdw-color);
   --w-land: var(--navigation-chart-simple-lndare-color);
   --w-coast: var(--navigation-chart-simple-lndare-outline-color);
   --w-graticule: var(--border-divider-color);
   --w-rim: var(--instrument-frame-tertiary-color);
-  /* threads, calm dots, the jet axis (OpenBridge's "enhanced" colour), stale data */
-  --w-trail: var(--element-active-color);
-  --w-calm: var(--element-inactive-color);
-  --w-accent: var(--instrument-enhanced-primary-color);
-  /* the quiet ring where the instrument is reading */
-  --w-mark: var(--element-neutral-color);
-  --w-stale: var(--element-disabled-color);
-  /* "no data": the backdrop as a veil, hairlines, and the dotted 80° edge */
-  --w-missing-fill: var(--container-backdrop-color);
-  --w-missing-line: var(--element-disabled-color);
-  --w-edge: var(--element-inactive-color);
-  /* shear shading */
+  /* threads in ink, calm dots, the jet axis in the one accent, stale threads dim */
+  --w-trail: var(--h-ink);
+  --w-calm: var(--h-faint);
+  --w-accent: var(--h-live);
+  --w-mark: var(--h-dim);
+  --w-stale: var(--h-dim);
+  --w-edge: var(--h-faint);
   --w-shade: var(--instrument-enhanced-secondary-color);
 }
 
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
-body {
-  background: var(--container-backdrop-color);
-  color: var(--w-text);
-  font-family: 'Noto Sans', sans-serif;
-  font-size: var(--font-size-075, 12px);
-  overflow: hidden;
+.bar { position: fixed; inset: 0 0 auto 0; height: var(--bar); z-index: 10; }
+.bar obc-top-bar { display: block; height: var(--bar); }
+.bar-right { display: flex; align-items: center; gap: var(--s-3); height: 100%; padding: 0 var(--s-2); }
+.bar .h-button { border-color: transparent; font-size: var(--t-head); }
+.clock { font-size: var(--t-lead); line-height: var(--l-lead); color: var(--h-ink); white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.app { position: fixed; inset: var(--bar) 0 0 0; }
+.stage-wrap {
+  position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+  transition: left var(--d-move) var(--e-out), right var(--d-move) var(--e-out);
 }
-a { color: var(--w-text); }
-[hidden] { display: none !important; }
-
-/* ------------------------------------------------------------------ the OpenBridge application frame
-   As in OpenBridge's own applications: a 48 px top bar; side panels docked to
-   the screen's edges, one column wide (--global-size-spacing-column-width,
-   320 px at regular size), backdrop-coloured with an outline on the inner
-   edge, 4 px padding and 8 px between the cards they hold; the chart (here
-   the globe) fills the rest, with a tool bar docked under it. Panels are
-   square; only the cards inside keep OpenBridge's card radius. */
-.bar { position: fixed; inset: 0 0 auto 0; height: 48px; z-index: 10; }
-.bar obc-top-bar { display: block; height: 48px; }
-.brilliance { position: fixed; top: 52px; right: 8px; z-index: 11; width: 320px; } /* 4 px under the dimming button */
-
-.app {
-  --col: var(--global-size-spacing-column-width, 320px);
-  position: fixed; inset: 48px 0 0 0;
-  display: grid;
-  grid-template-columns: var(--col) minmax(0, 1fr) var(--col);
-  grid-template-rows: minmax(0, 1fr) auto;
-  grid-template-areas: 'left map right' 'left toolbar right';
-}
-.app.no-left { grid-template-columns: 0 minmax(0, 1fr) var(--col); }
-.app.no-left .side-left { display: none; }
-
-.side {
-  display: flex; flex-direction: column; gap: 8px; padding: 4px;
-  background: var(--container-backdrop-color);
-  overflow-y: auto; min-height: 0;
-}
-.side-left { grid-area: left; border-right: 1px solid var(--border-outline-color); }
-.side-right { grid-area: right; border-left: 1px solid var(--border-outline-color); }
-.side obc-card { flex: 0 0 auto; }
-/* OpenBridge's own label-spacing token, tightened so five level options fit one column */
-.side obc-toggle-button-group { --ui-components-toggle-button-toggle-button-item-label-spacing: 4px; }
-
-.map-area { grid-area: map; position: relative; min-width: 0; min-height: 0; }
-#stage { position: absolute; inset: 0; background: var(--container-backdrop-color); cursor: grab; touch-action: none; }
+.app.index-open.index-docked .stage-wrap { left: var(--col); }
+.app.inspector-open.inspector-docked .stage-wrap { right: var(--col); }
+#stage { position: absolute; inset: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; }
 #stage:active { cursor: grabbing; }
+#stage:focus-visible { outline-offset: -2px; }
 #stage .layer { position: absolute; inset: 0; pointer-events: none; }
+#stage .layer-ghost { opacity: 0; }
+.h-caption { bottom: var(--s-12); }
 
-.toolbar {
-  grid-area: toolbar;
-  display: flex; align-items: center; gap: 12px;
-  min-height: var(--app-components-tool-bar-touch-target-size, 48px);
-  padding: 0 var(--app-components-tool-bar-margin-global, 4px);
-  background: var(--container-section-color);
-  border-top: 1px solid var(--border-divider-color);
+/* the projection: two bare words on the stage's bottom-left, above the freshness line */
+.proj { position: absolute; left: var(--s-6); bottom: var(--s-6); display: flex; gap: var(--s-1); }
+.proj button {
+  font: 500 var(--t-body)/var(--l-body) var(--f-sans); color: var(--h-dim); background: none; border: 0;
+  padding: var(--s-1) var(--s-2); cursor: pointer; text-shadow: 0 0 2px var(--h-backdrop), 0 0 6px var(--h-backdrop);
+  border-bottom: 1px solid transparent; transition: color var(--d-touch) var(--e-out);
 }
-.toolbar-note { color: var(--w-text-dim); margin-left: auto; padding-right: 8px; }
+.proj button:hover { color: var(--h-ink); }
+.proj button[aria-pressed="true"] { color: var(--h-ink); border-bottom-color: var(--h-ink); }
 
-/* ------------------------------------------------------------------ inside the cards */
-.card-body { width: 100%; padding: 0 12px 12px; }
-.side h3 { font-size: var(--font-size-075, 12px); font-weight: 600; color: var(--w-text-dim); margin: 12px 0 6px; }
-.side section { border-top: 1px solid var(--border-divider-color); margin-top: 12px; }
-.row { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
-.note { color: var(--w-text-dim); line-height: 1.45; margin: 6px 0 2px; }
-.readout-big { font-size: var(--font-size-100, 16px); font-weight: 600; margin: 0 0 4px; font-variant-numeric: tabular-nums; }
-.time-row { display: flex; align-items: center; gap: 8px; }
-.time-row obc-slider { flex: 1; min-width: 0; }
-.hint { color: var(--w-text-dim); margin: 6px 0 0; }
-
-/* the instrument, arranged as OpenBridge arranges one in a side panel: the
-   dial, then its readouts right-aligned in rows, a divider, the position */
-.instrument { display: grid; justify-items: center; gap: 4px; }
-.instrument obc-watch { width: 200px; height: 200px; }
-.readouts { justify-self: stretch; display: grid; justify-items: end; gap: 4px; padding: 0 8px; }
-.divider { justify-self: stretch; height: 1px; margin: 8px 0; background: var(--border-outline-color); }
-.point-note { justify-self: stretch; min-height: 3em; margin: 0; }
-
-/* key/value */
-.kv { display: grid; grid-template-columns: 76px 1fr; gap: 4px 10px; margin: 8px 0; }
-.kv dt { color: var(--w-text-dim); }
-.kv dd { margin: 0; font-variant-numeric: tabular-nums; }
-
-.status-list { list-style: none; margin: 0; padding: 0; }
-.status-list li { margin: 3px 0; padding-left: 18px; position: relative; line-height: 1.35; }
-.status-list .ic { position: absolute; left: 0; width: 14px; text-align: center; }
-.status-list em { color: var(--w-text-dim); font-style: normal; }
-.st-ok .ic { color: var(--instrument-enhanced-primary-color); }
-.st-error .ic, .st-error { color: var(--alert-alarm-color); }
-.st-waiting .ic, .st-loading .ic, .st-empty .ic, .st-scheduled .ic { color: var(--alert-caution-color); }
-.st-note { color: var(--w-text-dim); }
-.attrib { margin-top: 12px; color: var(--w-text-dim); line-height: 1.5; }
-
-/* ------------------------------------------------------------------ legend */
-.lg-row { margin-bottom: 8px; }
-.lg-label { color: var(--w-text-dim); }
-.lg-ramp { height: 6px; border-radius: 2px; margin: 4px 0 2px; border: 1px solid var(--w-border); background-color: var(--w-sphere); }
-.lg-ramp-trail { background-image: linear-gradient(90deg, color-mix(in srgb, var(--w-trail) 10%, transparent), var(--w-trail)); }
-.lg-ramp-shade { background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--w-shade) 55%, transparent)); }
-.lg-ramp-stale { background-image: linear-gradient(90deg, color-mix(in srgb, var(--w-stale) 20%, transparent), var(--w-stale)); }
-.lg-ticks { display: flex; justify-content: space-between; color: var(--w-text-dim); font-variant-numeric: tabular-nums; }
-.lg-jet { margin: 0 0 8px; }
-.lg-keys { display: flex; flex-direction: column; gap: 4px; color: var(--w-text-dim); }
-.sw { display: inline-block; width: 18px; height: 12px; vertical-align: -2px; margin-right: 8px; border-radius: 2px; border: 1px solid var(--w-border); background: var(--w-sphere); }
-.sw-jet { background: linear-gradient(90deg, transparent 10%, var(--w-accent) 10% 90%, transparent 90%) center / 100% 2px no-repeat, var(--w-sphere); }
-.sw-missing { background: repeating-linear-gradient(-45deg, var(--w-missing-line) 0 0.8px, transparent 0.8px 5px), var(--w-sphere); }
-.sw-calm { background: radial-gradient(circle, var(--w-calm) 0 1px, transparent 1.5px) 0 0 / 6px 6px, var(--w-sphere); }
-.sw-stale { background: linear-gradient(90deg, transparent 20%, var(--w-stale) 20% 80%, transparent 80%) center / 100% 2px no-repeat, var(--w-sphere); }
-
-/* ------------------------------------------------------------------ banner: a strip docked to the top of the
-   globe's area, OpenBridge alert colour on its leading edge (alert-frame weight) */
-.banner {
-  position: absolute; top: 0; left: 0; right: 0; z-index: 2;
-  padding: 8px 16px; line-height: 1.45;
-  background: var(--container-section-color); color: var(--w-text);
-  border-bottom: 1px solid var(--border-divider-color);
-  border-left: var(--global-size-spacing-border-weight-alertframe, 4px) solid var(--alert-caution-color);
+/* the index and the inspector: docked columns or overlays, sliding 16 px and fading */
+.index, .inspector {
+  position: absolute; top: 0; bottom: 0; width: var(--col); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--h-backdrop); padding: var(--s-4);
+  opacity: 0; visibility: hidden;
+  transition: opacity var(--d-move) var(--e-out), transform var(--d-move) var(--e-out), visibility 0s linear var(--d-move);
 }
-.banner.alarm { border-left-color: var(--alert-alarm-color); }
-.banner b { letter-spacing: 0.04em; }
+.index { left: 0; border-right: var(--h-hairline) solid var(--h-outline); transform: translateX(-1rem); z-index: 5; }
+.inspector { right: 0; border-left: var(--h-hairline) solid var(--h-outline); transform: translateX(1rem); z-index: 5; }
+.app.index-open .index, .app.inspector-open .inspector {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity var(--d-move) var(--e-out), transform var(--d-move) var(--e-out);
+}
+.grip { display: none; }
 
-/* ------------------------------------------------------------------ small screens */
-@media (max-width: 1100px) {
-  .app { grid-template-columns: var(--col) minmax(0, 1fr) 0; }
-  .side-right { display: none; }
+/* the index: wind or shear, the profile of the sky, the hour */
+.seg obc-toggle-button-group { width: 100%; }
+.profile-wrap { margin: var(--s-4) 0 0; }
+.profile { position: relative; height: 19rem; }
+.profile svg.sky { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.profile .stop {
+  position: absolute; left: 3rem; right: 0; height: var(--s-6); transform: translateY(-50%);
+  display: grid; grid-template-columns: 3.5rem 3.5rem 1fr; align-items: center; gap: var(--s-2);
+  font: 400 var(--t-body)/var(--l-body) var(--f-sans); color: var(--h-dim); text-align: left;
+  background: none; border: 0; border-left: 2px solid transparent; padding: 0 var(--s-2); cursor: pointer;
+  transition: background var(--d-touch) var(--e-out), color var(--d-touch) var(--e-out);
 }
-@media (max-width: 720px) {
-  .app { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto minmax(0, 45%); grid-template-areas: 'map' 'toolbar' 'left'; }
-  .side-left { border-right: 0; border-top: 1px solid var(--border-outline-color); }
+.profile .stop:hover { background: var(--h-section); color: var(--h-ink); }
+.profile .stop[aria-checked="true"] { color: var(--h-ink); border-left-color: var(--h-ink); background: var(--h-section); }
+.profile .stop .km { font-weight: 500; }
+.profile .stop .km { white-space: nowrap; }
+.profile .stop .hpa { font-size: var(--t-micro); color: var(--h-dim); white-space: nowrap; }
+.profile .stop .mean { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.profile .stop .mean i { display: block; height: var(--s-1); background: var(--h-dim); flex: none; transition: width var(--d-swap) var(--e-both); }
+.profile .stop[aria-checked="true"] .mean i { background: var(--h-ink); }
+.profile .stop .mean span { white-space: nowrap; }
+.profile-note { color: var(--h-dim); margin: var(--s-2) 0 0; }
+
+.time { margin: var(--s-6) 0 0; }
+.t-line { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-2); white-space: nowrap; }
+.t-label { font: 600 var(--t-head)/var(--l-head) var(--f-sans); }
+.t-rel { color: var(--h-dim); }
+.t-row { display: flex; align-items: center; gap: var(--s-2); margin: var(--s-2) 0 0; }
+.t-row obc-slider { flex: 1; min-width: 0; }
+.t-row .h-button { flex: none; }
+.spark { display: block; width: 100%; height: 3.75rem; margin: var(--s-2) 0 0; overflow: visible; }
+.spark text { font: 400 var(--t-micro) var(--f-sans); fill: var(--h-dim); }
+.t-run { color: var(--h-dim); margin: var(--s-2) 0 0; white-space: nowrap; }
+
+/* the inspector: the instrument, as OpenBridge arranges one in a side panel */
+.i-head { display: flex; justify-content: space-between; align-items: start; gap: var(--s-2); }
+.i-title { font: 600 var(--t-head)/var(--l-head) var(--f-sans); margin: 0; }
+.i-head .h-button { border-color: transparent; font-size: var(--t-head); }
+.instrument { display: grid; justify-items: center; gap: var(--s-1); margin: var(--s-2) 0 0; }
+.instrument obc-watch { width: 15rem; height: 15rem; }
+.readouts { justify-self: stretch; display: grid; justify-items: end; gap: var(--s-1); padding: 0 var(--s-2); }
+.i-where { margin: var(--s-4) 0 0; padding-top: var(--s-2); border-top: var(--h-hairline) solid var(--h-divider); }
+.i-note { color: var(--h-dim); margin: var(--s-1) 0 0; }
+.shear-aid { display: block; width: 100%; height: auto; margin: var(--s-3) 0 0; overflow: visible; }
+.shear-aid text { font: 400 var(--t-micro) var(--f-sans); fill: var(--h-dim); }
+
+/* tablet: the stage is full, the panels are overlays, one at a time */
+@media (max-width: 1023px) {
+  .app.inspector-open.index-open .index { opacity: 0; visibility: hidden; }
 }
+
+/* phone: one bottom sheet holds the inspector and the index (§3.4) */
+@media (max-width: 599px) {
+  .stage-wrap { bottom: 6rem; left: 0 !important; right: 0 !important; }
+  .proj { left: var(--s-2); bottom: calc(var(--s-4) + var(--inset, 0px)); }
+  .proj button { padding-top: var(--s-4); }
+  .proj button { min-height: var(--s-12); }
+  .h-fresh { bottom: calc(var(--s-1) + var(--inset, 0px)); left: var(--s-4); }
+  .h-caption { bottom: calc(var(--s-12) + var(--s-8) + var(--inset, 0px)); max-width: calc(100% - 2 * var(--s-4)); }
+  .clock { display: none; }
+  .sheet {
+    position: fixed; left: 0; right: 0; top: var(--bar); height: calc(92vh - var(--bar)); z-index: 8;
+    background: var(--h-backdrop); border-top: var(--h-hairline) solid var(--h-outline);
+    border-radius: var(--global-border-radius-border-radius-base, 0.5rem) var(--global-border-radius-border-radius-base, 0.5rem) 0 0;
+    display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; will-change: transform;
+  }
+  .grip { display: flex; justify-content: center; align-items: center; flex: none; height: var(--s-8); cursor: grab; touch-action: none; }
+  .grip span { width: var(--s-12); height: var(--s-1); border-radius: var(--s-1); background: var(--h-faint); }
+  .index, .inspector {
+    position: static; width: auto; opacity: 1; visibility: visible; transform: none; border: 0;
+    padding: 0 var(--s-4) var(--s-4); overflow: visible; transition: none; flex: none;
+  }
+  .inspector { display: none; }
+  .app.inspector-open .inspector { display: block; border-bottom: var(--h-hairline) solid var(--h-divider); margin-bottom: var(--s-4); }
+  .index { display: flex; flex-direction: column; }
+  .index .time { order: -1; margin: 0 0 var(--s-4); }
+  .profile .stop { height: var(--s-12); }
+  .profile { height: 34rem; }
+  .t-row .h-button { min-height: var(--s-12); }
+}
+
+/* wall: panels closed, the caption at title size */
+.app.wall .h-caption { font-size: var(--t-title); line-height: var(--l-title); }

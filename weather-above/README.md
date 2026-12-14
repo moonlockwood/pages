@@ -1,9 +1,10 @@
 # The weather above the weather
 
 A single static page (`index.html` + `style.css` + `js/`) showing the atmosphere above everyday weather:
-the jet streams as long, fading particle threads on a slowly turning globe, a choice of pressure levels
-(850, 700, 500, 250, 100 hPa), vertical wind shear between one pair of levels, and an instrument that reads the
-wind at any point you touch. The interface is built from the OpenBridge design system.
+the jet streams as long threads of moving air on a globe you can turn, at five heights (850, 700, 500, 250,
+100 hPa), vertical wind shear between two of them, and an instrument that reads the wind at a held point. The
+console is OpenBridge; the page takes the site's shared house (`../house/`): type, tokens, the camera, the
+caption line, the rollover and the docs drawer.
 
 ## Run
 
@@ -13,47 +14,45 @@ The page uses ES modules, so serve the folder over HTTP rather than opening it w
 npx serve .        # or: python -m http.server, or any static server
 ```
 
-The model data is read from the scheduled job's file on the data branch (see Data); the map and UI
-components come from jsDelivr. No keys, no accounts.
+Serve the repository's root, since the page loads `../house/` and `../vendor/`. The model data is read from
+the scheduled job's file on the data branch (see Data); code, type and coastlines come from the site's own
+`vendor/`. No keys, no accounts.
 
 ## What you see
 
-* **Filaments** (the earth.nullschool technique, drawn thin and long): each frame the trail canvas is dimmed a
-  little and every particle adds only its newest segment. Particles live 7–15 s and a thread takes about 7 s to
-  fade, so each one draws its own path through the field at that level as one continuous thread. Faster wind
-  moves particles further per frame, so it leaves a longer thread; it is also drawn brighter and slightly
-  thicker. Slow air is faint. Up to 7,000 particles (one per 110 px² of globe, so threads stay apart; half that
-  at 100 hPa, where the flow is brisk almost everywhere and full density merges into a sheet); the count drops
-  by itself if frames get expensive. The fade uses a cycling extra-dim row so faint leftovers reach zero
-  instead of sticking at 8-bit rounding.
-* **Edge:** threads dim toward the globe's edge, where the view is foreshortened and threads crowd together
-  (alpha by bands of z = cos of the angle from the disc's centre: 1, 0.6, 0.3, 0.15, 0.05).
-* **Jet axis, the one accent (OpenBridge's "enhanced" colour: green at night, pale blue at dusk, navy by day):**
-  a jet core is wind over 50 m/s that forms a connected stretch (8-neighbour on a 1° lattice) at least
-  2,000 km long east–west or north–south. Its axis is where the speed is a maximum across the flow (no lower
-  than the field 1° to either side, perpendicular to the wind). A thread turns to the accent where it crosses
-  the axis and keeps it while it follows the flow inside the core no more than 1 m/s slower, so pieces are
-  joined only along real paths. Known limit: on the 5° grid with bilinear interpolation the axis itself has
-  small kinks where it jumps between grid rows; smoother interpolation would be the fix. Wind mode only; shear
-  mode and stale data never use the accent.
-* **Turning:** the globe rests for 9 s, glides 20° over 3 s, and rests again, until you press or scroll on it;
-  then it holds still. It doesn't turn if the system asks for reduced motion. While it rests the threads are
-  exact. Drawn pixels can't follow a turning sphere, so during a glide the threads fade out fast (×0.86 per
-  frame) and grow back once it rests.
-* **The instrument (right panel):** OpenBridge's north-up watch dial with its wind symbol, plus two OpenBridge
-  instrument fields, showing the real wind (or shear) at the point under the pointer or the point last
-  touched, at the chosen level and hour, sampled from the grid already read (no extra request). SPD is m/s;
-  FROM is the direction the wind blows from. OpenBridge draws its wind symbol by Beaufort force, which ends
-  at 12 (32.7 m/s and above), so the note under the dial says so when the jet is faster than that. In shear
-  mode the fields show the shear's size and the direction it points to. A quiet ring (the palette's neutral
-  colour, on its own canvas layer) marks on the globe the point being read.
-* **Layout:** OpenBridge's application frame (see below): the controls docked on the left (Layer card: Wind /
-  Shear, the five levels, the shear pair, all toggle-button groups; Valid time card: slider, Now, model run,
-  source), the instrument and legend docked on the right, the globe in the middle, and a tool bar docked under
-  it with Globe/Map, **About this data** (which takes over the right panel: the job's last visit, grid, coverage, how
-  Open-Meteo is asked, page parts) and the turning note. The top bar's menu button shows or hides the left panel.
-* **Palettes:** night is the default. The top bar's dimming button opens OpenBridge's brilliance menu
-  (palette only: night, dusk, day, bright); the whole page, globe included, is redrawn in that palette.
+* **Threads.** Each thread is one parcel of air. It keeps where it has been as a short history on the sphere
+  (a point every 100 ms, the last 3 s), and every frame the whole history is projected again through the
+  camera as it is now. So a drag, a zoom, inertia or the idle turn carries the threads with the globe: nothing
+  is wiped and nothing regrows. Faster wind moves a parcel further, so its thread is longer; it is also drawn
+  brighter and a little thicker (eight steps of lightness in one hue). Threads fade along their length and
+  toward the globe's edge. Parcels live 7–15 s and live on the whole sphere while all of it is in view, so a
+  turn finds them grown; closer in, on a cap a little wider than the view. Fewer threads are drawn per area as
+  you zoom in (each is longer on screen), half as many at 100 hPa, and fewer when a frame gets expensive.
+* **While the camera moves** 40% of the threads are drawn at half length, returning to full over 400 ms once it
+  settles (art direction §7.4), and the coast is drawn at 1:110m.
+* **Jet axis, the one accent:** a jet core is wind over 50 m/s that forms a connected stretch (8-neighbour on a
+  1° lattice) at least 2,000 km long. Its axis is where the speed is a maximum across the flow. A thread takes
+  the accent where it crosses the axis and keeps it while it follows the flow inside the core no more than
+  1 m/s slower. Wind mode only; shear and stale data never use the accent.
+* **The camera** is the house camera (`../house/camera.js`): drag turns the globe with the grabbed place held
+  under the pointer side to side and at the globe's scale up and down; release carries the motion on and it
+  decays; the wheel and pinch zoom smoothly toward the pointer, 0.6× to 6×; double-click zooms a step. The idle
+  turn rests two minutes, then turns 20° over 6 s, and stops for good at the first touch or key; not at all
+  with reduced motion.
+* **Close in** (from 3.5×) the model's grid points show as dots and up to six large cities are named; the
+  coast is Natural Earth 1:50m from 1.8×, 1:110m for the whole globe.
+* **The console.** Left, the index: Wind or Shear, the profile of the sky (the five heights as stops at their
+  standard-atmosphere heights, Everest and cruising airliners for scale, each height's mean wind as a bar),
+  and the hour (slider, Now, a sparkline of the fastest wind anywhere hour by hour, the model run). Right, the
+  inspector, open only while a point is held: OpenBridge's watch dial and wind symbol with SPD and FROM, the
+  place, the Beaufort note; in shear, the two winds as arrows with the shear between them. On a phone both are
+  one bottom sheet. Point to read the wind in the house rollover (with the speed ramp and a tick); the caption
+  line under the globe says what the view shows; `?` opens the docs drawer (sources, method, keys, credits).
+* **State.** The freshness line at the bottom left says "all fresh" or how long since Open-Meteo was last
+  heard; after twice its registry cadence the threads go dim and lose the accent. Absent data is the house
+  hatching. If the job's file cannot be read, one banner line says so.
+* **Palettes:** night by default; the top bar's dimming button steps through night, dusk, day and bright, and
+  the choice is kept. `?wall=1` (or a screen 2560 wide or more) is the wall: panels closed, caption larger.
 
 ## Data
 
@@ -92,36 +91,26 @@ Missing values are kept as `NaN` from parsing all the way to drawing. They are n
 
 [OpenBridge](https://www.openbridge.no/) is an open design system for maritime and industrial workplaces
 (Ocean Industries Concept Lab, the Oslo School of Architecture and Design). Its web components,
-**`@oicl/openbridge-webcomponents`**, are pinned here to **1.0.1** and loaded from jsDelivr
-(`…@1.0.1/dist/<path>.js/+esm`) with the package's `dist/openbridge.css`.
+**`@oicl/openbridge-webcomponents`**, are pinned here to **1.0.1** and served from the site's own
+`vendor/` folder with the package's `openbridge.css`.
 
 * **Licence.** 1.0.1 is published under the Apache License 2.0. Later releases (2.x) are AGPL-3.0-only, each
   becoming available under Apache-2.0 180 days after release; 2.0.0 (29 Sep 2026) reaches that on 28 Mar 2027.
-  The page uses 1.0.1 unmodified, and "About this data" credits it with a link to the licence. The OpenBridge
+  The page uses 1.0.1 unmodified, and the docs drawer credits it with a link to the licence. The OpenBridge
   name is used only to describe where the interface comes from; the logo is not used.
-* **Components used:** `obc-top-bar` (with its dimming button), `obc-brilliance-menu` (palette),
-  `obc-card` (every panel), `obc-toggle-button-group` / `-option`, `obc-slider`, `obc-button`, and from the
-  navigation instruments `obc-watch` and `obc-instrument-field`. (`obc-wind` draws a vessel in the middle,
-  which would be false here, so the page uses the watch it is built on, with no vessel.)
+* **Components used:** `obc-top-bar` (with its menu and dimming buttons), `obc-toggle-button-group` /
+  `-option`, `obc-slider`, and from the navigation instruments `obc-watch` and `obc-instrument-field`.
+  (`obc-wind` draws a vessel in the middle, which would be false here, so the page uses the watch it is built
+  on, with no vessel.)
 * **Palettes and tokens.** `<html data-obc-theme>` picks night, dusk, day or bright;
   `<body class="obc-component-size-regular">` the size. Every colour of the page's own is a palette token
   (see `style.css`): the globe is OpenBridge's simple chart (`--navigation-chart-simple-depdw/lndare/...`),
   threads are `--element-active-color`, the jet axis is `--instrument-enhanced-primary-color`, the banner uses
   the alert colours. `render.js` reads them from CSS and again whenever the palette changes.
-* **The frame.** OpenBridge's written layout guideline lives in its Figma library; the page follows the
-  geometry of the package's tokens and of OpenBridge's own demo application (its ECDIS view): a fixed 48 px
-  top bar; side panels docked flush to the screen's edges, one column wide
-  (`--global-size-spacing-column-width`, 320 px at regular size), in the backdrop colour with an outline on
-  the inner edge, 4 px padding and 8 px between cards; the chart (here the globe) fills the middle, with a tool
-  bar docked under it (section colour, divider on top, tool-bar touch-target height). Panels are square; the
-  cards inside keep OpenBridge's card radius (6 px in 1.0.1). The instrument card follows OpenBridge's own
-  side-panel arrangement: the dial, its readouts right-aligned in rows, a divider, then the position. The
-  brilliance menu hangs 4 px under the dimming button. Level options use OpenBridge's own label-spacing token
-  at 4 px so five fit one column.
-* Hand-made still, in OpenBridge's geometry and tokens: the legend (a card), the status lists (inside the About
-  card), and the banner, now a strip docked to the top of the globe's area with an alert-coloured leading edge
-  at OpenBridge's alert-frame weight (1.0.1 has no component for these). If a component can't be loaded, "About this data" says which; the keyboard
-  shortcuts still work.
+* **The frame** is the house's (art direction §3.3): a 48 px top bar, the stage full bleed under it, the
+  index and the inspector as 320 px columns docked or over the stage by width, and on a phone one sheet.
+  Hand-made in OpenBridge's tokens: the profile, the sparkline, the shear arrows; the caption line, rollover,
+  drawer and banner are the house's.
 
 ## Tests (offline, Node ≥ 22)
 
@@ -132,11 +121,12 @@ npm test
 * `test/logic.test.mjs`: grid, the job's file read back (no data stays no data), sampling on the reduced grid,
   shear, staleness.
 * `test/smoke.test.mjs`: boots `js/app.js` against a DOM stub, a fake job file and a virtual clock; checks it
-  asks only the job's file, the panels, the About fold, the mode toggle and the shear pair.
+  asks only the job's file, the time and run lines, the freshness line, the tab title and the shear switch.
 * `job/tests/test_job.py` (`python -m unittest discover -s weather-above/job/tests` from the root): the grid is
   fetched once per GFS run, the same run is not fetched again, and a failed visit keeps the last grid.
-* `test/render.test.mjs`: particle code against a canvas stub and a local d3-geo stand-in: direction, speed vs
-  segment length, accent only on a continuous core and only on its axis, no trails in no-data areas, calm dots,
-  the stale colour, idle rest-and-glide that stops on touch.
+* `test/render.test.mjs`: the stage against a canvas stub and a local d3-geo stand-in: the idle turn, threads
+  running back along the wind, a 30° turn keeping the threads and redrawing remembered points where the
+  turned globe puts them, the reduced density while moving, the accent on the axis only and never when
+  stale, no threads where data is absent and the hatching there, calm dots, a touch stopping the turn, the map.
 
 These tests do **not** show what the page looks like in a real browser.

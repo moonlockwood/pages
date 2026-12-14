@@ -1,9 +1,9 @@
 // Smoke test: boots js/app.js against a tiny DOM stub, a fake job file and a
 // virtual clock.
-// Catches wiring errors (missing element ids, typos, exceptions in panel
-// rendering). It cannot test canvas drawing: render.js imports d3-geo from a
-// CDN, which Node cannot load offline, so the app reports "Renderer failed"
-// — that path is exercised too.  Run: node test/smoke.test.mjs
+// Catches wiring errors (missing element ids, typos, exceptions in the
+// console's rendering). It cannot test canvas drawing: the stub has no canvas,
+// so the stage reports that it failed, and that path is exercised too.
+// Run: node test/smoke.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -13,7 +13,7 @@ const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
 class El {
   constructor(tag = 'div', id = '') {
     this.tagName = tag.toUpperCase(); this.id = id; this.children = []; this.attrs = {}; this.dataset = {};
-    this.style = {}; this.textContent = ''; this.innerHTML = ''; this.hidden = false; this.className = ''; this.title = ''; this.value = '';
+    this.style = { setProperty() {} }; this.textContent = ''; this.innerHTML = ''; this.hidden = false; this.className = ''; this.title = ''; this.value = '';
     this.listeners = {};
     const cls = new Set();
     this.classList = { add: (c) => cls.add(c), remove: (c) => cls.delete(c), toggle: (c, on) => (on ?? !cls.has(c)) ? cls.add(c) : cls.delete(c), contains: (c) => cls.has(c) };
@@ -28,9 +28,18 @@ class El {
   toggleAttribute(k, on) { if (on ?? !(k in this.attrs)) this.attrs[k] = ''; else delete this.attrs[k]; return k in this.attrs; }
   addEventListener(t, f) { (this.listeners[t] ||= []).push(f); }
   click() { for (const f of this.listeners.click || []) f({}); }
-  querySelector() { return null; }
+  querySelector(sel) { return ((this._q ||= {})[sel] ||= new El('div')); }
   querySelectorAll() { return []; }
   closest() { return null; }
+  matches() { return false; }
+  focus() {}
+  insertAdjacentHTML() {}
+  scrollIntoView() {}
+  getBoundingClientRect() { return { left: 0, top: 0, width: 960, height: 600 }; }
+  get offsetWidth() { return 200; }
+  get offsetHeight() { return 100; }
+  get clientWidth() { return 288; }
+  get clientHeight() { return 304; }
 }
 const byId = new Map();
 const missing = new Set();
@@ -45,11 +54,18 @@ globalThis.document = {
   },
   createElement: (t) => new El(t),
   querySelectorAll: () => [],
+  body: new El('body'),
+  activeElement: null,
 };
+globalThis.localStorage = { m: {}, getItem(k) { return this.m[k] ?? null; }, setItem(k, v) { this.m[k] = String(v); } };
+globalThis.matchMedia = () => ({ matches: false });
+globalThis.location = { search: '', hash: '', pathname: '/pages/weather-above/' };
+globalThis.innerWidth = 1600; globalThis.innerHeight = 900;
+globalThis.requestAnimationFrame = () => 0;
 globalThis.window = globalThis;
 globalThis.window.addEventListener = () => {};
-globalThis.customElements = { get: () => undefined };
-globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' });
+globalThis.customElements = { get: () => undefined, whenDefined: () => new Promise(() => {}) };
+globalThis.getComputedStyle = () => ({ getPropertyValue: () => '', fontSize: '16px' });
 
 // ---- virtual clock: timers run in virtual-time order, only when the app is idle
 const realSetTimeout = globalThis.setTimeout;
@@ -102,27 +118,22 @@ const s = globalThis.wotw.state;
 assert.deepEqual([...missing], [], `ids used by app.js but absent from index.html: ${[...missing]}`);
 assert.deepEqual(errors, []);
 assert.ok(s.ds && !s.loading, 'the job\'s grid adopted');
-assert.deepEqual(asked, [new URL('winds.json', DATA_URL).href], 'the page asks only the job\'s file');
+const dataAsks = asked.filter((u) => !u.endsWith('sources.json'));
+assert.deepEqual(dataAsks, [new URL('winds.json', DATA_URL).href], 'the page asks only the job\'s file (and the site\'s own registry)');
 assert.ok(s.field.coverage > 0.999, `coverage ${s.field.coverage}`);
-assert.ok(byId.get('banner').hidden, 'no banner for a fresh, complete grid');
-assert.match(byId.get('kvValid').textContent, /UTC/);
-assert.match(byId.get('kvRun').textContent, /GFS \d\dZ/);
-assert.match(byId.get('kvSource').innerHTML, /Open-Meteo/);
-assert.match(byId.get('gridNote').textContent, /5° in the jet bands/);
-// the "About this data" fold
-assert.ok(byId.get('about').hidden, 'about folded by default');
-byId.get('aboutRow').children[0].click();
-assert.ok(!byId.get('about').hidden, 'about opens');
-assert.match(byId.get('batchList').innerHTML, /Last visit .*: ok/);
-assert.match(byId.get('kvBudget').textContent, /asks Open-Meteo nothing/);
-assert.match(byId.get('sysList').innerHTML, /Renderer failed|OpenBridge/);
-// shear pair
-assert.ok(byId.get('secShear').hidden && !byId.get('secLevel').hidden);
-const group = byId.get('segMode').children[0]; // an <obc-toggle-button-group>
+assert.ok(byId.get('banner').hidden, 'no banner when the file was read');
+assert.match(byId.get('timeLabel').textContent, /UTC/);
+assert.match(byId.get('runLine').textContent, /^GFS \d\dZ \d+ \w+ · forecast \+\d+\u00a0h$/, 'the run line, its hours held to their number');
+assert.match(byId.get('fresh').textContent, /all fresh|last heard/);
+assert.match(globalThis.document.title, /m\/s over .* · the weather above the weather/);
+// the inspector opens only while a point is held
+assert.ok(!byId.get('app').classList.contains('inspector-open'));
+// shear: two heights chosen on the profile
+const group = byId.get('segMode').children[0];
 for (const f of group.listeners.value) f({ detail: { value: 'shear' } });
-assert.ok(!byId.get('secShear').hidden && byId.get('secLevel').hidden);
-assert.match(byId.get('topbar').getAttribute('pagename'), /shear 850 → 250/);
-console.log('run        :', byId.get('kvRun').textContent);
-console.log('the job    :', byId.get('batchList').innerHTML.replace(/<[^>]+>/g, ''));
-console.log(`\nsmoke ok (${asked.length} request, to the job's file)`);
+assert.equal(s.mode, 'shear');
+assert.match(byId.get('pointTitle').textContent, /Shear, 1.5 to 10.5 km/);
+console.log('time       :', byId.get('timeLabel').textContent, '·', byId.get('runLine').textContent);
+console.log('freshness  :', byId.get('fresh').textContent);
+console.log(`\nsmoke ok (${dataAsks.length} request for data, to the job's file)`);
 process.exit(0);

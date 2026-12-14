@@ -13,6 +13,9 @@ the page then goes blank. Each folder is one pinned version, with its licence.
   at the package's own paths under `dist/`, with lit 3 inside, shared through
   `chunks/`; and `openbridge.css` as published. Apache-2.0 (`LICENSE`); lit is
   BSD-3-Clause (`LICENSE.lit`). 1.0.1 is the last Apache-2.0 release.
+  uplot: none is served. The package declares uplot ^1.6.32 among its
+  dependencies (1.6.31 or newer, so clear of GHSA-34q8-jcq6-mc37), but no
+  component the pages load uses it, and no uplot code is in this folder.
 - `noto-sans@5.3.1/`, `ibm-plex-mono@5.3.2/`: Fontsource's CSS for the weights
   the pages use, and only the font files that CSS names. SIL OFL 1.1.
 - `inter@4.1/`: InterVariable, upright and italic, from rsms.me/inter, with a

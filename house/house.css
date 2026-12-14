@@ -86,6 +86,7 @@ a:hover, a:focus-visible { text-decoration: underline; }
 /* the caption line (§9.2) */
 .h-caption {
   position: absolute; left: 50%; bottom: var(--s-6); transform: translateX(-50%);
+  width: max-content; /* at left 50% it would otherwise shrink to half the stage and wrap early */
   max-width: min(72ch, calc(100% - 2 * var(--s-6)));
   font: 400 var(--t-lead)/var(--l-lead) var(--f-sans); color: var(--h-ink); text-align: center;
   text-shadow: 0 0 2px var(--h-backdrop), 0 0 6px var(--h-backdrop);

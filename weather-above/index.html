@@ -1,116 +1,70 @@
 <!doctype html>
 <html lang="en" data-obc-theme="night">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>The weather above the weather</title>
-  <link rel="icon" href="data:," />
-  <meta name="description" content="Jet streams, pressure levels and vertical wind shear from live Open-Meteo model data, drawn as long particle threads on a slowly turning globe, in the OpenBridge design system." />
-  <!-- OpenBridge is designed with Noto Sans (SIL Open Font License 1.1), from Fontsource, served from this site -->
-  <link rel="stylesheet" href="../vendor/noto-sans@5.3.1/400.css" />
-  <link rel="stylesheet" href="../vendor/noto-sans@5.3.1/500.css" />
-  <link rel="stylesheet" href="../vendor/noto-sans@5.3.1/600.css" />
-  <link rel="stylesheet" href="../vendor/noto-sans@5.3.1/700.css" />
-  <!-- OpenBridge palettes (night, dusk, day, bright; chosen by data-obc-theme on <html>) and size tokens -->
-  <link rel="stylesheet" id="ob-css" href="../vendor/openbridge-webcomponents@1.0.1/openbridge.css"
-        onload="window.__obCss='loaded'" onerror="window.__obCss='failed'" />
-  <link rel="stylesheet" href="style.css" />
-  <script type="module" src="js/app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The weather above the weather</title>
+<meta name="description" content="Jet streams, pressure levels and vertical wind shear from live model data, drawn as long threads of moving air on a globe you can turn.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../vendor/noto-sans@2.015/NotoSans-var.woff2" as="font" type="font/woff2" crossorigin>
+<!-- OpenBridge palettes and size tokens, pinned to 1.0.1 (Apache-2.0), then the house -->
+<link rel="stylesheet" id="ob-css" href="../vendor/openbridge-webcomponents@1.0.1/openbridge.css"
+      onload="window.__obCss='loaded'" onerror="window.__obCss='failed'">
+<link rel="stylesheet" href="../house/house.css">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.dataset.obcTheme = new URLSearchParams(location.search).get('palette') || localStorage.getItem('h-palette') || 'night';</script>
+<script type="module" src="js/app.js"></script>
 </head>
 <body class="obc-component-size-regular">
-  <header class="bar">
-    <obc-top-bar id="topbar" apptitle="The weather above the weather" showdimmingbutton menubuttonactivated></obc-top-bar>
-  </header>
-  <obc-brilliance-menu id="brilliance" class="brilliance" palette="night" hidden></obc-brilliance-menu>
+<header class="bar">
+  <obc-top-bar id="topbar" apptitle="The weather above the weather" pagename="" showclock showdimmingbutton>
+    <div slot="clock" class="bar-right"><span id="clock" class="clock"></span><button id="docsButton" class="h-button" aria-label="About this page (?)" aria-expanded="false">?</button></div>
+  </obc-top-bar>
+</header>
 
-  <!-- OpenBridge application frame: side panels docked to the screen's edges,
-       the globe in the middle, a tool bar docked under it. -->
-  <div class="app" id="app">
-    <aside class="side side-left" id="controls" aria-label="Controls">
-      <obc-card showtitle>
-        <span slot="title">Layer</span>
-        <div class="card-body">
-          <div id="segMode"></div>
-          <section id="secLevel">
-            <h3>Level, hPa</h3>
-            <div id="segLevel"></div>
-            <p class="note" id="levelNote"></p>
-          </section>
-          <section id="secShear" hidden>
-            <h3>Lower level, hPa</h3>
-            <div id="segLower"></div>
-            <h3>Upper level, hPa</h3>
-            <div id="segUpper"></div>
-            <p class="note" id="shearNote"></p>
-          </section>
-        </div>
-      </obc-card>
-      <obc-card showtitle>
-        <span slot="title">Valid time</span>
-        <div class="card-body">
-          <div id="timeLabel" class="readout-big">—</div>
-          <div class="time-row"><obc-slider id="timeSlider" min="0" max="1" value="0" step="1" variant="no-input"></obc-slider><span id="timeBtns"></span></div>
-          <dl class="kv">
-            <dt>Model run</dt><dd id="kvRun">—</dd>
-            <dt>Source</dt><dd id="kvSource">—</dd>
-          </dl>
-          <p class="note" id="gridNote"></p>
-        </div>
-      </obc-card>
-    </aside>
-
-    <div class="map-area">
-      <main id="stage" aria-label="Globe with wind threads. It rests, then turns a little, until you drag it; drag to rotate, scroll to zoom, point at it or touch it to read the wind."></main>
-      <div id="banner" class="banner" role="status" hidden></div>
-    </div>
-
-    <footer class="toolbar" aria-label="View">
-      <div id="segProj"></div>
-      <div id="aboutRow"></div>
-      <span class="toolbar-note" id="spinNote"></span>
-    </footer>
-
-    <aside class="side side-right" id="rightPanel" aria-label="Instrument and legend">
-      <obc-card showtitle id="point" aria-label="Wind at a point">
-        <span slot="title" id="pointTitle">Wind at a point</span>
-        <div class="card-body instrument">
-          <obc-watch id="watch"></obc-watch>
-          <div class="readouts">
-            <obc-instrument-field id="fSpeed" tag="SPD" unit="m/s" horizontal></obc-instrument-field>
-            <obc-instrument-field id="fDir" tag="FROM" unit="DEG" horizontal></obc-instrument-field>
-          </div>
-          <div class="divider"></div>
-          <p class="note point-note" id="pointNote">Point at or touch the globe.</p>
-        </div>
-      </obc-card>
-      <obc-card showtitle id="legendCard" aria-label="Legend">
-        <span slot="title">Legend</span>
-        <div class="card-body" id="legend"></div>
-      </obc-card>
-      <obc-card showtitle id="about" aria-label="About this data" hidden>
-        <span slot="title">About this data</span>
-        <div class="card-body">
-          <dl class="kv">
-            <dt>Valid</dt><dd id="kvValid">—</dd>
-            <dt>Fetched</dt><dd id="kvFetched">—</dd>
-            <dt>Grid</dt><dd id="kvGrid">—</dd>
-            <dt>Coverage</dt><dd id="kvCoverage">—</dd>
-            <dt>Asking</dt><dd id="kvBudget">—</dd>
-          </dl>
-          <h3>The job</h3>
-          <ul class="status-list" id="batchList"></ul>
-          <h3>Page parts</h3>
-          <ul class="status-list" id="sysList"></ul>
-          <p class="hint">Drag to rotate · scroll to zoom · point or touch to read the wind · keys 1–5 level · ←/→ hour · S wind/shear · G globe/map · A this panel · the top bar's menu button shows or hides the controls, its dimming button picks the palette</p>
-          <p class="attrib">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), model NOAA GFS ·
-            Interface: <a href="https://www.openbridge.no/" target="_blank" rel="noopener">OpenBridge</a> design system web components
-            (<a href="https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents" target="_blank" rel="noopener">@oicl/openbridge-webcomponents</a> 1.0.1,
-            Ocean Industries Concept Lab, AHO), used unmodified under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a> ·
-            Coastlines: Natural Earth via world-atlas · Type: Noto Sans</p>
-        </div>
-      </obc-card>
-    </aside>
+<div id="app" class="app">
+  <div id="stageWrap" class="stage-wrap">
+    <main id="stage" tabindex="0" role="application" aria-label="The globe, with the wind drawn as threads. Drag to turn, scroll or pinch to zoom, point to read the wind, click to hold a point. Arrows turn, Enter reads the centre."></main>
+    <div id="projSwitch" class="proj" role="group" aria-label="Projection"></div>
+    <div id="fresh" class="h-fresh"></div>
+    <div id="banner" class="h-banner" role="status" hidden></div>
   </div>
-  <noscript><div class="banner alarm">This page needs JavaScript to fetch and draw the model data.</div></noscript>
+  <div id="sheet" class="sheet">
+    <div id="grip" class="grip" role="button" tabindex="0" aria-label="Show more"><span></span></div>
+    <section id="inspector" class="inspector" aria-label="The wind at the held point">
+      <div class="i-head"><h2 id="pointTitle" class="i-title">Wind at a point</h2><button id="letGo" class="h-button" aria-label="Let go of the point (Esc)">×</button></div>
+      <div class="instrument">
+        <obc-watch id="watch"></obc-watch>
+        <div class="readouts">
+          <obc-instrument-field id="fSpeed" tag="SPD" unit="m/s" horizontal></obc-instrument-field>
+          <obc-instrument-field id="fDir" tag="FROM" unit="DEG" horizontal></obc-instrument-field>
+        </div>
+      </div>
+      <p id="pointWhere" class="i-where"></p>
+      <p id="pointNote" class="i-note"></p>
+      <svg id="shearAid" class="shear-aid" viewBox="0 0 160 112" hidden aria-label="The lower and upper wind, and the shear between them"></svg>
+    </section>
+    <nav id="index" class="index" aria-label="Layer and time">
+      <div id="segMode" class="seg"></div>
+      <div class="profile-wrap">
+        <div id="profile" class="profile" role="radiogroup" aria-label="Height in the atmosphere"></div>
+      </div>
+      <div class="time">
+        <div class="t-line"><span id="timeLabel" class="t-label">reading…</span><span id="timeRel" class="t-rel"></span></div>
+        <div class="t-row"><obc-slider id="timeSlider" min="0" max="1" value="0" step="1" variant="no-input" aria-label="Forecast hour"></obc-slider><button id="nowButton" class="h-button" title="The hour nearest to now">Now</button></div>
+        <svg id="spark" class="spark" aria-label="The fastest wind anywhere, hour by hour"></svg>
+        <div id="runLine" class="t-run"></div>
+      </div>
+    </nav>
+  </div>
+</div>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="credits" hidden>Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), model NOAA GFS.
+Coastlines: Natural Earth via world-atlas.
+Interface: <a href="https://www.openbridge.no/" rel="noopener">OpenBridge</a> design system web components
+(<a href="https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents" rel="noopener">@oicl/openbridge-webcomponents</a> 1.0.1,
+Ocean Industries Concept Lab, AHO), used unmodified under the <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="noopener">Apache License 2.0</a>.
+Type: Noto Sans and Noto Sans Mono (SIL Open Font License 1.1).</div>
+<noscript><div class="h-banner">This page needs JavaScript to read and draw the model winds.</div></noscript>
 </body>
 </html>
