@@ -1,4 +1,5 @@
-// The 1:10m coast is 3 MB: it is asked for only when the camera is close enough to need it, never at load.
+// The 1:10m coast is 3 MB and the Earth's finer pictures 4 MB: each is asked for only when the camera is close enough
+// to need it, never at load.
 // Opens the page in headless Edge, muted, served from this clone, and records every request, the coast
 // worker's included. The data branch is allowed through; nothing else leaves the machine.
 //
@@ -18,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const EDGE = process.env.EDGE ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const DATA = 'https://raw.githubusercontent.com/moonlockwood/pages/data/';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function serve() {
@@ -31,7 +32,7 @@ function serve() {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
-/** The coast files the page asks for in `ms`, opened at `hash` on a 1920 x 1080 stage. */
+/** The coast files and the Earth's pictures the page asks for in `ms`, opened at `hash` on a 1920 x 1080 stage. */
 async function coastsAsked(hash, ms) {
   const server = await serve();
   const own = `http://127.0.0.1:${server.address().port}/`;
@@ -78,16 +79,19 @@ async function coastsAsked(hash, ms) {
     server.close();
     rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
-  return asked.map((u) => u.match(/land-(\w+)\.json/)?.[1]).filter(Boolean);
+  return asked.map((u) => u.match(/land-(\w+)\.json/)?.[1] || u.match(/earth-(\w+-\d+)\.jpg/)?.[1]).filter(Boolean);
 }
 
-test('at load the 1:110m coast is asked, and never the 1:10m', { timeout: 60_000 }, async () => {
+test('at load the 1:110m coast and the smaller pictures are asked, and never the 1:10m or the finer pictures', { timeout: 60_000 }, async () => {
   const files = await coastsAsked('', 15_000);
   assert.ok(files.includes('110m'), `the coast did not load: ${files}`);
+  assert.ok(files.includes('day-2048') && files.includes('lights-2048'), `the pictures did not load: ${files}`);
   assert.ok(!files.includes('10m'), `the 1:10m coast was asked at load: ${files}`);
+  assert.ok(!files.some((f) => f.endsWith('-8192')), `a finer picture was asked at load: ${files}`);
 });
 
-test('close to the Earth, the 1:10m coast is asked', { timeout: 60_000 }, async () => {
+test('close to the Earth, the 1:10m coast and the finer pictures are asked', { timeout: 60_000 }, async () => {
   const files = await coastsAsked('#c=399&d=10500', 15_000);
   assert.ok(files.includes('10m'), `the 1:10m coast was not asked close in: ${files}`);
+  assert.ok(files.includes('day-8192') && files.includes('lights-8192'), `the finer pictures were not asked close in: ${files}`);
 });

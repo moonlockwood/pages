@@ -4,12 +4,30 @@
 // frame the state moves toward the goal by critically damped exponential
 // smoothing, frame-rate independent, never overshooting and interruptible.
 // Release carries velocity (inertia). A change of target is a flight on van
-// Wijk and Nuij's path (ρ = 1.4), never a cut. The target itself is a function
-// the page gives, so a moving body is followed.
+// Wijk and Nuij's path (ρ = 1.4), never a cut. An aim turns the camera where it
+// stands until a body is on the line of sight. Both run on --e-both. The target
+// itself is a function the page gives, so a moving body is followed.
 
 const approach = (from, to, dt, half) => from + (to - from) * (1 - Math.pow(2, -dt / half));
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const easeBoth = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // close to --e-both
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const scale = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI)); // into −π..π
+/** A CSS cubic-bezier as a function of time 0..1, solved by bisection: exact, and cheap at one call a frame. */
+export function bezier(x1, y1, x2, y2) {
+  const at = (t, a, b) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  return (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 30; i++) { t = (lo + hi) / 2; if (at(t, x1, x2) < x) lo = t; else hi = t; }
+    return at(t, y1, y2);
+  };
+}
+/** --e-both, the house's curve for a thing moving from one resting place to another: it leaves gently and lands gently. */
+export const easeBoth = bezier(0.65, 0, 0.35, 1);
 const RHO = 1.4;
 const PITCH_MAX = 85 * Math.PI / 180;
 const SOFT = Math.log10(1.08); // a limit may be passed by 8% while the gesture lasts
@@ -24,6 +42,7 @@ export function createCamera({ fov = 40, minLogD = () => 3, maxLogD = 12, onLimi
     held: false,             // a pointer is down
     velocity: null,          // inertia after release: { yaw, pitch } in rad/s
     flight: null,
+    aim: null,
     limitsSaid: new Set(),
   };
 
@@ -40,9 +59,10 @@ export function createCamera({ fov = 40, minLogD = () => 3, maxLogD = 12, onLimi
 
   /** Input from the hands. Each stops a flight and any inertia. */
   cam.interrupt = () => {
-    if (cam.flight) {
+    const move = cam.flight || cam.aim;
+    if (move) {
       cam.goal.logD = cam.state.logD; cam.goal.yaw = cam.state.yaw; cam.goal.pitch = cam.state.pitch;
-      const t = cam.flight.current; cam.flight = null;
+      const t = move.current; cam.flight = null; cam.aim = null;
       if (t) { const fixed = t; cam.target = () => fixed; }
     }
     cam.velocity = null;
@@ -86,7 +106,8 @@ export function createCamera({ fov = 40, minLogD = () => 3, maxLogD = 12, onLimi
    * Path: van Wijk and Nuij, the target along the straight line, log distance on the curve.
    */
   cam.flyTo = (target, km, { reduced = false } = {}) => {
-    cam.velocity = null;
+    cam.interrupt(); // from where the camera is now, even mid-move, and with nothing left to settle after landing
+    cam.goal.yaw = cam.state.yaw; cam.goal.pitch = cam.state.pitch;
     const from = cam.target();
     const p0 = from, w0 = cam.viewHeight(), w1 = 2 * km * tanHalf;
     const p1 = target();
@@ -108,8 +129,43 @@ export function createCamera({ fov = 40, minLogD = () => 3, maxLogD = 12, onLimi
     cam.target = target;
   };
 
+  /**
+   * Turn to a body (a function giving its position now) without moving: the camera stays where it stands, following
+   * the old target's motion, and it pans and tilts onto the body (yaw by the shortest arc, pitch straight, the horizon
+   * level throughout), which becomes the target.
+   * The turn takes longer the larger it is: half a second for a nudge, 1.4 s for a half turn.
+   */
+  cam.aimAt = (target, { reduced = false } = {}) => {
+    cam.interrupt();
+    const old = cam.target, d0 = cam.distance(), back = cam.direction();
+    const at = () => add(old(), scale(back, d0));                // where the camera stands
+    const f0 = scale(back, -1);
+    const toward = () => { const v = sub(target(), at()), L = Math.hypot(...v); return { f: scale(v, 1 / L), L }; };
+    const angle = Math.acos(clamp(dot(f0, toward().f), -1, 1));
+    cam.goal.yaw = cam.state.yaw; cam.goal.pitch = cam.state.pitch;
+    cam.aim = { at, toward, target, yaw0: cam.state.yaw, pitch0: cam.state.pitch, logD0: cam.state.logD, T: reduced ? 0 : 500 + 900 * Math.sqrt(angle / Math.PI), t0: null };
+  };
+
   /** Advance the state by dt ms (frame time now ms). Returns the target now. */
   cam.step = (dt, now) => {
+    const a = cam.aim;
+    if (a) {
+      if (a.t0 == null) a.t0 = now;
+      const t = a.T ? clamp((now - a.t0) / a.T, 0, 1) : 1, e = easeBoth(t);
+      const p = a.at(), { f, L } = a.toward();
+      const yaw1 = a.yaw0 + wrap(Math.atan2(-f[1], -f[0]) - a.yaw0);
+      const pitch1 = softPitch(clamp(Math.asin(clamp(-f[2], -1, 1)), -PITCH_MAX, PITCH_MAX));
+      cam.state.yaw = cam.goal.yaw = a.yaw0 + (yaw1 - a.yaw0) * e;
+      cam.state.pitch = cam.goal.pitch = a.pitch0 + (pitch1 - a.pitch0) * e;
+      cam.state.logD = cam.goal.logD = a.logD0 + (Math.log10(L) - a.logD0) * e;
+      a.current = sub(p, scale(cam.direction(), cam.distance()));
+      if (t >= 1) { // the body is the target now; off by nothing, or by what the pitch's clamp kept
+        cam.aim = null;
+        const off = sub(a.current, a.target());
+        cam.target = () => add(a.target(), off);
+      }
+      return a.current;
+    }
     const f = cam.flight;
     if (f) {
       if (f.t0 == null) f.t0 = now;

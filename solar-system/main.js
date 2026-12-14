@@ -8,7 +8,7 @@
 
 import * as THREE from 'three';
 import * as sky from './sky.js';
-import { createCamera } from '../house/camera.js';
+import { createCamera, easeBoth, bezier } from '../house/camera.js';
 import { caption as makeCaption, rollover as makeRollover, drawer as makeDrawer, palette, PALETTES, age, utc, vu, esc } from '../house/surfaces.js';
 
 // The job's files: the data branch, which raw.githubusercontent.com serves to any origin.
@@ -179,8 +179,9 @@ camera.up.set(0, 0, 1);
 // is seen as a seam (a Mach band). Colours mix in sRGB, as the eye reads lightness, not in linear light.
 const bodyVertex = `#include <common>
 #include <logdepthbuf_pars_vertex>
-varying vec3 vN; varying vec3 vW;
+varying vec3 vN; varying vec3 vW; varying vec2 vUv;
 void main() {
+  vUv = uv;
   vN = normalize(mat3(modelMatrix) * normal);
   vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;
   gl_Position = projectionMatrix * viewMatrix * w;
@@ -202,7 +203,9 @@ const bodyFragment = `#include <common>
 #include <logdepthbuf_pars_fragment>
 uniform vec3 uDay; uniform vec3 uNight; uniform vec3 uLimb; uniform vec3 uSun; uniform float uSelf;
 uniform float uRing; uniform vec3 uRingN; uniform vec3 uCentre;
-varying vec3 vN; varying vec3 vW;
+uniform float uMap; uniform float uFine; uniform sampler2D uDayMap; uniform sampler2D uDayFine; uniform sampler2D uLightMap; uniform sampler2D uLightFine;
+uniform vec3 uDeep;
+varying vec3 vN; varying vec3 vW; varying vec2 vUv;
 ${ringGlsl}
 void main() {
   #include <logdepthbuf_fragment>
@@ -219,7 +222,15 @@ void main() {
       if (t > 0.0) lit *= 1.0 - 0.85 * ringOpacity(length(vW + s * t - uCentre));
     }
     float limb = 0.62 + 0.38 * sqrt(mu);               // limb darkening on the day side
-    c = mix(toSrgb(uNight), toSrgb(uDay), lit * limb);
+    vec3 day = toSrgb(uDay);
+    float lights = 0.0;
+    if (uMap > 0.0) {                                  // the Earth: its picture's lightness, toned into the palette
+      float v = mix(texture2D(uDayMap, vUv).r, texture2D(uDayFine, vUv).r, uFine);
+      day = mix(day, mix(toSrgb(uDeep), day, v), uMap);
+      lights = uMap * mix(texture2D(uLightMap, vUv).r, texture2D(uLightFine, vUv).r, uFine) * (1.0 - smoothstep(-0.2, 0.06, d));
+    }
+    c = mix(toSrgb(uNight), day, lit * limb);
+    c = mix(c, toSrgb(uDay), 0.5 * lights);            // the city lights, faint, on the night side only
     float px = fwidth(mu);                             // the limb: a hairline about 1.5 px wide, at any size
     float rim = 1.0 - smoothstep(px, 2.5 * px, mu);
     c = mix(c, toSrgb(uLimb), rim);
@@ -230,8 +241,11 @@ void main() {
 const bodyMaterial = (self) => new THREE.ShaderMaterial({
   vertexShader: bodyVertex, fragmentShader: bodyFragment,
   uniforms: { uDay: { value: new THREE.Color() }, uNight: { value: new THREE.Color() }, uLimb: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uSelf: { value: self ? 1 : 0 },
-    uRing: { value: 0 }, uRingN: { value: new THREE.Vector3(0, 0, 1) }, uCentre: { value: new THREE.Vector3() } },
+    uRing: { value: 0 }, uRingN: { value: new THREE.Vector3(0, 0, 1) }, uCentre: { value: new THREE.Vector3() },
+    uMap: { value: 0 }, uFine: { value: 0 }, uDayMap: { value: blank }, uDayFine: { value: blank }, uLightMap: { value: blank }, uLightFine: { value: blank }, uDeep: { value: new THREE.Color() } },
 });
+/** A map not here yet: one black texel. */
+const blank = (() => { const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); t.needsUpdate = true; return t; })();
 /** The night side: the backdrop and one step towards the ink, a tenth of the way in sRGB. */
 const nightColour = () => new THREE.Color().setRGB(...[0, 1, 2].map((i) => {
   const b = C.backdrop.color.clone().convertLinearToSRGB().toArray()[i], k = C.ink.color.clone().convertLinearToSRGB().toArray()[i];
@@ -239,6 +253,16 @@ const nightColour = () => new THREE.Color().setRGB(...[0, 1, 2].map((i) => {
 }), THREE.SRGBColorSpace);
 /** On a light palette the page is paper: the lit side is the lightest container colour and the night side is the shade. */
 const lightPalette = () => C.backdrop.color.getHSL({}).l > 0.5;
+/** Two colours mixed in sRGB, as the eye reads lightness. */
+const mixSrgb = (a, b, k) => new THREE.Color().setRGB(...[0, 1, 2].map((i) => {
+  const x = a.clone().convertLinearToSRGB().toArray()[i], y = b.clone().convertLinearToSRGB().toArray()[i];
+  return x + (y - x) * k;
+}), THREE.SRGBColorSpace);
+/**
+ * The darkest tone of the Earth's picture, like sepia: at night the lit side runs from a low amber (the oceans) up to
+ * the ink (snow and ice), by the picture's lightness; on paper, from a grey wash up to the paper itself.
+ */
+const deepColour = () => (lightPalette() ? mixSrgb(C.global.color, C.dim.color, 0.16) : mixSrgb(nightColour(), C.ink.color, 0.5));
 const meshes = new Map();
 const sphere = new THREE.SphereGeometry(1, 96, 48).rotateX(Math.PI / 2);
 const earth = new THREE.Group();
@@ -300,6 +324,7 @@ function paintMesh(mesh) {
   u.uDay.value.copy(mesh.userData.kind !== 'sun' && lightPalette() ? C.global.color : C.ink.color);
   u.uNight.value.copy(nightColour());
   u.uLimb.value.copy(C.faint.color);
+  u.uDeep.value.copy(deepColour());
 }
 function paint() {
   renderer.setClearColor(C.backdrop.color);
@@ -340,6 +365,33 @@ function coastArrived({ detail, positions, index, error }) {
   earth.add(coast);
   state.coast = `Natural Earth 1:${detail} million`;
 }
+// the Earth's pictures (§7.8.2): NASA's Blue Marble (December) for the day side, its lightness only, and the Black Marble's
+// city lights for the night side, kept on this site as grayscale JPEGs. 2048 x 1024 at load; 8192 x 4096 only once the
+// globe is over 1,200 px across, as the 1:10m coast is, and only where the GPU holds a texture that large. Each is
+// decoded off the main thread and fades in over --d-move.
+const maps = { asked: new Set(), map: 0, fine: 0 };
+const easeOut = bezier(0.16, 1, 0.3, 1);
+async function loadMap(size) {
+  if (maps.asked.has(size)) return;
+  maps.asked.add(size);
+  try {
+    const [day, lights] = await Promise.all(['day', 'lights'].map(async (kind) => {
+      const response = await fetch(new URL(`earth/earth-${kind}-${size}.jpg`, import.meta.url));
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const bitmap = await createImageBitmap(await response.blob(), { imageOrientation: 'flipY', colorSpaceConversion: 'none' });
+      const t = new THREE.Texture(bitmap);
+      Object.assign(t, { flipY: false, format: THREE.RedFormat, colorSpace: THREE.NoColorSpace, anisotropy: renderer.capabilities.getMaxAnisotropy(), needsUpdate: true });
+      renderer.initTexture(t);
+      return t;
+    }));
+    const u = earthBall.material.uniforms;
+    if (size === 2048) { u.uDayMap.value = day; u.uLightMap.value = lights; maps.map = performance.now(); }
+    else { u.uDayFine.value = day; u.uLightFine.value = lights; maps.fine = performance.now(); }
+    state.maps = size;
+  } catch (error) { if (!state.maps) state.maps = `not drawn: ${error.message}`; }
+}
+const fadeIn = (t0, now) => (!t0 ? 0 : reduced() ? 1 : easeOut(Math.min(1, (now - t0) / 400)));
+
 /** The coast the Earth's size on the stage asks for, by its radius in px. */
 const coastFor = (r) => (r > 600 ? 10 : r > 150 ? 50 : 110);
 
@@ -357,7 +409,9 @@ function resize() {
   overlay.width = Math.round(w * devicePixelRatio);
   overlay.height = Math.round(h * devicePixelRatio);
 }
-new ResizeObserver(resize).observe(stage);
+// A resize clears both canvases, and it comes after the frame was drawn: draw again at once, or the stage shows
+// black for as long as a panel's slide changes its width.
+new ResizeObserver(() => { resize(); if (drawing) draw(performance.now()); }).observe(stage);
 
 // ------------------------------------------------------------------ the camera (house model)
 const tanHalf = Math.tan(FOV * Math.PI / 360);
@@ -394,7 +448,15 @@ ghost.className = 'ghost';
 stage.appendChild(ghost);
 function goTo(target, km) {
   if (!reduced()) { cam.flyTo(target, km); return; }
+  keepView();
+  cam.interrupt();
+  cam.target = target;
+  cam.state.logD = cam.goal.logD = Math.log10(km);
+}
+/** The view as it is now, kept as a picture over the stage, fading over 240 ms while the camera is already elsewhere. */
+function keepView() {
   ghost.width = renderer.domElement.width; ghost.height = renderer.domElement.height;
+  ghost.style.width = `${stage.clientWidth}px`; ghost.style.height = `${stage.clientHeight}px`; // kept at its size while a panel narrows the stage
   const g = ghost.getContext('2d');
   renderer.render(scene, camera);
   g.drawImage(renderer.domElement, 0, 0, ghost.width, ghost.height);
@@ -402,21 +464,24 @@ function goTo(target, km) {
   ghost.classList.remove('fade'); ghost.style.opacity = '1';
   void ghost.offsetWidth;
   ghost.classList.add('fade'); ghost.style.opacity = '0';
-  cam.interrupt();
-  cam.target = target;
-  cam.state.logD = cam.goal.logD = Math.log10(km);
 }
 function select(id, { fly = true } = {}) {
   if (!state.bodies.get(id)) return;
   state.sel = id;
-  if (fly && id !== state.centre) {
+  if (fly === 'aim') {
+    // turn to it where the camera stands (§8.3): it becomes the centre, so a scroll then goes towards it
+    stopTour(); glide = null;
+    state.flightFrom = state.lastCentre || '399'; state.centre = id; state.lastCentre = id;
+    if (reduced()) keepView();
+    cam.aimAt(() => state.bodies.get(id)?.pos || [0, 0, 0], { reduced: reduced() });
+  } else if (fly && id !== state.centre) {
     state.centre = id;
     goTo(() => state.bodies.get(id)?.pos || [0, 0, 0], arrival(id));
     state.flightFrom = state.lastCentre || '399'; state.lastCentre = id;
   } else if (fly) goTo(() => state.bodies.get(id)?.pos || [0, 0, 0], arrival(id));
   writeHash();
   renderInspector(true);
-  announce(`${state.bodies.get(id).name} selected.`);
+  announce(`${state.bodies.get(id).name} ${fly === 'aim' ? 'on the line of sight' : 'selected'}.`);
   layout();
 }
 function release() {
@@ -436,10 +501,15 @@ function home() {
 
 // ------------------------------------------------------------------ one frame
 const PULSE_SPACING = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60, 120, 300, 600, 1800, 3600, 7200, 14400];
-let lastFrame = performance.now(), view = null;
+let lastFrame = performance.now(), view = null, drawing = false;
 
 function frame(tNow) {
-  const dt = Math.min(100, tNow - lastFrame);
+  draw(tNow);
+  requestAnimationFrame(frame);
+}
+function draw(tNow) {
+  drawing = true;
+  const dt = Math.max(0, Math.min(100, tNow - lastFrame));
   lastFrame = tNow;
   const now = Date.now() / 1000;
   state.now = now;
@@ -490,7 +560,9 @@ function frame(tNow) {
       const M = sky.earthMatrix(now);
       earth.matrix.set(M[0], M[1], M[2], p[0], M[3], M[4], M[5], p[1], M[6], M[7], M[8], p[2], 0, 0, 0, 1);
       earth.matrixWorldNeedsUpdate = true;
-      earthBall.material.uniforms.uSun.value.set(...sunRel);
+      const u = earthBall.material.uniforms;
+      u.uSun.value.set(...sunRel);
+      u.uMap.value = fadeIn(maps.map, tNow); u.uFine.value = fadeIn(maps.fine, tNow);
     } else {
       mesh.position.set(p[0], p[1], p[2]);
       mesh.material.uniforms.uSun.value.set(...sunRel);
@@ -517,8 +589,8 @@ function frame(tNow) {
   if (document.visibilityState === 'visible') {
     renderer.render(scene, camera);
     drawOverlay(now, tNow, dt);
+    findMarks();
   }
-  requestAnimationFrame(frame);
 }
 
 // ------------------------------------------------------------------ projection, in float64, the overlay's own
@@ -708,6 +780,7 @@ function drawOverlay(now, tNow, dt) {
     const er = state.bodies.get('399').px || 0;
     if (er > 30) {
       if (er > 150) loadCoast(coastFor(er));
+      if (er > 600 && renderer.capabilities.maxTextureSize >= 8192) loadMap(8192);
       for (const site of sitePositions(now, earthPos)) {
         const up = sky.sub(site.pos, earthPos), toCam = sky.sub(view.camPos, site.pos);
         if (up[0] * toCam[0] + up[1] * toCam[1] + up[2] * toCam[2] <= 0) continue; // the far side
@@ -768,7 +841,7 @@ function drawOverlay(now, tNow, dt) {
   // off-stage chevron for the held thing (§7.7.6)
   const sel = state.sel && state.bodies.get(state.sel);
   state.chevron = null;
-  if (sel && !cam.flight) {
+  if (sel && !cam.flight && !cam.aim) {
     const q = toView(view.rel(sel.pos));
     const s = q[2] > 0 ? screen(q) : null;
     if (!s || s.x < 0 || s.y < 0 || s.x > W || s.y > H) {
@@ -1027,8 +1100,17 @@ function renderIndex() {
         const item = el('li');
         const button = el('button', null, 'row');
         button.dataset.id = b.id;
-        button.append(el('span', b.name, 'name'), el('span', '', 'lt'));
-        button.addEventListener('click', () => { select(b.id); if (isPhone()) setSheet('peek'); else if (innerWidth < 1440) setIndex(false); });
+        const name = el('span', b.name, 'name');
+        const mk = el('span', null, 'mk');
+        mk.append(el('span', '', 'sr'));
+        name.append(mk);
+        button.append(name, el('span', '', 'lt'));
+        const go = (aim) => { select(b.id, { fly: aim ? 'aim' : true }); if (isPhone()) setSheet('peek'); else if (innerWidth < 1440) setIndex(false); };
+        button.addEventListener('pointerdown', (e) => startPress(e, () => go(true)));
+        button.addEventListener('pointermove', movePress);
+        button.addEventListener('pointercancel', endPress);
+        button.addEventListener('click', (e) => { if (!endPress()) go(e.shiftKey); });
+        button.addEventListener('contextmenu', (e) => e.preventDefault());
         item.append(button);
         list.append(item);
       }
@@ -1054,6 +1136,46 @@ function renderIndex() {
     if (lt.textContent !== text) lt.textContent = text;
     button.classList.toggle('on', b?.id === state.sel);
     button.setAttribute('aria-pressed', String(b?.id === state.sel));
+  }
+  showMarks(true);
+}
+
+// ------------------------------------------------------------------ the two marks in the index: the body nearest the camera, and the body nearest the line of sight
+/**
+ * Nearest the camera: the least distance from the camera to the body's surface. Nearest the line of sight: the least
+ * angle between the view's centre ray and the body's disc (0 when the ray meets the disc; of two at 0, the nearer).
+ * A mark moves only when another body is clearly nearer, by 3% in distance or 0.2° in angle, so it never flickers.
+ */
+const indexMarks = { near: null, sight: null, shown: '' };
+function findMarks() {
+  if (!view) return;
+  let near = null, nearD = Infinity, sight = null, sightA = Infinity, sightL = Infinity;
+  const score = {};
+  for (const b of state.bodies.values()) {
+    const v = sky.sub(b.pos, view.camPos), L = sky.length(v) || 1e-9;
+    const d = Math.max(0, L - (b.radius || 0));
+    const off = Math.acos(Math.max(-1, Math.min(1, (v[0] * view.f[0] + v[1] * view.f[1] + v[2] * view.f[2]) / L)));
+    const a = Math.max(0, off - Math.asin(Math.min(1, (b.radius || 0) / L)));
+    score[b.id] = { d, a, L };
+    if (d < nearD) { near = b.id; nearD = d; }
+    if (a < sightA - 1e-9 || (a < sightA + 1e-9 && L < sightL)) { sight = b.id; sightA = a; sightL = L; }
+  }
+  const was = indexMarks, keepNear = was.near && score[was.near], keepSight = was.sight && score[was.sight];
+  if (!keepNear || nearD < keepNear.d * 0.97) was.near = near;
+  if (!keepSight || sightA < keepSight.a - 0.0035 || (sightA === 0 && keepSight.a === 0 && sightL < keepSight.L * 0.97)) was.sight = sight;
+  showMarks();
+}
+function showMarks(force) {
+  const key = `${indexMarks.near}|${indexMarks.sight}`;
+  if (!force && key === indexMarks.shown) return;
+  indexMarks.shown = key;
+  for (const button of $('bodies').querySelectorAll('button.row')) {
+    const id = button.dataset.id, near = id === indexMarks.near, sight = id === indexMarks.sight;
+    button.classList.toggle('near', near);
+    button.classList.toggle('sight', sight);
+    const words = [near && 'nearest the camera', sight && 'nearest the line of sight'].filter(Boolean).join(', ');
+    const sr = button.querySelector('.mk .sr'), text = words ? `, ${words}` : '';
+    if (sr.textContent !== text) sr.textContent = text;
   }
 }
 let inspectorFor = null;
@@ -1207,11 +1329,26 @@ function hoverMark(m, touch) {
   const info = m.members > 1 && m.kind === 'body' ? { ...m.info, rows: [...(m.info.rows || []), ['Here too', esc(m.memberNames.slice(1).join(', '))]] } : m.info;
   rollover.show(anchorOf(m, touch), info, m.key);
 }
-function hold(m) {
+/** Click: hold it and fly there. Shift-click (or a long press on touch): hold it and turn to it without moving. */
+function hold(m, aim = false) {
   if (!m) return;
-  if (m.kind === 'link') select(m.link.id);
-  else if (m.id && state.bodies.get(m.id)) select(m.id);
+  const id = m.kind === 'link' ? m.link.id : m.id;
+  if (id && state.bodies.get(id)) select(id, { fly: aim ? 'aim' : true });
 }
+// touch's shift-click: a press held still for half a second on a body, on the stage or in the list
+const LONG_PRESS = 500;
+let press = null;
+function startPress(e, act) {
+  clearTimeout(press?.timer);
+  press = null;
+  if (e.pointerType === 'mouse') return;
+  press = { x: e.clientX, y: e.clientY, done: false };
+  const mine = press;
+  press.timer = setTimeout(() => { if (press === mine) { mine.done = true; act(); } }, LONG_PRESS);
+}
+function movePress(e) { if (press && !press.done && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) { clearTimeout(press.timer); press = null; } }
+/** Whether the press now ending was a long press, which has already acted. */
+function endPress() { const was = Boolean(press?.done); clearTimeout(press?.timer); press = null; return was; }
 const local = (e) => { const b = stage.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
 stage.addEventListener('pointerdown', (e) => {
   stage.setPointerCapture(e.pointerId);
@@ -1220,8 +1357,10 @@ stage.addEventListener('pointerdown', (e) => {
   glide = null;
   cam.hold();
   stopTour();
+  if (pointers.size === 1) startPress(e, () => { const m = markAt(...local(e)); if (m && (m.kind === 'body' || m.kind === 'link')) { hold(m, true); rollover.hide(true); state.hover = null; } });
 });
 stage.addEventListener('pointermove', (e) => {
+  movePress(e);
   const p = pointers.get(e.pointerId);
   if (!p) { if (e.pointerType === 'mouse') hoverMark(markAt(...local(e))); return; }
   if (pointers.size === 1) {
@@ -1249,7 +1388,7 @@ const up = (e) => {
   pointers.delete(e.pointerId);
   if (pointers.size === 0) cam.release(performance.now(), radPerPx());
   stage.style.cursor = 'grab';
-  if (!single || dragged >= 4) return;
+  if (endPress() || !single || dragged >= 4) return;
   const [x, y] = local(e);
   const m = markAt(x, y);
   const t = performance.now();
@@ -1261,13 +1400,14 @@ const up = (e) => {
     lastTap = { t, key: m?.key || null };
     return;
   }
-  if (m) hold(m);
+  if (m) hold(m, e.shiftKey);
   else if (t - lastClick < 350) zoomStep(e.shiftKey);
   else release();
   lastClick = m ? 0 : t;
 };
 stage.addEventListener('pointerup', up);
-stage.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); cam.release(performance.now(), radPerPx()); });
+stage.addEventListener('pointercancel', (e) => { endPress(); pointers.delete(e.pointerId); cam.release(performance.now(), radPerPx()); });
+stage.addEventListener('contextmenu', (e) => e.preventDefault());
 stage.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !pointers.size) { state.hover = null; rollover.hide(); } });
 stage.addEventListener('wheel', (e) => { e.preventDefault(); stopTour(); glide = null; cam.zoomBy(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))); }, { passive: false });
 stage.addEventListener('dblclick', (e) => e.preventDefault());
@@ -1282,7 +1422,7 @@ function zoomStep(out) {
 }
 function glideStep(now) {
   if (!glide) return;
-  const t = Math.min(1, (now - glide.t0) / 700), k = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  const t = Math.min(1, (now - glide.t0) / 700), k = easeBoth(t);
   cam.state.logD = cam.goal.logD = glide.from + (glide.to - glide.from) * k;
   if (t >= 1) glide = null;
 }
@@ -1321,7 +1461,7 @@ addEventListener('keydown', (e) => {
   else if (k.startsWith('Arrow') && (onStage || document.activeElement === document.body)) held.add(k);
   else if (k === ']') { onStage ? moveFocus(1) : cycle(1); }
   else if (k === '[') { onStage ? moveFocus(-1) : cycle(-1); }
-  else if ((k === 'Enter' || k === ' ') && onStage && state.focusKey) hold(state.marks.find((m) => m.key === state.focusKey));
+  else if ((k === 'Enter' || k === ' ') && onStage && state.focusKey) hold(state.marks.find((m) => m.key === state.focusKey), e.shiftKey);
   else if (k === 'Escape') { release(); rollover.hide(true); state.focusKey = null; }
   else if (k === 'Home' || k === '0') home();
   else return;
@@ -1405,23 +1545,28 @@ const docs = makeDrawer(() => {
   <li>${sample(`<circle cx="12" cy="12" r="10" fill="none" stroke="${faint}" stroke-dasharray="1 3"/>`)}A light-time ring round the Earth: 1 light-second, 1 and 10 light-minutes, 1 and 10 light-hours, 1 light-day.</li>
   <li>${sample(`<ellipse cx="12" cy="12" rx="10" ry="6" fill="none" stroke="${faint}"/>`)}An orbit: each planet’s osculating ellipse, worked out here from Horizons’ position and velocity for it now. It is the path the planet would follow if only the Sun pulled on it.</li>
   <li>${sample(`<path d="M8 8l8 8M16 8l-8 8" stroke="${dim}"/>`)}History: where each Voyager left the heliosphere, on its path since its last planet flyby, computed back from its orbit now.</li>
+  <li>${sample(`<circle cx="12" cy="12" r="5.5" fill="none" stroke="${dim}"/>`)}In the list of bodies, a ring marks the body nearest the line of sight: the least angle between the ray through the middle of the view and the body’s disc. Turn the view and it follows what you face.</li>
+  <li>${sample(`<circle cx="12" cy="12" r="2" fill="${dim}"/>`)}A dot marks the body nearest the camera, measured to its surface. One body that is both carries the dot inside the ring.</li>
   <li>${sample(`<rect x="11" y="11" width="2" height="2" fill="${faint}"/><rect x="4" y="6" width="1" height="1" fill="${faint}"/><rect x="18" y="16" width="1.6" height="1.6" fill="${faint}"/>`)}A star brighter than magnitude 5, at its true direction, in three sizes by brightness.</li>
   </ul>
   <h3 id="docs-sources">Sources</h3>
   <table><tr><th>Source</th><th>Gives</th><th>Asked</th><th>Last heard</th></tr>
   ${lines.map((l) => `<tr><td>${esc(l.credit.text)}</td><td>${esc(l.name)}</td><td>${l.kind === 'polled' ? `by the site’s job, at most every ${Math.round(l.cadence / 60)} min` : 'by your browser'}</td><td>${esc(heard[l.id]?.words || '—')}</td></tr>`).join('')}
   <tr><td>Yale Bright Star Catalogue (5th ed.)</td><td>the stars</td><td>kept on this site</td><td>—</td></tr>
+  <tr><td>NASA Earth Observatory</td><td>the Earth’s pictures: Blue Marble Next Generation (December) and Black Marble (2016)</td><td>kept on this site; the finer pair read only when the view first needs it</td><td>${esc(typeof state.maps === 'number' ? `${state.maps} × ${state.maps / 2} px` : state.maps || '—')}</td></tr>
   <tr><td>Natural Earth via world-atlas</td><td>coastlines at 1:110m, 1:50m and 1:10m</td><td>kept on this site; each read only when the view first needs it</td><td>${esc(state.coast || '—')}</td></tr></table>
   <h3 id="docs-method">Method and limits</h3>
   <p><b>One frame.</b> Centred on the Sun, the ecliptic and equinox of J2000, in kilometres, kept in double precision and taken from the camera before drawing, so nothing jitters at Voyager’s distance. The zoom is logarithmic; the coordinates are linear.</p>
   <p><b>Positions.</b> JPL Horizons tables, hourly, asked once an hour by this site’s job for every visitor and interpolated here. Nothing is extrapolated: a body outside its table is not drawn, and the list says so.</p>
   <p><b>The Earth.</b> The WGS84 ellipsoid, turning at its real rate (GMST, IAU 1982 precession); nutation and UT1 are left out, under a kilometre on the ground.</p>
+  <p><b>The Earth’s pictures.</b> The day side is NASA’s Blue Marble Next Generation for December, a month of cloud-free MODIS views from 2004, with its relief shading. Only its lightness is used, toned into the page’s colours like a sepia print: at night from a low amber for the oceans to the ink for snow and ice; by day as a grey wash on paper. The night side carries the city lights of NASA’s Black Marble, the best cloud-free nights of 2016, faintly. Both are pictures of a season, not of today: the clouds, snow and lights are not live. Natural Earth’s coastline is drawn over them as a hairline.</p>
   <p><b>Links.</b> From DSN Now: each dish, its target, band and rate. A link’s line ends where the craft was when the signal now arriving left it, where Horizons’ table reaches back that far, and otherwise where it is now. A craft Horizons does not know is placed by its dish’s pointing (whole degrees) and the DSN’s range (3 figures), and says so.</p>
   <p><b>Saturn’s rings</b> are drawn from the C ring’s inner edge to the A ring’s outer edge, in Saturn’s equator; they cast no shadow here.</p>
-  <p><b>Not shown yet:</b> the Sun’s own images, the solar wind and the satellites near the Earth. No body has a texture; each is a plain lit sphere.</p>
+  <p><b>Not shown yet:</b> the Sun’s own images, the solar wind and the satellites near the Earth. Every body but the Earth is a plain lit sphere.</p>
   <h3 id="docs-keys">Keys and gestures</h3>
   <ul><li>Point to learn, click or tap twice to hold, drag to turn, scroll or pinch to zoom.</li>
-  <li><kbd>Tab</kbd> to the stage, then <kbd>[</kbd> and <kbd>]</kbd> step through the marks nearest the Earth first (bodies, links, orbits, light-time rings), <kbd>Enter</kbd> holds one, <kbd>Esc</kbd> lets go.</li>
+  <li>Click a body, on the stage or in the list, to fly to it. <kbd>Shift</kbd>-click to turn the camera to it where it stands, without moving; on a touch screen, press and hold the body for half a second. A scroll after turning goes towards it.</li>
+  <li><kbd>Tab</kbd> to the stage, then <kbd>[</kbd> and <kbd>]</kbd> step through the marks nearest the Earth first (bodies, links, orbits, light-time rings), <kbd>Enter</kbd> holds one and flies there, <kbd>Shift</kbd>+<kbd>Enter</kbd> turns to it, <kbd>Esc</kbd> lets go.</li>
   <li>On a phone, swipe the sheet’s top sideways for the next or the previous body.</li>
   <li>Arrows turn, <kbd>+</kbd> and <kbd>−</kbd> zoom, <kbd>PageUp</kbd> and <kbd>PageDown</kbd> zoom by three. <kbd>Home</kbd> or <kbd>0</kbd> goes home. Double-click or double-tap empty space to come closer; with <kbd>Shift</kbd>, to go out. Two fingers moving up or down tilt the view.</li>
   <li><kbd>c</kbd> puts the caption away; <kbd>?</kbd> opens this. Add <kbd>?wall=1</kbd> to the address for a slow tour.</li></ul>
@@ -1464,6 +1609,7 @@ async function start() {
   layout();
   loadOpenBridge();
   loadCoast(110);
+  loadMap(2048);
   loadStars();
   await loadAll();
   const now = Date.now() / 1000;

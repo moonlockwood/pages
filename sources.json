@@ -181,6 +181,11 @@
    "credit": {"text": "each photographer and licence, as the DSN page shows", "links": ["https://commons.wikimedia.org/", "https://www.nasa.gov/", "https://creativecommons.org/licenses/"]}
   },
   {
+   "url": "https://science.nasa.gov/earth/earth-observatory/",
+   "what": "the solar-system page's pictures of the Earth: NASA's Blue Marble Next Generation (December, with topography) and Black Marble 2016 city lights, each downloaded once, reduced to grayscale at 2048 x 1024 and 8192 x 4096 and kept in solar-system/earth/, never loaded from NASA by the page; public domain under NASA's media guidelines",
+   "credit": {"text": "NASA Earth Observatory: Blue Marble Next Generation, by Reto Stöckli; Black Marble 2016, by Joshua Stevens with VIIRS data from Miguel Román, NASA's Goddard Space Flight Center", "links": ["https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/", "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps", "https://svs.gsfc.nasa.gov/30876", "https://www.nasa.gov/nasa-brand-center/images-and-media/"]}
+  },
+  {
    "url": "https://raw.githubusercontent.com/moonlockwood/pages/data/",
    "what": "the project's own data branch, which the pages read",
    "credit": {"text": "this project", "links": []}

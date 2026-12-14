@@ -66,6 +66,16 @@
 .bodies .row:hover { background: var(--h-section); }
 .bodies .row.on { border-left-color: var(--h-ink); background: var(--h-section); }
 .bodies .lt { color: var(--h-dim); white-space: nowrap; }
+/* the two live marks (§9.4 says what they mean): a dot for the body nearest the camera, a ring for the body nearest
+   the line of sight; one body that is both carries the dot in the ring. Each comes and goes over --d-quick. */
+.bodies .mk { display: inline-block; position: relative; width: var(--s-3); height: var(--s-3); margin-left: var(--s-2); vertical-align: -0.0625rem; }
+.bodies .mk::before, .bodies .mk::after {
+  content: ''; position: absolute; border-radius: 50%; opacity: 0; transition: opacity var(--d-quick) var(--e-out);
+}
+.bodies .mk::before { inset: 0; border: 1px solid var(--h-dim); }
+.bodies .mk::after { inset: var(--s-1); background: var(--h-dim); }
+.bodies .row.sight .mk::before, .bodies .row.near .mk::after { opacity: 1; }
+.bodies .row { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .bodies .absent { cursor: default; color: var(--h-dim); }
 .bodies .absent .name { text-decoration: line-through; text-decoration-color: var(--h-off); }
 .bodies .absent .lt.h-absent { padding: 0 var(--s-1); }
