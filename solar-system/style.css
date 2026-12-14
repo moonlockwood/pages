@@ -31,6 +31,13 @@
 }
 .scale-bar { height: var(--s-2); border: 1px solid var(--h-ink); border-top: 0; width: 0; flex: none; }
 .h-caption { bottom: var(--s-12); }
+/* the words on the stage keep the house halo solid, 2 px of the backdrop round every glyph, so they read at their
+   role's contrast over a lit disc filling the stage, as the labels drawn on it do (dim on the halo 7.0:1 at night) */
+.h-caption, .h-fresh, .scale {
+  --halo: var(--h-backdrop);
+  text-shadow: 2px 0 var(--halo), -2px 0 var(--halo), 0 2px var(--halo), 0 -2px var(--halo),
+    1.5px 1.5px var(--halo), -1.5px 1.5px var(--halo), 1.5px -1.5px var(--halo), -1.5px -1.5px var(--halo);
+}
 
 /* the index and the inspector: docked columns or overlays, sliding 16 px and fading */
 .index, .inspector {

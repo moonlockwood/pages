@@ -7,14 +7,12 @@
 // type or a line is drawn on the overlay in screen space, 1 px at every zoom.
 
 import * as THREE from 'three';
-import { feature } from 'topojson-client';
 import * as sky from './sky.js';
 import { createCamera } from '../house/camera.js';
 import { caption as makeCaption, rollover as makeRollover, drawer as makeDrawer, palette, PALETTES, age, utc, vu, esc } from '../house/surfaces.js';
 
 // The job's files: the data branch, which raw.githubusercontent.com serves to any origin.
 const DATA_URL = 'https://raw.githubusercontent.com/moonlockwood/pages/data/solar-system/';
-const LAND = { 110: '../vendor/world-atlas@2.0.2/land-110m.json', 50: '../vendor/world-atlas@2.0.2/land-50m.json' };
 const STARS = '../vendor/yale-bsc5/stars-mag5.json';
 const OB = '../vendor/openbridge-webcomponents@1.0.1/';
 
@@ -188,12 +186,24 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
   #include <logdepthbuf_vertex>
 }`;
+// Saturn's rings by radius, km: how much light each band stops (C ring thin, B ring nearly opaque, the Cassini
+// division almost empty, the A ring between), a plain reading of the rings' optical depth, not a measured profile.
+const ringGlsl = `
+float ringOpacity(float r) {
+  if (r < 74658.0 || r > 136780.0) return 0.0;
+  if (r < 92000.0) return 0.15;
+  if (r < 117580.0) return 0.9;
+  if (r < 122170.0) return 0.08;
+  return 0.6;
+}
+vec3 toSrgb(vec3 c) { return pow(c, vec3(1.0 / 2.2)); }
+vec3 toLinear(vec3 c) { return pow(c, vec3(2.2)); }`;
 const bodyFragment = `#include <common>
 #include <logdepthbuf_pars_fragment>
 uniform vec3 uDay; uniform vec3 uNight; uniform vec3 uLimb; uniform vec3 uSun; uniform float uSelf;
+uniform float uRing; uniform vec3 uRingN; uniform vec3 uCentre;
 varying vec3 vN; varying vec3 vW;
-vec3 toSrgb(vec3 c) { return pow(c, vec3(1.0 / 2.2)); }
-vec3 toLinear(vec3 c) { return pow(c, vec3(2.2)); }
+${ringGlsl}
 void main() {
   #include <logdepthbuf_fragment>
   vec3 n = normalize(vN); vec3 v = normalize(-vW);
@@ -203,6 +213,11 @@ void main() {
   else {
     float d = dot(n, normalize(uSun - vW));
     float lit = smoothstep(-0.12, 0.55, d);           // the terminator, soft, and the light grazing towards it
+    if (uRing > 0.5) {                                 // Saturn: the rings' shadow, where the way to the Sun crosses them
+      vec3 s = normalize(uSun - vW); float den = dot(s, uRingN);
+      float t = abs(den) > 1e-5 ? dot(uCentre - vW, uRingN) / den : -1.0;
+      if (t > 0.0) lit *= 1.0 - 0.85 * ringOpacity(length(vW + s * t - uCentre));
+    }
     float limb = 0.62 + 0.38 * sqrt(mu);               // limb darkening on the day side
     c = mix(toSrgb(uNight), toSrgb(uDay), lit * limb);
     float px = fwidth(mu);                             // the limb: a hairline about 1.5 px wide, at any size
@@ -214,7 +229,8 @@ void main() {
 }`;
 const bodyMaterial = (self) => new THREE.ShaderMaterial({
   vertexShader: bodyVertex, fragmentShader: bodyFragment,
-  uniforms: { uDay: { value: new THREE.Color() }, uNight: { value: new THREE.Color() }, uLimb: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uSelf: { value: self ? 1 : 0 } },
+  uniforms: { uDay: { value: new THREE.Color() }, uNight: { value: new THREE.Color() }, uLimb: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uSelf: { value: self ? 1 : 0 },
+    uRing: { value: 0 }, uRingN: { value: new THREE.Vector3(0, 0, 1) }, uCentre: { value: new THREE.Vector3() } },
 });
 /** The night side: the backdrop and one step towards the ink, a tenth of the way in sRGB. */
 const nightColour = () => new THREE.Color().setRGB(...[0, 1, 2].map((i) => {
@@ -231,17 +247,30 @@ const earthBall = new THREE.Mesh(sphere, bodyMaterial(false));
 earthBall.scale.set(sky.EARTH_RADII[0], sky.EARTH_RADII[0], sky.EARTH_RADII[1]);
 earth.add(earthBall);
 scene.add(earth);
+// Saturn's rings by the bodies' lightness rule: the face towards the Sun lit, by how high the Sun stands over the
+// ring plane; the face away dim, lit only by light coming through, most where a band is half open; the planet's
+// shadow across them. Each band as open as it lets light through.
 const ringMaterial = new THREE.ShaderMaterial({
   vertexShader: bodyVertex.replace('vN = normalize(mat3(modelMatrix) * normal);', 'vN = vec3(0.0);'),
   fragmentShader: `#include <common>
 #include <logdepthbuf_pars_fragment>
-uniform vec3 uDay; varying vec3 vN; varying vec3 vW;
+uniform vec3 uDay; uniform vec3 uNight; uniform vec3 uSun; uniform vec3 uCentre; uniform vec3 uN; uniform float uR;
+varying vec3 vN; varying vec3 vW;
+${ringGlsl}
 void main() {
   #include <logdepthbuf_fragment>
-  gl_FragColor = vec4(uDay, 0.4);
+  float op = ringOpacity(length(vW - uCentre));
+  if (op <= 0.0) discard;
+  vec3 s = normalize(uSun - vW);
+  float sunSide = dot(uN, s), camSide = dot(uN, -vW);
+  float k = sunSide * camSide > 0.0 ? 0.3 + 0.5 * sqrt(abs(sunSide)) : 0.1 + 0.8 * op * (1.0 - op);
+  vec3 v = uCentre - vW; float t = dot(v, s);
+  if (t > 0.0 && dot(v, v) - t * t < uR * uR) k *= 0.1;   // in Saturn's shadow
+  gl_FragColor = vec4(toLinear(mix(toSrgb(uNight), toSrgb(uDay), k)), op);
   #include <colorspace_fragment>
 }`,
-  uniforms: { uDay: { value: new THREE.Color() } }, transparent: true, side: THREE.DoubleSide, depthWrite: false,
+  uniforms: { uDay: { value: new THREE.Color() }, uNight: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uCentre: { value: new THREE.Vector3() }, uN: { value: new THREE.Vector3(...sky.radec(...POLES[699])) }, uR: { value: RADII[699] } },
+  transparent: true, side: THREE.DoubleSide, depthWrite: false,
 });
 const saturnRings = new THREE.Mesh(new THREE.RingGeometry(SATURN_RINGS[0], SATURN_RINGS[1], 192, 1), ringMaterial);
 saturnRings.visible = false;
@@ -275,37 +304,44 @@ function paintMesh(mesh) {
 function paint() {
   renderer.setClearColor(C.backdrop.color);
   paintMesh(earthBall);
-  ringMaterial.uniforms.uDay.value.copy(C.dim.color);
+  ringMaterial.uniforms.uDay.value.copy(lightPalette() ? C.global.color : C.ink.color);
+  ringMaterial.uniforms.uNight.value.copy(nightColour());
   for (const mesh of meshes.values()) paintMesh(mesh);
   if (coast) coast.material.color.copy(C.faint.color);
 }
 
-// coastlines: Natural Earth 110 m, and 50 m once the globe is over 300 px across (§7.6.2)
-let coast = null, coastDetail = 0;
-async function loadCoast(detail) {
-  if (coastDetail >= detail) return;
-  coastDetail = detail;
-  try {
-    const topo = await (await fetch(LAND[detail])).json();
-    const land = feature(topo, topo.objects.land);
-    const points = [];
-    for (const f of land.features) {
-      const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
-      for (const poly of polys) for (const ring of poly) for (let i = 1; i < ring.length; i++) {
-        points.push(...sky.geodetic(ring[i - 1][1], ring[i - 1][0], 2), ...sky.geodetic(ring[i][1], ring[i][0], 2));
-      }
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-    const next = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: C.faint.color }));
-    if (coast) { earth.remove(coast); coast.geometry.dispose(); }
-    coast = next;
-    earth.add(coast);
-    state.coast = `Natural Earth 1:${detail} million`;
-  } catch (error) {
-    state.coast = `not drawn: ${error.message}`;
+// coastlines (§7.6.2): Natural Earth 1:110m at load, 1:50m once the globe is over 300 px across, 1:10m once it is
+// over four times that, where the 1:50m coast is visibly coarse. Each file is read and built in a worker (coast.js),
+// so even the 3 MB 1:10m file never holds a frame, and it is asked for only when the view first needs it.
+let coast = null, coastDetail = null;
+const coastAsked = new Set();
+const COAST_RANK = { 110: 0, 50: 1, 10: 2 };
+let coastWorker = null;
+function loadCoast(detail) {
+  if (coastAsked.has(detail)) return;
+  coastAsked.add(detail);
+  if (!coastWorker) {
+    coastWorker = new Worker(new URL('./coast.js', import.meta.url), { type: 'module' });
+    coastWorker.onmessage = ({ data }) => coastArrived(data);
+    coastWorker.onerror = (e) => { state.coast = `not drawn: ${e.message || 'the worker failed'}`; };
   }
+  coastWorker.postMessage({ detail });
 }
+function coastArrived({ detail, positions, index, error }) {
+  if (error) { if (coastDetail == null) state.coast = `not drawn: ${error}`; return; }
+  if (coastDetail != null && COAST_RANK[coastDetail] >= COAST_RANK[detail]) return; // a finer coast is already drawn
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setIndex(new THREE.BufferAttribute(index, 1));
+  const next = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: C.faint.color }));
+  if (coast) { earth.remove(coast); coast.geometry.dispose(); coast.material.dispose(); }
+  coast = next;
+  coastDetail = detail;
+  earth.add(coast);
+  state.coast = `Natural Earth 1:${detail} million`;
+}
+/** The coast the Earth's size on the stage asks for, by its radius in px. */
+const coastFor = (r) => (r > 600 ? 10 : r > 150 ? 50 : 110);
 
 let stars = [];
 async function loadStars() {
@@ -463,7 +499,14 @@ function frame(tNow) {
   }
   const saturn = state.bodies.get('699');
   saturnRings.visible = Boolean(saturn);
-  if (saturn) saturnRings.position.set(...rel(saturn.pos));
+  if (saturn) {
+    const p = rel(saturn.pos);
+    saturnRings.position.set(...p);
+    ringMaterial.uniforms.uSun.value.set(...sunRel);
+    ringMaterial.uniforms.uCentre.value.set(...p);
+    const u = meshes.get('699')?.material.uniforms;
+    if (u) { u.uRing.value = 1; u.uRingN.value.copy(ringMaterial.uniforms.uN.value); u.uCentre.value.set(...p); }
+  }
   if (!earthPos) { // no positions at all: the Earth alone, at the camera's focus
     const M = sky.earthMatrix(now), p = rel([0, 0, 0]);
     earth.matrix.set(M[0], M[1], M[2], p[0], M[3], M[4], M[5], p[1], M[6], M[7], M[8], p[2], 0, 0, 0, 1);
@@ -664,7 +707,7 @@ function drawOverlay(now, tNow, dt) {
   if (earthPos) {
     const er = state.bodies.get('399').px || 0;
     if (er > 30) {
-      if (er > 150) loadCoast(50).then(paint);
+      if (er > 150) loadCoast(coastFor(er));
       for (const site of sitePositions(now, earthPos)) {
         const up = sky.sub(site.pos, earthPos), toCam = sky.sub(view.camPos, site.pos);
         if (up[0] * toCam[0] + up[1] * toCam[1] + up[2] * toCam[2] <= 0) continue; // the far side
@@ -846,10 +889,12 @@ function drawLabels(marks, tNow, dt) {
     if (clear) { taken.push(box); shown++; }
     if (ls.a < 0.02) continue;
     ctx.globalAlpha = ls.a * (m.alpha ?? 1);
-    ctx.shadowColor = C.backdrop.css; ctx.shadowBlur = 6;
-    ctx.font = font1; ctx.fillStyle = C.ink.css; ctx.fillText(m.name, x, y);
-    if (second) { ctx.font = font2; ctx.fillStyle = C.dim.css; ctx.fillText(second, x, y + 16 * k); }
-    ctx.shadowBlur = 0;
+    // the house halo: a solid 2 px of the backdrop round every glyph, so a label over a lit disc reads at its role's
+    // contrast against the backdrop (the dim second line 7.0:1 at night, 5.8:1 by day), not against the disc
+    ctx.strokeStyle = C.backdrop.css; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.font = font1; ctx.strokeText(m.name, x, y); ctx.fillStyle = C.ink.css; ctx.fillText(m.name, x, y);
+    if (second) { ctx.font = font2; ctx.strokeText(second, x, y + 16 * k); ctx.fillStyle = C.dim.css; ctx.fillText(second, x, y + 16 * k); }
+    ctx.lineWidth = 1;
     m.labelBox = box; m.memberNames = m.memberNames || null;
     const orig = marks.find((o) => o.key === m.key); if (orig) { orig.labelBox = box; orig.members = m.members; orig.memberNames = m.memberNames; }
   }
@@ -1366,7 +1411,7 @@ const docs = makeDrawer(() => {
   <table><tr><th>Source</th><th>Gives</th><th>Asked</th><th>Last heard</th></tr>
   ${lines.map((l) => `<tr><td>${esc(l.credit.text)}</td><td>${esc(l.name)}</td><td>${l.kind === 'polled' ? `by the site’s job, at most every ${Math.round(l.cadence / 60)} min` : 'by your browser'}</td><td>${esc(heard[l.id]?.words || '—')}</td></tr>`).join('')}
   <tr><td>Yale Bright Star Catalogue (5th ed.)</td><td>the stars</td><td>kept on this site</td><td>—</td></tr>
-  <tr><td>Natural Earth via world-atlas</td><td>coastlines</td><td>kept on this site</td><td>${esc(state.coast || '—')}</td></tr></table>
+  <tr><td>Natural Earth via world-atlas</td><td>coastlines at 1:110m, 1:50m and 1:10m</td><td>kept on this site; each read only when the view first needs it</td><td>${esc(state.coast || '—')}</td></tr></table>
   <h3 id="docs-method">Method and limits</h3>
   <p><b>One frame.</b> Centred on the Sun, the ecliptic and equinox of J2000, in kilometres, kept in double precision and taken from the camera before drawing, so nothing jitters at Voyager’s distance. The zoom is logarithmic; the coordinates are linear.</p>
   <p><b>Positions.</b> JPL Horizons tables, hourly, asked once an hour by this site’s job for every visitor and interpolated here. Nothing is extrapolated: a body outside its table is not drawn, and the list says so.</p>
@@ -1418,7 +1463,7 @@ async function start() {
   resize();
   layout();
   loadOpenBridge();
-  loadCoast(110).then(paint);
+  loadCoast(110);
   loadStars();
   await loadAll();
   const now = Date.now() / 1000;

@@ -91,4 +91,5 @@ Each page's own tests run beside its code: for the internet weather,
 `internet-weather/`, `node --test tests/`; for the DSN page,
 `node --test dsn/tests/`; for the weather above the weather,
 `python -m unittest discover -s weather-above/job/tests` and, in
-`weather-above/`, `npm test`.
+`weather-above/`, `npm test`; for the solar system, `node --test solar-system/tests/`
+(it needs Edge).

@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The solar system</title>
 <meta name="description" content="One continuous zoom from above the Earth out past Voyager 1: every body at its real position now, at true size, and the Deep Space Network's live links drawn at the speed of light.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://moonlockwood.github.io/pages/solar-system/">
+<meta property="og:title" content="The solar system">
+<meta property="og:description" content="One continuous zoom from above the Earth out past Voyager 1: every body at its real position now, at true size, and the Deep Space Network's live links drawn at the speed of light.">
+<meta property="og:image" content="https://moonlockwood.github.io/pages/solar-system/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Earth at midday over Madrid, lit amber with its night side near-dark, coastlines drawn in fine lines and the Deep Space Network's links leaving it.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../vendor/noto-sans@2.015/NotoSans-var.woff2" as="font" type="font/woff2" crossorigin>
 <!-- OpenBridge palettes and size tokens, pinned to 1.0.1 (Apache-2.0), then the house -->
@@ -12,12 +20,11 @@
 <link rel="stylesheet" href="../house/house.css">
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.dataset.obcTheme = new URLSearchParams(location.search).get('palette') || localStorage.getItem('h-palette') || 'night';</script>
-<!-- three.js r170 and topojson-client 3.1.0, pinned -->
+<!-- three.js r170, pinned; topojson-client 3.1.0 is read by the coast's worker -->
 <script type="importmap">
 {
   "imports": {
-    "three": "../vendor/three@0.170.0/three.module.js",
-    "topojson-client": "../vendor/topojson-client@3.1.0/topojson-client.js"
+    "three": "../vendor/three@0.170.0/three.module.js"
   }
 }
 </script>
