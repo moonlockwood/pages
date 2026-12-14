@@ -173,7 +173,10 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 1e13);
 camera.up.set(0, 0, 1);
 
-// A lit body: day side in the body colour, night side never below the faint colour, a soft terminator and a darkened limb.
+// A lit body, a sphere at any phase: the day side falls off from the body colour as the light grazes it, a soft
+// terminator, and a limb that darkens towards the edge; the night side is the faint colour at the limb and a little
+// above it towards the centre, so a body seen wholly by night (the Earth over Madrid at midnight) is still a ball.
+// Every colour is a mix of the faint colour and the body colour, so nothing is ever drawn below faint (§4.3.2).
 const bodyVertex = `#include <common>
 #include <logdepthbuf_pars_vertex>
 varying vec3 vN; varying vec3 vW;
@@ -190,9 +193,15 @@ varying vec3 vN; varying vec3 vW;
 void main() {
   #include <logdepthbuf_fragment>
   vec3 n = normalize(vN); vec3 v = normalize(-vW);
-  float lit = uSelf > 0.5 ? 1.0 : smoothstep(-0.12, 0.22, dot(n, normalize(uSun - vW)));
-  float limb = 0.72 + 0.28 * clamp(dot(n, v), 0.0, 1.0);
-  gl_FragColor = vec4(mix(uNight, uDay, lit) * limb, 1.0);
+  float mu = clamp(dot(n, v), 0.0, 1.0);
+  float limb = 0.55 + 0.45 * pow(mu, 0.5);
+  if (uSelf > 0.5) { gl_FragColor = vec4(uDay * (0.72 + 0.28 * mu), 1.0); } // the Sun: its own light, a darkened limb
+  else {
+    float d = dot(n, normalize(uSun - vW));
+    float lit = smoothstep(-0.1, 0.2, d) * (0.55 + 0.45 * clamp(d, 0.0, 1.0));
+    float night = 0.2 * mu * mu;
+    gl_FragColor = vec4(mix(uNight, uDay, max(night, lit * limb)), 1.0);
+  }
   #include <colorspace_fragment>
 }`;
 const bodyMaterial = (self) => new THREE.ShaderMaterial({
