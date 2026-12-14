@@ -386,8 +386,16 @@ function drawComplex(cx, W, H, slot, x0 = 0) {
     });
     const more = dish.targets.length - 1;
     const down = active.find((sg) => sg.dir === 'down'), up = active.find((sg) => sg.dir === 'up');
-    const second = active.length ? [down ? `↓ ${down.rate ? sky.rate(down.rate) : 'carrier'}` : '', up ? '↑' : ''].filter(Boolean).join('  ') : 'no signal';
-    asks.push({ dish, t, more, second, sx, sy, ex, ey, ux, uy, talking: active.length > 0 });
+    // the second line as runs: a rate's value in ink, its unit dim after a thin space (§2.4.2); words and arrows dim
+    const runs = [];
+    if (!active.length) runs.push(['no signal', 'dim']);
+    if (down) {
+      const r = down.rate ? sky.rate(down.rate).split(' ') : null;
+      runs.push(['↓ ', 'dim'], ...(r ? [[r[0], ''], [`\u2009${r[1]}`, 'dim']] : [['carrier', 'dim']]));
+    }
+    if (up) runs.push([down ? ' ↑' : '↑', 'dim']);
+    const second = runs.map(([t]) => t).join('');
+    asks.push({ dish, t, more, second, runs, sx, sy, ex, ey, ux, uy, talking: active.length > 0 });
   }
 
   /** Each craft's two lines at its beam's end, by priority: talking first, then the rest; a label with no room is left out. */
@@ -418,7 +426,7 @@ function drawComplex(cx, W, H, slot, x0 = 0) {
       if (!spot) continue; // no room: the rollover and the inspector carry it
       placed.push(spot);
       const inner = `<text x="${num(spot.x)}" y="${num(spot.y + 0.8 * lh)}" font-size="${fs}"><tspan class="name">${esc(name)}</tspan>${a.more ? `<tspan class="dim"> +${a.more}</tspan>` : ''}</text>`
-        + `<text x="${num(spot.x)}" y="${num(spot.y + 1.8 * lh)}" font-size="${fs}" class="dim">${esc(a.second)}</text>`;
+        + `<text x="${num(spot.x)}" y="${num(spot.y + 1.8 * lh)}" font-size="${fs}" style="white-space:pre">${a.runs.map(([t, c]) => `<tspan${c ? ` class="${c}"` : ''}>${esc(t)}</tspan>`).join('')}</text>`;
       const key = `${a.dish.name}|${a.t.id}`;
       const html = (cls) => `<g class="label${a.talking ? '' : ' quiet'}${cls}" data-dish="${esc(a.dish.name)}" data-craft="${esc(a.t.id)}">${inner}</g>`;
       now.set(key, html);
@@ -858,7 +866,8 @@ function distanceStrip(seconds, name) {
 // ------------------------------------------------------------------ the caption, freshness and banner
 const cap = makeCaption($('stageWrap'));
 let visibleComplex = null;
-function setCaption() { cap.set(captionText()); }
+// a sentence may carry its age as {ago}: the house caption ticks it in place and crossfades only when the words change
+function setCaption() { const [text, ago = ''] = [].concat(captionText()); cap.set(text, ago); }
 function captionText() {
   const dsn = state.data.dsn;
   if (!dsn) return state.failed.dsn ? 'DSN Now has not been heard, so no dish is drawn turned.' : 'Listening for the Deep Space Network…';
@@ -885,7 +894,7 @@ function captionText() {
   }
   const dishes = all.flatMap((c) => c.dishes);
   const n = dishes.filter((d) => d.status === 'talking').length;
-  if (f.state === 'stale') return `As last heard, ${age(f.age)}: ${n} of ${dishes.length} dishes were talking.`;
+  if (f.state === 'stale') return [`As last heard, {ago}: ${n} of ${dishes.length} dishes were talking.`, age(f.age)];
   return `Three complexes a third of the world apart: ${n} of ${dishes.length} dishes talking.`;
 }
 function renderFreshness() {
