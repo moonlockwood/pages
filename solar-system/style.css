@@ -19,7 +19,9 @@
 #stage { position: absolute; inset: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 #stage:focus-visible { outline-offset: -2px; }
 #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#stage canvas.overlay { pointer-events: none; }
+#stage canvas.overlay, #stage canvas.ghost { pointer-events: none; }
+#stage canvas.ghost { opacity: 0; }
+#stage canvas.ghost.fade { transition: opacity 240ms var(--e-both); } /* reduced motion's crossfade between two views (§5.6) */
 
 /* the scale: a bare mark on the stage's bottom-left, above the freshness line */
 .scale {
@@ -59,6 +61,15 @@
 .bodies .lt { color: var(--h-dim); white-space: nowrap; }
 .bodies .absent { cursor: default; color: var(--h-dim); }
 .bodies .absent .name { text-decoration: line-through; text-decoration-color: var(--h-off); }
+.bodies .absent .lt.h-absent { padding: 0 var(--s-1); }
+.bodies .absent.none { min-height: var(--s-12); align-items: center; }
+.bodies .absent.none .name { text-decoration: none; }
+
+/* the inspector's content crossfades when the held body changes (§5.3) */
+.i-ghost { position: absolute; pointer-events: none; animation: i-out calc(var(--d-swap) * 0.7) var(--e-in) forwards; }
+#inspectorBody.i-in { animation: i-in var(--d-swap) var(--e-out); }
+@keyframes i-out { to { opacity: 0; } }
+@keyframes i-in { from { opacity: 0; } }
 
 .i-title { font: 600 var(--t-title)/var(--l-title) var(--f-sans); margin: 0; }
 .i-hero { font: 600 var(--t-hero)/var(--l-hero) var(--f-sans); margin: var(--s-3) 0 0; }
@@ -97,6 +108,8 @@
     padding: 0 var(--s-4) var(--s-4); overflow: visible; transition: none;
   }
   .sheet { overflow-y: auto; overscroll-behavior: contain; }
+  .inspector { position: relative; }
+  .i-title { touch-action: pan-y; }
   .inspector { display: none; }
   .app.inspector-open .inspector { display: block; border-bottom: var(--h-hairline) solid var(--h-divider); margin-bottom: var(--s-4); }
   .bodies .row, .bodies .absent { min-height: var(--s-12); align-items: center; }

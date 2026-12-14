@@ -100,12 +100,17 @@ export function positionAt(states, t) {
 }
 
 // ------------------------------------------------------------ words
-export function lightTime(seconds) {
+/**
+ * A light-time in words. With pad, the leading number is padded with figure spaces (U+2007, the width of a
+ * tabular digit), so a value that ticks in place never changes width: " 9 min 35 s" then "10 min 00 s".
+ */
+export function lightTime(seconds, pad = false) {
   if (seconds == null || !isFinite(seconds)) return '—';
-  if (seconds < 1) return `${(seconds * 1000).toFixed(seconds < 0.1 ? 1 : 0)} ms`;
+  const p = (n, w) => (pad ? String(n).padStart(w, ' ') : String(n));
+  if (seconds < 1) return seconds < 0.1 ? `${(seconds * 1000).toFixed(1)} ms` : `${pad ? ' ' : ''}${(seconds * 1000).toFixed(0)} ms`;
   if (seconds < 60) return `${seconds.toFixed(seconds < 10 ? 2 : 1)} s`;
-  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ${String(Math.floor(seconds % 60)).padStart(2, '0')} s`;
-  return `${Math.floor(seconds / 3600)} h ${String(Math.floor((seconds % 3600) / 60)).padStart(2, '0')} min`;
+  if (seconds < 3600) return `${p(Math.floor(seconds / 60), 2)} min ${String(Math.floor(seconds % 60)).padStart(2, '0')} s`;
+  return `${p(Math.floor(seconds / 3600), 2)} h ${String(Math.floor((seconds % 3600) / 60)).padStart(2, '0')} min`;
 }
 
 export function distance(km) {

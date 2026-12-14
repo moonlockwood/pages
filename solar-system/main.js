@@ -36,7 +36,7 @@ const RINGS = [[1, '1 light-second'], [60, '1 light-minute'], [600, '10 light-mi
 const TOUR = ['399', '301', '-92', '499', '599', '-31', '399'];
 
 const $ = (id) => document.getElementById(id);
-const state = { data: {}, failed: {}, sel: null, centre: '399', bodies: new Map(), links: [], marks: [], hover: null, focus: -1, labels: new Map(), safe: { x: 0, y: 0 } };
+const state = { data: {}, failed: {}, sel: null, centre: '399', bodies: new Map(), links: [], marks: [], hover: null, focus: -1, labels: new Map(), rings: new Map(), safe: { x: 0, y: 0 } };
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wall = (() => { const q = new URLSearchParams(location.search).get('wall'); return q === '1' ? true : q === '0' ? false : null; })();
 const isWall = () => (wall ?? innerWidth >= 2560);
@@ -155,6 +155,7 @@ function token(name) {
 let C = {};
 function readTokens() {
   for (const n of ['ink', 'dim', 'faint', 'off', 'live', 'backdrop', 'section', 'caution']) C[n] = token(`--h-${n}`);
+  C.global = token('--container-global-color');
 }
 
 // ------------------------------------------------------------------ the stage
@@ -173,10 +174,11 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 1e13);
 camera.up.set(0, 0, 1);
 
-// A lit body, a sphere at any phase: the day side falls off from the body colour as the light grazes it, a soft
-// terminator, and a limb that darkens towards the edge; the night side is the faint colour at the limb and a little
-// above it towards the centre, so a body seen wholly by night (the Earth over Madrid at midnight) is still a ball.
-// Every colour is a mix of the faint colour and the body colour, so nothing is ever drawn below faint (§4.3.2).
+// A lit body, a sphere at any phase (§4.3.2). The night side is near-dark: the backdrop and one step, so the disc
+// is never a hole, and the limb, a hairline in the faint colour, carries its shape (with the Earth's coastlines).
+// The day side is the body colour, darkening towards the limb, and falls to the night side through a soft
+// terminator. The light is one smooth function of the Sun's angle, with no crease where two curves meet: a crease
+// is seen as a seam (a Mach band). Colours mix in sRGB, as the eye reads lightness, not in linear light.
 const bodyVertex = `#include <common>
 #include <logdepthbuf_pars_vertex>
 varying vec3 vN; varying vec3 vW;
@@ -188,26 +190,39 @@ void main() {
 }`;
 const bodyFragment = `#include <common>
 #include <logdepthbuf_pars_fragment>
-uniform vec3 uDay; uniform vec3 uNight; uniform vec3 uSun; uniform float uSelf;
+uniform vec3 uDay; uniform vec3 uNight; uniform vec3 uLimb; uniform vec3 uSun; uniform float uSelf;
 varying vec3 vN; varying vec3 vW;
+vec3 toSrgb(vec3 c) { return pow(c, vec3(1.0 / 2.2)); }
+vec3 toLinear(vec3 c) { return pow(c, vec3(2.2)); }
 void main() {
   #include <logdepthbuf_fragment>
   vec3 n = normalize(vN); vec3 v = normalize(-vW);
   float mu = clamp(dot(n, v), 0.0, 1.0);
-  float limb = 0.55 + 0.45 * pow(mu, 0.5);
-  if (uSelf > 0.5) { gl_FragColor = vec4(uDay * (0.72 + 0.28 * mu), 1.0); } // the Sun: its own light, a darkened limb
+  vec3 c;
+  if (uSelf > 0.5) c = toSrgb(uDay) * (0.72 + 0.28 * mu); // the Sun: its own light, a darkened limb
   else {
     float d = dot(n, normalize(uSun - vW));
-    float lit = smoothstep(-0.1, 0.2, d) * (0.55 + 0.45 * clamp(d, 0.0, 1.0));
-    float night = 0.2 * mu * mu;
-    gl_FragColor = vec4(mix(uNight, uDay, max(night, lit * limb)), 1.0);
+    float lit = smoothstep(-0.12, 0.55, d);           // the terminator, soft, and the light grazing towards it
+    float limb = 0.62 + 0.38 * sqrt(mu);               // limb darkening on the day side
+    c = mix(toSrgb(uNight), toSrgb(uDay), lit * limb);
+    float px = fwidth(mu);                             // the limb: a hairline about 1.5 px wide, at any size
+    float rim = 1.0 - smoothstep(px, 2.5 * px, mu);
+    c = mix(c, toSrgb(uLimb), rim);
   }
+  gl_FragColor = vec4(toLinear(c), 1.0);
   #include <colorspace_fragment>
 }`;
 const bodyMaterial = (self) => new THREE.ShaderMaterial({
   vertexShader: bodyVertex, fragmentShader: bodyFragment,
-  uniforms: { uDay: { value: new THREE.Color() }, uNight: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uSelf: { value: self ? 1 : 0 } },
+  uniforms: { uDay: { value: new THREE.Color() }, uNight: { value: new THREE.Color() }, uLimb: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uSelf: { value: self ? 1 : 0 } },
 });
+/** The night side: the backdrop and one step towards the ink, a tenth of the way in sRGB. */
+const nightColour = () => new THREE.Color().setRGB(...[0, 1, 2].map((i) => {
+  const b = C.backdrop.color.clone().convertLinearToSRGB().toArray()[i], k = C.ink.color.clone().convertLinearToSRGB().toArray()[i];
+  return b + (k - b) * 0.12;
+}), THREE.SRGBColorSpace);
+/** On a light palette the page is paper: the lit side is the lightest container colour and the night side is the shade. */
+const lightPalette = () => C.backdrop.color.getHSL({}).l > 0.5;
 const meshes = new Map();
 const sphere = new THREE.SphereGeometry(1, 96, 48).rotateX(Math.PI / 2);
 const earth = new THREE.Group();
@@ -253,16 +268,16 @@ function meshFor(body) {
 }
 function paintMesh(mesh) {
   const u = mesh.material.uniforms;
-  if (mesh.userData.kind === 'sun') { u.uDay.value.copy(C.ink.color); u.uNight.value.copy(C.ink.color); }
-  else { u.uDay.value.copy(C.ink.color); u.uNight.value.copy(C.faint.color); }
+  u.uDay.value.copy(mesh.userData.kind !== 'sun' && lightPalette() ? C.global.color : C.ink.color);
+  u.uNight.value.copy(nightColour());
+  u.uLimb.value.copy(C.faint.color);
 }
 function paint() {
   renderer.setClearColor(C.backdrop.color);
-  earthBall.material.uniforms.uDay.value.copy(C.ink.color);
-  earthBall.material.uniforms.uNight.value.copy(C.faint.color);
+  paintMesh(earthBall);
   ringMaterial.uniforms.uDay.value.copy(C.dim.color);
   for (const mesh of meshes.values()) paintMesh(mesh);
-  if (coast) coast.material.color.copy(C.backdrop.color);
+  if (coast) coast.material.color.copy(C.faint.color);
 }
 
 // coastlines: Natural Earth 110 m, and 50 m once the globe is over 300 px across (§7.6.2)
@@ -282,7 +297,7 @@ async function loadCoast(detail) {
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-    const next = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: C.backdrop.color, transparent: true, opacity: 0.7 }));
+    const next = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: C.faint.color }));
     if (coast) { earth.remove(coast); coast.geometry.dispose(); }
     coast = next;
     earth.add(coast);
@@ -296,7 +311,7 @@ let stars = [];
 async function loadStars() {
   try {
     const file = await (await fetch(STARS)).json();
-    stars = file.stars.map(([ra, dec, v]) => ({ dir: sky.radec(ra, dec), size: v < 1.5 ? 2.5 : v < 3.5 ? 1.6 : 1 }));
+    stars = file.stars.map(([ra, dec, v]) => ({ ra, dec, v, dir: sky.radec(ra, dec), size: v < 1.5 ? 2.5 : v < 3.5 ? 1.6 : 1 }));
   } catch { stars = []; }
 }
 
@@ -334,14 +349,35 @@ function arrival(id) {
   for (const o of state.bodies.values()) if (o.id !== id && (o.kind !== 'craft' || o.radius)) near = Math.min(near, sky.length(sky.sub(o.pos, b.pos)));
   return Math.min(MAX_DISTANCE, Math.max(2000, (near * 1.25 * k) / (shortSide() / 2)));
 }
+/**
+ * Go to a target. A flight on the van Wijk path; with reduced motion, a 240 ms crossfade between the two views
+ * instead (§5.6): the view as it is now is kept as a picture over the stage and fades while the camera is already there.
+ */
+const ghost = document.createElement('canvas');
+ghost.className = 'ghost';
+stage.appendChild(ghost);
+function goTo(target, km) {
+  if (!reduced()) { cam.flyTo(target, km); return; }
+  ghost.width = renderer.domElement.width; ghost.height = renderer.domElement.height;
+  const g = ghost.getContext('2d');
+  renderer.render(scene, camera);
+  g.drawImage(renderer.domElement, 0, 0, ghost.width, ghost.height);
+  g.drawImage(overlay, 0, 0, ghost.width, ghost.height);
+  ghost.classList.remove('fade'); ghost.style.opacity = '1';
+  void ghost.offsetWidth;
+  ghost.classList.add('fade'); ghost.style.opacity = '0';
+  cam.interrupt();
+  cam.target = target;
+  cam.state.logD = cam.goal.logD = Math.log10(km);
+}
 function select(id, { fly = true } = {}) {
   if (!state.bodies.get(id)) return;
   state.sel = id;
   if (fly && id !== state.centre) {
     state.centre = id;
-    cam.flyTo(() => state.bodies.get(id)?.pos || [0, 0, 0], arrival(id), { reduced: reduced() });
+    goTo(() => state.bodies.get(id)?.pos || [0, 0, 0], arrival(id));
     state.flightFrom = state.lastCentre || '399'; state.lastCentre = id;
-  } else if (fly) cam.flyTo(() => state.bodies.get(id)?.pos || [0, 0, 0], arrival(id), { reduced: reduced() });
+  } else if (fly) goTo(() => state.bodies.get(id)?.pos || [0, 0, 0], arrival(id));
   writeHash();
   renderInspector(true);
   announce(`${state.bodies.get(id).name} selected.`);
@@ -358,7 +394,7 @@ const homeDistance = () => (2 * RADII[399] * ((stage.clientHeight || 1) / 2 / ta
 function home() {
   state.sel = null;
   state.centre = '399';
-  cam.flyTo(() => state.bodies.get('399')?.pos || [0, 0, 0], homeDistance(), { reduced: reduced() });
+  goTo(() => state.bodies.get('399')?.pos || [0, 0, 0], homeDistance());
   writeHash(); renderInspector(true); layout();
 }
 
@@ -382,6 +418,7 @@ function frame(tNow) {
   state.safe.x += (want.x - state.safe.x) * (1 - 2 ** (-dt / 100));
   state.safe.y += (want.y - state.safe.y) * (1 - 2 ** (-dt / 100));
 
+  glideStep(tNow);
   const focus = cam.step(dt, tNow) || earthPos || [0, 0, 0];
   const d = cam.distance();
   const camPos = sky.add(focus, sky.scale(cam.direction(), d));
@@ -470,6 +507,26 @@ function polyline(points, closed = false) {
   ctx.stroke();
 }
 const pxPerKm = (depth) => view.fpx / depth;
+/** A curve on the stage as a mark: its points on screen for the pointer, anchored where it is rightmost on the stage. */
+function curveMark(kind, key, path, info) {
+  const pts = path.map(project);
+  let best = null;
+  for (const p of pts) if (p && p.x > 0 && p.y > 40 && p.x < view.W - 40 && p.y < view.H - 60 && (!best || p.x > best.x)) best = p;
+  return { kind, key, path, pts, x: best?.x ?? NaN, y: best?.y ?? NaN, r: 0, prio: 99, info };
+}
+/** The distance from (x, y) to a curve's points on screen, and the nearest point. */
+function nearCurve(pts, x, y) {
+  let d = Infinity, at = null;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    if (!a || !b) continue;
+    const vx = b.x - a.x, vy = b.y - a.y, L2 = vx * vx + vy * vy || 1;
+    const t = Math.max(0, Math.min(1, ((x - a.x) * vx + (y - a.y) * vy) / L2));
+    const px = a.x + vx * t, py = a.y + vy * t, e = Math.hypot(px - x, py - y);
+    if (e < d) { d = e; at = { x: px, y: py }; }
+  }
+  return { d, at };
+}
 const smooth = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // ------------------------------------------------------------------ the overlay
@@ -501,6 +558,7 @@ function drawOverlay(now, tNow, dt) {
     if (s.x < 0 || s.y < 0 || s.x > W || s.y > H || discs.some((d) => Math.hypot(s.x - d.x, s.y - d.y) < d.r)) continue;
     ctx.globalAlpha = starAlpha;
     ctx.fillRect(s.x - star.size / 2, s.y - star.size / 2, star.size, star.size);
+    marks.push({ kind: 'star', key: `star:${star.ra}:${star.dec}`, x: s.x, y: s.y, r: 0, prio: 99, v: star.v, info: starInfo(star) });
   }
   ctx.globalAlpha = 1;
 
@@ -517,6 +575,7 @@ function drawOverlay(now, tNow, dt) {
     if (a < 0.02) continue;
     ctx.globalAlpha = a;
     polyline(orbit.points, true);
+    marks.push({ ...curveMark('orbit', `orbit:${id}`, orbit.points, orbitInfo(id, orbit, sky.GM_SUN)), id });
   }
   const moonSt = earthPos && statesOf('301') && sky.stateAt(statesOf('301'), now), earthSt = earthPos && sky.stateAt(statesOf('399'), now);
   if (moonSt && earthSt) {
@@ -524,7 +583,11 @@ function drawOverlay(now, tNow, dt) {
     const orbit = ellipseCache('301', relSt, sky.GM_EARTH_MOON);
     if (orbit) {
       const a = sizeAlpha(orbit.a * pxPerKm(view.d)) * 0.8;
-      if (a > 0.02) { ctx.globalAlpha = a; polyline(orbit.points.map((p) => sky.add(p, earthPos)), true); }
+      if (a > 0.02) {
+        const path = orbit.points.map((p) => sky.add(p, earthPos));
+        ctx.globalAlpha = a; polyline(path, true);
+        marks.push({ ...curveMark('orbit', 'orbit:301', path, orbitInfo('301', orbit, sky.GM_EARTH_MOON)), id: '301' });
+      }
     }
   }
   if (earthPos) {
@@ -542,7 +605,7 @@ function drawOverlay(now, tNow, dt) {
         // its name, once, where the ring is rightmost on the stage
         let best = null;
         for (const p of pts) { const s = project(p); if (s && s.x < W - 120 && s.y > 40 && s.y < H - 60 && (!best || s.x > best.x)) best = s; }
-        if (best) marks.push({ kind: 'ring', key: `ring:${seconds}`, x: best.x, y: best.y, r: 0, name, value: '', prio: 9, alpha: a, info: { title: name, note: `Everything on this ring is ${name.replace('1 ', 'one ')} of light from the Earth's centre: a signal sent from here reaches it that long after it leaves. Drawn in the ecliptic plane.` } });
+        marks.push({ ...curveMark('ring', `ring:${seconds}`, pts, null), order: R, nameAt: best, name: best ? name : '', x: best?.x ?? NaN, y: best?.y ?? NaN, value: '', prio: 9, alpha: a, info: { title: name, note: `Everything on this ring is ${name.replace('1 ', 'one ')} of light from the Earth's centre: a signal sent from here reaches it that long after it leaves. Drawn in the ecliptic plane.` } });
       }
     }
   }
@@ -648,7 +711,7 @@ function drawOverlay(now, tNow, dt) {
     const lt = earthPos && body.id !== '399' ? sky.length(sky.sub(body.pos, earthPos)) / sky.C : null;
     const live = state.links.some((l) => l.id === body.id);
     const prio = body.id === state.sel ? 0 : body.kind === 'planet' || body.kind === 'sun' ? (body.id === '399' ? 2.5 : 3) : body.kind === 'moon' ? 4 : live ? 2.8 : 5;
-    const lx = r > 24 ? Math.min(s.x + r * 0.72, W - 8) : s.x, ly = r > 24 ? Math.max(s.y - r * 0.72, 16) : s.y;
+    const lx = r > 24 ? Math.min(s.x + (r + 10) * 0.9, W - 8) : s.x, ly = r > 24 ? Math.max(s.y - (r + 10) * 0.44 - 8, 16) : s.y; // clear of the disc and its ring
     marks.push({ kind: 'body', key: body.id, id: body.id, x: lx, y: ly, hx: s.x, hy: s.y, r: r > 24 ? 0 : Math.max(5, r), hr: Math.max(r, 5), name: body.name, value: lt == null ? (body.id === '399' ? 'home' : '') : sky.lightTime(lt), prio, info: bodyInfo(body, lt) });
   }
 
@@ -677,20 +740,35 @@ function drawOverlay(now, tNow, dt) {
     }
   }
 
-  // the hover and selection forms (§8.2, §8.3)
+  // the hover and selection forms (§8.2, §8.3): a ring gains its outline over --d-touch and loses it over --d-quick,
+  // so the eye sees the new one first; a link, an orbit or a light-time ring held by the pointer or the keys is drawn in ink
   const hov = state.hover && marks.find((m) => m.key === state.hover);
+  const on = (m) => m.key === state.sel || m.key === state.hover || state.focusKey === m.key;
+  const quick = reduced() ? 0 : 1;
   for (const m of marks) {
     if (m.kind !== 'body') continue;
-    if (m.key === state.sel || m.key === state.hover || (state.focus >= 0 && state.focusKey === m.key)) {
-      ctx.strokeStyle = C.ink.css; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(m.hx, m.hy, Math.max(m.hr + 4, 9), 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1;
-    }
+    const was = state.rings.get(m.key) || 0;
+    const a = on(m) ? (quick ? Math.min(1, was + dt / 90) : 1) : (quick ? Math.max(0, was - dt / 160) : 0);
+    if (a > 0) state.rings.set(m.key, a); else state.rings.delete(m.key);
+    if (a <= 0) continue;
+    ctx.globalAlpha = a; ctx.strokeStyle = C.ink.css; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(m.hx, m.hy, Math.max(m.hr + 4, 9), 0, 2 * Math.PI); ctx.stroke(); ctx.lineWidth = 1; ctx.globalAlpha = 1;
   }
-  if (hov?.kind === 'link') { ctx.strokeStyle = C.ink.css; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(hov.seg[0].x, hov.seg[0].y); ctx.lineTo(hov.seg[1].x, hov.seg[1].y); ctx.stroke(); ctx.lineWidth = 1; }
+  for (const key of state.rings.keys()) if (!marks.some((m) => m.key === key)) state.rings.delete(key);
+  for (const m of marks) {
+    if (!on(m) || m.key === state.sel) continue;
+    ctx.strokeStyle = C.ink.css; ctx.lineWidth = 1.5;
+    if (m.kind === 'link') { ctx.beginPath(); ctx.moveTo(m.seg[0].x, m.seg[0].y); ctx.lineTo(m.seg[1].x, m.seg[1].y); ctx.stroke(); }
+    else if (m.kind === 'orbit' || m.kind === 'ring') { if (m.kind === 'ring') ctx.setLineDash([1, 3]); polyline(m.path, true); ctx.setLineDash([]); }
+    else if (m.kind === 'star') { ctx.beginPath(); ctx.arc(m.x, m.y, 6, 0, 2 * Math.PI); ctx.stroke(); }
+    else if (m.kind === 'history') { ctx.beginPath(); ctx.arc(m.x, m.y, 9, 0, 2 * Math.PI); ctx.stroke(); }
+    ctx.lineWidth = 1;
+  }
 
   drawLabels(marks, tNow, dt);
   state.marks = marks;
-  if (hov) rollover.move(anchorOf(hov));
+  if (hov) { if (Number.isFinite(anchorOf(hov).x)) rollover.move(anchorOf(hov)); }
+  else if (state.hover) { state.hover = null; rollover.hide(); } // its mark has left the stage
 
   // the scale bar, at the distance of the centre, and the caption
   const kmPerPx = 1 / pxPerKm(view.d);
@@ -784,7 +862,7 @@ function dsnFreshWords() {
   const f = state.fresh?.dsn;
   return !f || f.st === 'fresh' ? '' : f.st === 'absent' ? 'DSN Now: not heard yet' : `DSN Now ${f.words} · stale`;
 }
-function bodyInfo(body, lt) {
+function bodyInfo(body, lt, pad = false) {
   const earthPos = state.bodies.get('399')?.pos;
   const d = earthPos ? sky.length(sky.sub(body.pos, earthPos)) : null;
   const rows = [];
@@ -796,10 +874,29 @@ function bodyInfo(body, lt) {
   const by = body.by === 'JPL Horizons' ? 'Placed by JPL Horizons.' : `Placed by ${body.by}.`;
   return {
     title: body.name,
-    hero: body.id === '399' ? vu('home', '') : lt != null ? vu(...splitUnit(sky.lightTime(lt))) : '',
+    hero: body.id === '399' ? vu('home', '') : lt != null ? vu(...splitUnit(sky.lightTime(lt, pad))) : '',
     rows,
     note: body.id === '399' ? 'Light-times on this page are measured from the Earth’s centre.' : lt != null ? `${by} Light left it ${sky.lightTime(lt)} ago.` : by,
     fresh: state.fresh?.positions?.st === 'fresh' ? '' : `Horizons ${state.fresh?.positions?.words || ''}`,
+  };
+}
+function orbitInfo(id, orbit, mu) {
+  const name = id === '301' ? 'The Moon' : cleanName(state.data.positions?.bodies?.[id]?.name, id);
+  const period = 2 * Math.PI * Math.sqrt(orbit.a ** 3 / mu) / 86400;
+  return {
+    title: `${name}’s orbit`,
+    hero: period > 1000 ? vu((period / 365.25).toFixed(period > 3652 ? 1 : 2), 'years round') : vu(period.toFixed(period > 100 ? 0 : 1), 'days round'),
+    rows: [['Half its long axis', vu(...splitUnit(sky.distance(orbit.a)))], ['Eccentricity', orbit.e.toFixed(3)]],
+    note: `Its osculating ellipse now, from Horizons’ position and velocity: the path it would follow if only the ${id === '301' ? 'Earth' : 'Sun'} pulled on it.`,
+  };
+}
+function starInfo(star) {
+  const h = star.ra / 15, dec = Math.abs(star.dec);
+  return {
+    title: 'A star',
+    hero: vu(star.v.toFixed(2), 'magnitude'),
+    rows: [['Right ascension', `${Math.floor(h)} h ${String(Math.floor((h % 1) * 60)).padStart(2, '0')} min`], ['Declination', `${star.dec < 0 ? '−' : '+'}${Math.floor(dec)}° ${String(Math.floor((dec % 1) * 60)).padStart(2, '0')}′`]],
+    note: 'From the Yale Bright Star Catalogue, at its true direction. So far away that it holds still however far the camera travels.',
   };
 }
 function linkInfo(link) {
@@ -873,7 +970,7 @@ function renderIndex() {
     ['Spacecraft', [...state.bodies.values()].filter((b) => b.kind === 'craft').sort((a, b) => (fromEarth(a) ?? 1e99) - (fromEarth(b) ?? 1e99))],
   ];
   const absent = Object.entries(state.data.positions?.absent || {}).filter(([id]) => !state.bodies.get(id));
-  const keys = groups.map(([, bs]) => bs.map((b) => b.id).join()).join('|') + absent.map(([id]) => id).join();
+  const keys = groups.map(([, bs]) => bs.map((b) => b.id).join()).join('|') + absent.map(([id]) => id).join() + (state.data.positions ? '' : `none:${Boolean(state.failed.positions)}`);
   const list = $('bodies');
   if (keys !== indexKeys) {
     indexKeys = keys;
@@ -895,14 +992,20 @@ function renderIndex() {
       const code = state.data.dsn?.dishes.flatMap((d) => d.targets).find((t) => String(t.id) === id)?.name;
       const item = el('li', null, 'absent');
       item.title = `Not placed: Horizons has no table (${why.toLowerCase()}), and no active link to place it by.`;
-      item.append(el('span', code ? craftName(code) : id, 'name'), el('span', 'no position', 'lt'));
+      item.append(el('span', code ? craftName(code) : id, 'name'), el('span', 'no position', 'lt h-absent'));
+      list.append(item);
+    }
+    if (!state.data.positions) { // absent (§4.5): hatching where the list would be, and the reason
+      const item = el('li', null, 'absent none');
+      item.append(el('span', 'Positions', 'name'), el('span', state.failed.positions ? 'did not load' : 'not heard yet', 'lt'));
+      item.classList.add('h-absent');
       list.append(item);
     }
   }
   for (const button of list.querySelectorAll('button.row')) {
     const b = state.bodies.get(button.dataset.id);
     const lt = button.querySelector('.lt');
-    const text = !b ? '' : b.id === '399' ? 'home' : sky.lightTime(fromEarth(b) / sky.C);
+    const text = !b ? '' : b.id === '399' ? 'home' : sky.lightTime(fromEarth(b) / sky.C, true);
     if (lt.textContent !== text) lt.textContent = text;
     button.classList.toggle('on', b?.id === state.sel);
     button.setAttribute('aria-pressed', String(b?.id === state.sel));
@@ -915,8 +1018,21 @@ function renderInspector(force) {
   if (!body) { inspectorFor = null; $('inspectorBody').replaceChildren(); return; }
   const earthPos = state.bodies.get('399')?.pos;
   const lt = earthPos && body.id !== '399' ? sky.length(sky.sub(body.pos, earthPos)) / sky.C : null;
-  const info = bodyInfo(body, lt);
+  const info = bodyInfo(body, lt, true);
   if (force || inspectorFor !== body.id) {
+    // another body: the old content fades out over 0.7 x --d-swap while the new fades in over --d-swap (§5.3)
+    if (inspectorFor && inspectorFor !== body.id && !reduced()) {
+      const from = $('inspectorBody'), ghost = from.cloneNode(true);
+      ghost.removeAttribute('id');
+      for (const e of ghost.querySelectorAll('[id]')) e.removeAttribute('id');
+      ghost.className = 'i-ghost';
+      ghost.setAttribute('aria-hidden', 'true');
+      Object.assign(ghost.style, { top: `${from.offsetTop}px`, left: `${from.offsetLeft}px`, width: `${from.offsetWidth}px` });
+      $('inspector').querySelector('.i-ghost')?.remove();
+      $('inspector').append(ghost);
+      ghost.addEventListener('animationend', () => ghost.remove());
+      from.classList.remove('i-in'); void from.offsetWidth; from.classList.add('i-in');
+    }
     inspectorFor = body.id;
     $('inspectorBody').innerHTML = `<h2 class="i-title">${esc(info.title)}</h2>
       <div class="i-hero" id="iHero"></div>
@@ -982,14 +1098,22 @@ function safeOffset() {
   return { x, y: 0 };
 }
 let sheetDrag = null;
-$('grip').addEventListener('pointerdown', (e) => { sheetDrag = { y: e.clientY, px: sheetVisible(), t: performance.now() }; $('grip').setPointerCapture(e.pointerId); });
+$('grip').addEventListener('pointerdown', (e) => { sheetDrag = { x: e.clientX, y: e.clientY, px: sheetVisible(), t: performance.now() }; $('grip').setPointerCapture(e.pointerId); });
 $('grip').addEventListener('pointermove', (e) => {
   if (!sheetDrag) return;
+  if (Math.abs(e.clientX - sheetDrag.x) > Math.abs(e.clientY - sheetDrag.y)) return; // sideways is a swipe, not a drag
   sheetPx = Math.max(96, Math.min(STOPS.full(), sheetDrag.px + (sheetDrag.y - e.clientY)));
   placeSheet();
 });
+/** A sideways swipe on the sheet's header (its grip or the held body's name) steps to the next or previous body (§8.1). */
+const swiped = (x0, y0, e) => { const dx = e.clientX - x0, dy = e.clientY - y0; return Math.abs(dx) > 48 && Math.abs(dx) > 1.5 * Math.abs(dy) ? Math.sign(dx) : 0; };
+let titleSwipe = null;
+$('inspector').addEventListener('pointerdown', (e) => { if (isPhone() && e.target.closest('.i-title')) titleSwipe = { x: e.clientX, y: e.clientY }; });
+addEventListener('pointerup', (e) => { if (titleSwipe) { const d = swiped(titleSwipe.x, titleSwipe.y, e); titleSwipe = null; if (d) cycle(-d); } });
 $('grip').addEventListener('pointerup', (e) => {
   if (!sheetDrag) return;
+  const side = swiped(sheetDrag.x, sheetDrag.y, e);
+  if (side) { sheetPx = sheetDrag.px; sheetDrag = null; cycle(-side); return; }
   const moved = Math.abs(sheetDrag.y - e.clientY);
   sheetDrag = null;
   if (moved < 6) { setSheet(sheetStop === 'peek' ? 'half' : sheetStop === 'half' ? 'full' : 'peek'); return; }
@@ -1003,22 +1127,34 @@ const pointers = new Map();
 let dragged = 0, lastTap = { t: 0, key: null }, lastClick = 0;
 const radPerPx = () => { const b = state.bodies.get(state.centre); const kmPerPx = 1 / pxPerKm(cam.distance()); return Math.min(0.01, kmPerPx / Math.max(b?.radius || 0, cam.distance() * 0.25)); };
 function markAt(x, y) {
-  let best = null, bestD = 22; // a 44 px target round any mark
+  let best = null, bestD = 22, at = null, bestAt = null; // a 44 px target round any mark
   for (const m of state.marks) {
     let d;
     if (m.kind === 'link') {
       const [a, b] = m.seg, vx = b.x - a.x, vy = b.y - a.y, L2 = vx * vx + vy * vy || 1;
       const t = Math.max(0, Math.min(1, ((x - a.x) * vx + (y - a.y) * vy) / L2));
       d = Math.hypot(a.x + vx * t - x, a.y + vy * t - y) + 14; // a link yields to a mark on it
+    } else if (m.kind === 'orbit' || m.kind === 'ring') {
+      const near = nearCurve(m.pts, x, y);
+      d = near.d + 16; // a curve yields to a mark on it
+      if (m.name && m.nameAt && Math.hypot(m.nameAt.x - x, m.nameAt.y - y) < 20) d = Math.min(d, Math.hypot(m.nameAt.x - x, m.nameAt.y - y));
+      if (d < bestD) at = near.at;
+    } else if (m.kind === 'star') {
+      d = Math.hypot(m.x - x, m.y - y) + 12; // a star yields to everything else
     } else if (m.kind === 'body') {
       d = Math.max(0, Math.hypot((m.hx ?? m.x) - x, (m.hy ?? m.y) - y) - (m.hr > 22 ? m.hr - 22 : 0));
       if (m.labelBox && x > m.labelBox[0] && x < m.labelBox[2] && y > m.labelBox[1] && y < m.labelBox[3]) d = 0;
     } else d = Math.hypot(m.x - x, m.y - y);
-    if (d < bestD) { best = m; bestD = d; }
+    if (d < bestD) { best = m; bestD = d; bestAt = at; }
+    at = null;
   }
+  state.hoverAt = bestAt;
   return best;
 }
-const anchorOf = (m, touch) => ({ x: m.hx ?? m.x, y: m.hy ?? m.y, r: m.kind === 'body' ? Math.min(m.hr || 0, 40) : 0, touch });
+const anchorOf = (m, touch) => {
+  const at = (m.kind === 'orbit' || m.kind === 'ring') && m.key === state.hover && state.hoverAt && state.focusKey !== m.key ? state.hoverAt : null;
+  return { x: at?.x ?? m.hx ?? m.x, y: at?.y ?? m.hy ?? m.y, r: m.kind === 'body' ? Math.min(m.hr || 0, 40) : 0, touch };
+};
 function hoverMark(m, touch) {
   state.hover = m?.key || null;
   stage.style.cursor = m ? 'pointer' : 'grab';
@@ -1036,6 +1172,7 @@ stage.addEventListener('pointerdown', (e) => {
   stage.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
   dragged = 0;
+  glide = null;
   cam.hold();
   stopTour();
 });
@@ -1049,11 +1186,13 @@ stage.addEventListener('pointermove', (e) => {
     dragged += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y);
     if (dragged > 4) { rollover.hide(true); stage.style.cursor = 'grabbing'; }
   } else if (pointers.size === 2) {
+    // pinch zooms, its ratio 1:1 to distance; two fingers moving together up or down pitch (§7.3.3)
     const [a, b] = [...pointers.values()];
-    const before = Math.hypot(a.x - b.x, a.y - b.y);
+    const before = Math.hypot(a.x - b.x, a.y - b.y), midBefore = (a.y + b.y) / 2;
     p.x = e.clientX; p.y = e.clientY;
-    const after = Math.hypot(a.x - b.x, a.y - b.y);
+    const after = Math.hypot(a.x - b.x, a.y - b.y), midAfter = (a.y + b.y) / 2;
     if (before > 0 && after > 0) cam.zoomBy(before / after);
+    cam.turn(0, (midAfter - midBefore) * radPerPx() * 0.5);
     dragged += 10;
   }
   p.x = e.clientX; p.y = e.clientY;
@@ -1073,26 +1212,48 @@ const up = (e) => {
     // first tap is hover, second is select; a tap on empty stage releases (§8.4)
     if (m && state.hover === m.key) { hold(m); rollover.hide(true); state.hover = null; }
     else if (m) hoverMark(m, true);
-    else { if (t - lastTap.t < 350 && !lastTap.key) home(); else { release(); hoverMark(null); } }
+    else { if (t - lastTap.t < 350 && !lastTap.key) zoomStep(false); else { release(); hoverMark(null); } }
     lastTap = { t, key: m?.key || null };
     return;
   }
   if (m) hold(m);
-  else if (t - lastClick < 350) home();
+  else if (t - lastClick < 350) zoomStep(e.shiftKey);
   else release();
   lastClick = m ? 0 : t;
 };
 stage.addEventListener('pointerup', up);
 stage.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); cam.release(performance.now(), radPerPx()); });
 stage.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !pointers.size) { state.hover = null; rollover.hide(); } });
-stage.addEventListener('wheel', (e) => { e.preventDefault(); stopTour(); cam.zoomBy(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))); }, { passive: false });
+stage.addEventListener('wheel', (e) => { e.preventDefault(); stopTour(); glide = null; cam.zoomBy(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))); }, { passive: false });
 stage.addEventListener('dblclick', (e) => e.preventDefault());
+/** Double-click or double-tap: one step in (x0.4 of the distance) toward the target, over --d-glide; with Shift, out (§7.3.5). */
+let glide = null;
+function zoomStep(out) {
+  cam.interrupt();
+  const from = cam.state.logD;
+  const to = Math.min(Math.log10(MAX_DISTANCE), Math.max(Math.log10(nearest(state.centre)), from + Math.log10(out ? 2.5 : 0.4)));
+  if (reduced()) { cam.state.logD = cam.goal.logD = to; return; }
+  glide = { from, to, t0: performance.now() };
+}
+function glideStep(now) {
+  if (!glide) return;
+  const t = Math.min(1, (now - glide.t0) / 700), k = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  cam.state.logD = cam.goal.logD = glide.from + (glide.to - glide.from) * k;
+  if (t >= 1) glide = null;
+}
 
 // keys (§8.1, §8.5): the stage is an application region with a roving focus over its marks, nearest the Earth first
 function focusable() {
-  const earthPos = state.bodies.get('399')?.pos;
-  return state.marks.filter((m) => m.kind === 'body' && m.id && m.hx > 0 && m.hy > 0 && m.hx < view.W && m.hy < view.H)
-    .sort((a, b) => (earthPos ? sky.length(sky.sub(state.bodies.get(a.id).pos, earthPos)) - sky.length(sky.sub(state.bodies.get(b.id).pos, earthPos)) : 0));
+  const earthPos = state.bodies.get('399')?.pos || [0, 0, 0];
+  const far = (p) => sky.length(sky.sub(p, earthPos));
+  const order = (m) => m.kind === 'body' ? far(state.bodies.get(m.id).pos) + 1
+    : m.kind === 'link' ? far(m.link.end || m.link.site.pos) + 2
+      : m.kind === 'ring' ? m.order
+        : m.kind === 'orbit' ? far(m.path[0]) * 0.999
+          : m.kind === 'history' ? far(state.bodies.get(m.id)?.pos || [0, 0, 0]) + 3 : Infinity;
+  const inside = (x, y) => x > 0 && y > 0 && x < view.W && y < view.H;
+  return state.marks.filter((m) => (m.kind === 'body' ? m.id && inside(m.hx, m.hy) : ['link', 'ring', 'orbit', 'history'].includes(m.kind) && inside(m.x, m.y)))
+    .sort((a, b) => order(a) - order(b));
 }
 function moveFocus(step) {
   const list = focusable();
@@ -1101,7 +1262,7 @@ function moveFocus(step) {
   const m = list[(i + step + list.length) % list.length];
   state.focusKey = m.key; state.focus = 0;
   hoverMark(m);
-  announce(`${m.name}${m.value ? `, ${m.value}` : ''}`);
+  announce(m.kind === 'body' ? `${m.name}${m.value ? `, ${m.value}` : ''}` : m.info?.title || m.name);
 }
 const held = new Set();
 addEventListener('keydown', (e) => {
@@ -1120,6 +1281,7 @@ addEventListener('keydown', (e) => {
   else if (k === 'Home' || k === '0') home();
   else return;
   stopTour();
+  glide = null;
   e.preventDefault();
 });
 addEventListener('keyup', (e) => held.delete(e.key));
@@ -1214,8 +1376,9 @@ const docs = makeDrawer(() => {
   <p><b>Not shown yet:</b> the Sun’s own images, the solar wind and the satellites near the Earth. No body has a texture; each is a plain lit sphere.</p>
   <h3 id="docs-keys">Keys and gestures</h3>
   <ul><li>Point to learn, click or tap twice to hold, drag to turn, scroll or pinch to zoom.</li>
-  <li><kbd>Tab</kbd> to the stage, then <kbd>[</kbd> and <kbd>]</kbd> step through the marks nearest first, <kbd>Enter</kbd> holds one, <kbd>Esc</kbd> lets go.</li>
-  <li>Arrows turn, <kbd>+</kbd> and <kbd>−</kbd> zoom, <kbd>PageUp</kbd> and <kbd>PageDown</kbd> zoom by three. <kbd>Home</kbd> or <kbd>0</kbd> goes home. Double-click empty space to go home.</li>
+  <li><kbd>Tab</kbd> to the stage, then <kbd>[</kbd> and <kbd>]</kbd> step through the marks nearest the Earth first (bodies, links, orbits, light-time rings), <kbd>Enter</kbd> holds one, <kbd>Esc</kbd> lets go.</li>
+  <li>On a phone, swipe the sheet’s top sideways for the next or the previous body.</li>
+  <li>Arrows turn, <kbd>+</kbd> and <kbd>−</kbd> zoom, <kbd>PageUp</kbd> and <kbd>PageDown</kbd> zoom by three. <kbd>Home</kbd> or <kbd>0</kbd> goes home. Double-click or double-tap empty space to come closer; with <kbd>Shift</kbd>, to go out. Two fingers moving up or down tilt the view.</li>
   <li><kbd>c</kbd> puts the caption away; <kbd>?</kbd> opens this. Add <kbd>?wall=1</kbd> to the address for a slow tour.</li></ul>
   <h3 id="docs-credits">Credits</h3>
   <p class="dim">${$('credits').innerHTML}</p>
