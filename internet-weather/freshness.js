@@ -33,13 +33,21 @@ export function departs(s) {
 
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
-/** The foot's one quiet line: "five layers · all fresh", or which are not. */
+// The house's one word for each state (art direction §1.3.9); a silent layer is stale for longer.
+const STATE_WORD = { waiting: 'not heard yet', stale: 'stale', dead: 'stale' };
+
+/**
+ * The foot's one quiet line: "five layers · all fresh", or which are not, and the rain's
+ * thinning, so the ratio is always on screen while rain falls: "rain 1 in 40 shown".
+ */
 export function summaryText(snapshots) {
   const count = `${WORDS[snapshots.length] ?? snapshots.length} layers`;
   const fresh = snapshots.filter((s) => s.freshness.state === 'fresh').length;
-  if (fresh === snapshots.length) return `${count} · all fresh`;
-  const others = snapshots.filter((s) => s.freshness.state !== 'fresh').map((s) => `${s.name.toLowerCase()} ${s.freshness.state}`);
-  return `${count} · ${fresh} fresh, ${others.join(', ')}`;
+  const rain = snapshots.find((s) => s.id === 'routing' && s.freshness.state === 'fresh')?.thinning;
+  const thinned = rain ? ` · rain ${rain.text}` : '';
+  if (fresh === snapshots.length) return `${count} · all fresh${thinned}`;
+  const others = snapshots.filter((s) => s.freshness.state !== 'fresh').map((s) => `${s.name.toLowerCase()} ${STATE_WORD[s.freshness.state] ?? s.freshness.state}`);
+  return `${count} · ${fresh} fresh, ${others.join(', ')}${thinned}`;
 }
 
 export function renderFreshness(list, snapshots) {

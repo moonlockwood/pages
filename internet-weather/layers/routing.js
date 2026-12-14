@@ -69,17 +69,27 @@ export function start({ layer, ground, sound }) {
     if (ground) {
       const { createMarks } = await import('../marks.js');
       const { createLabels } = await import('../labels.js');
-      rain = createMarks(ground, { life: 1.2, fall: 6, size: 6, opacity: 0.2 });
+      rain = createMarks(ground, { life: 1.4, fall: 8, size: 8, opacity: 0.32 }); // fine and low in contrast, but seen at rest
       labels = createLabels(ground);
     }
   }
 
+  // Where the job has not yet read the registries' table (its file says it failed, with no earlier
+  // table to keep), the site's own copy, as the registries published it on its date, places the
+  // rain, and the note says so. Registered countries change slowly; the date is stated.
+  const OWN_COPY = './job/samples/countries.json';
+  let tableNote = null;
   async function readCountries() {
     try {
-      const file = await readJobFile('countries.json');
+      let file = await readJobFile('countries.json');
+      if (!file.asn) {
+        const own = await (await fetch(OWN_COPY)).json();
+        tableNote = `registered countries from the site's copy of ${own.refersTo.slice(0, 10)}, until the job reads them`;
+        file = own;
+      } else tableNote = null;
       placeOf = (await import('../countries.js')).registeredCountry(file.asn);
     } catch (error) {
-      layer.setNote(`registered countries could not be read (${error.message})`);
+      tableNote = `registered countries could not be read (${error.message}), so no rain can be placed`;
     }
   }
 
@@ -155,7 +165,7 @@ export function start({ layer, ground, sound }) {
     const known = s.deviation.direction !== 'unknown' && s.deviation.ratio != null;
     const factor = known ? Math.max(0.25, Math.min(4, s.deviation.ratio)) : 1;
     perMessage = (DROPS_PER_SECOND * factor) / Math.max(1, s.value.current ?? 0);
-    layer.setNote(baselineNote(now));
+    layer.setNote([tableNote, baselineNote(now)].filter(Boolean).join(' · '));
     if (s.freshness.state !== Freshness.FRESH) squalls.clear();
     showSqualls();
   }

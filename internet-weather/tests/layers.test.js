@@ -108,11 +108,12 @@ test('deviation: more, less, usual, and unknown without a ready baseline', () =>
 test('formatAgo reads plainly', () => {
   assert.equal(formatAgo(0), 'just now');
   assert.equal(formatAgo(1 * SECOND), 'just now');
-  assert.equal(formatAgo(12 * SECOND), '12 seconds ago');
-  assert.equal(formatAgo(MINUTE), '1 minute ago');
-  assert.equal(formatAgo(14 * MINUTE + 59 * SECOND), '14 minutes ago');
-  assert.equal(formatAgo(3 * HOUR), '3 hours ago');
+  assert.equal(formatAgo(12 * SECOND), '12 s ago');
+  assert.equal(formatAgo(MINUTE), '1 min ago');
+  assert.equal(formatAgo(14 * MINUTE + 59 * SECOND), '14 min ago');
+  assert.equal(formatAgo(3 * HOUR), '3 h ago');
   assert.equal(formatAgo(5 * DAY), '5 days ago');
+  assert.equal(formatAgo(HOUR + 50 * MINUTE), '1 h 50 min ago');
   assert.equal(formatAgo(-50), 'just now');
 });
 
@@ -128,7 +129,7 @@ test('freshness: waiting, fresh, stale, dead, and failure is dead at once', () =
   assert.equal(freshnessAt(heard, f, t0 + 45 * SECOND).state, Freshness.STALE);
   const dead = freshnessAt(heard, f, t0 + 14 * MINUTE);
   assert.equal(dead.state, Freshness.DEAD);
-  assert.equal(dead.text, 'last heard 14 minutes ago');
+  assert.equal(dead.text, 'last heard 14 min ago');
   const failed = freshnessAt({ ...heard, failedAt: t0 + SECOND, failReason: 'socket closed' }, f, t0 + 2 * SECOND);
   assert.equal(failed.state, Freshness.DEAD);
   assert.equal(failed.text, 'last heard just now, socket closed');

@@ -212,6 +212,11 @@ export function createGround({ canvas, projector, padding = () => ({ top: 0, rig
     requestAnimationFrame(render);
   }
 
+  // The camera never moves by itself. Where the map is wider than the stage (a phone, where it is
+  // fitted to a height), a hand may pan it sideways; pan is the offset in CSS px from centred.
+  let pan = 0;
+  let panMax = 0;
+
   function fit() {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
@@ -221,17 +226,39 @@ export function createGround({ canvas, projector, padding = () => ({ top: 0, rig
     const pad = padding(width, height);
     const availW = Math.max(1, width - pad.left - pad.right);
     const availH = Math.max(1, height - pad.top - pad.bottom);
-    const scale = Math.min(availW / (b.maxX - b.minX), availH / (b.maxY - b.minY));
-    const centreX = pad.left + availW / 2;
+    const fitted = Math.min(availW / (b.maxX - b.minX), availH / (b.maxY - b.minY));
+    const scale = pad.height ? Math.max(fitted, pad.height / (b.maxY - b.minY)) : fitted;
+    panMax = Math.max(0, ((b.maxX - b.minX) * scale - width) / 2);
+    pan = Math.max(-panMax, Math.min(panMax, pan));
+    const centreX = pad.left + availW / 2 + pan;
     const centreY = pad.top + availH / 2;
     camera.left = (b.minX + b.maxX) / 2 - centreX / scale;
     camera.right = camera.left + width / scale;
     camera.top = (b.minY + b.maxY) / 2 + centreY / scale;
     camera.bottom = camera.top - height / scale;
     camera.updateProjectionMatrix();
-    view = { scale, left: camera.left, top: camera.top, width, height };
+    view = { scale, left: camera.left, top: camera.top, width, height, pannable: panMax > 0 };
     for (const fn of layoutListeners) fn();
     requestRender();
+  }
+
+  /** Pan by dx CSS px (a hand's drag); clamped so the map's edge never leaves the stage's. */
+  function panBy(dx) {
+    if (!panMax) return false;
+    const before = pan;
+    pan = Math.max(-panMax, Math.min(panMax, pan + dx));
+    if (pan !== before) fit();
+    return pan !== before;
+  }
+
+  /** The place (lon, lat) under a screen point, or null off the map. */
+  function fromScreen(x, y) {
+    const wx = view.left + x / view.scale;
+    const wy = view.top - y / view.scale;
+    const place = projector.invert(wx, wy);
+    if (!place || Math.abs(place[0]) > 180 || Math.abs(place[1]) > 90) return null;
+    const back = projector.project(place[0], place[1]);
+    return Math.hypot(back[0] - wx, back[1] - wy) < 1e-6 ? place : null;
   }
 
   new ResizeObserver(fit).observe(canvas);
@@ -278,17 +305,31 @@ export function createGround({ canvas, projector, padding = () => ({ top: 0, rig
     requestRender();
   }
 
-  /** A place's outline as hairlines in the weather group, in an accent ('warm' or 'cool'). Returns it with dispose(). */
+  /** A place's outline as hairlines in the weather group, in an accent ('warm' or 'cool'). Returns it with dispose() and dashed(on). */
   function outline(rings, tone) {
-    const line = new THREE.LineSegments(
-      buildCoast(rings, projector),
-      new THREE.LineBasicMaterial({ color: accent[tone], transparent: true, opacity: 0.8, depthTest: false, depthWrite: false }),
-    );
+    const geometry = buildCoast(rings, projector);
+    const solid = new THREE.LineBasicMaterial({ color: accent[tone], transparent: true, opacity: 0.8, depthTest: false, depthWrite: false });
+    const line = new THREE.LineSegments(geometry, solid);
+    let dashes = null; // the stale form: 2 px on, 3 px off, kept in pixels as the layout changes
+    const size = () => dashes && Object.assign(dashes, { dashSize: 2 / view.scale, gapSize: 3 / view.scale });
+    const off = () => layoutListeners.delete(size);
     line.renderOrder = 3;
+    line.dashed = (on) => {
+      if (on && !dashes) {
+        line.computeLineDistances();
+        dashes = new THREE.LineDashedMaterial({ color: accent[tone], transparent: true, opacity: 0.8, depthTest: false, depthWrite: false });
+        size();
+        layoutListeners.add(size);
+      }
+      line.material = on ? dashes : solid;
+      requestRender();
+    };
     line.dispose = () => {
       line.removeFromParent();
-      line.geometry.dispose();
-      line.material.dispose();
+      geometry.dispose();
+      solid.dispose();
+      dashes?.dispose();
+      off();
       requestRender();
     };
     weather.add(line);
@@ -316,6 +357,8 @@ export function createGround({ canvas, projector, padding = () => ({ top: 0, rig
     outline,
     setTime,
     setProjector,
+    panBy,
+    fromScreen,
     requestRender,
     toScreen,
     onLayout(fn) {

@@ -95,10 +95,14 @@ export function createMarks(ground, { life = 1.2, fall = 6, size = 6, opacity = 
   );
   points.frustumCulled = false;
   ground.weather.add(points);
-  ground.onLayout(() => {
-    uniforms.uPxPerUnit.value = ground.view.scale;
-    uniforms.uPixelRatio.value = ground.renderer.getPixelRatio();
-  });
+  // Marks are sized in CSS px at desk size and grow with the house's root, as the type does.
+  const root = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+  const layout = () => {
+    uniforms.uPxPerUnit.value = ground.view.scale / root();
+    uniforms.uPixelRatio.value = ground.renderer.getPixelRatio() * root();
+  };
+  ground.onLayout(layout);
+  layout();
 
   const t0 = performance.now();
   const seconds = () => (performance.now() - t0) / 1000;

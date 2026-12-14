@@ -73,16 +73,24 @@ The sound follows the snapshots: a fresh layer's carrier sounds faintly, a
 stale one fades, a dead or unheard one is silent. A layer's own voice
 connects to `sound.busFor(id)` and shares the carrier's mute.
 
-## Dependencies (all from CDNs, pinned)
+## Dependencies (all served from the site itself, pinned, in `../vendor/`)
 
-- three.js 0.170.0, `build/three.module.js` from jsDelivr (MIT).
-- d3-geo 3.1.1 (ISC) and topojson-client 3.1.0 (ISC), jsDelivr's `+esm` builds.
-- world-atlas 2.0.2, `land-50m.json`: Natural Earth land, public domain.
-- Inter from its maker's CDN (`rsms.me/inter/inter.css`, the full build with
-  tabular figures) and IBM Plex Mono from Fontsource 5 on jsDelivr. Both SIL
-  Open Font License 1.1.
+- three.js 0.170.0 (MIT), d3-geo 3.1.1 (ISC) and topojson-client 3.1.0 (ISC).
+- world-atlas 2.0.2: Natural Earth land and countries, public domain.
+- The house (`../house/`): Noto Sans and Noto Sans Mono (SIL Open Font License 1.1), the type
+  scale, space and motion tokens, the rollover and the docs drawer. The page keeps its own
+  palette, given to the house as its roles in `style.css`.
 
-No subresource-integrity hashes yet: they need the files fetched to compute.
+## The second pass (art direction §10.1)
+
+- On a phone the map is its own band under the masthead, fitted to 60% of the height and
+  panned sideways by a drag, with inertia; the camera never moves by itself.
+- Labels never overprint: they are taken by priority and the losers fade (`labels.js`).
+- The rain is placed from the job's registered-country table, or, while the job has not read
+  it, from the site's dated copy in `job/samples/`, and says so.
+- A stale layer keeps its last picture, dashed. The sky's absence is the house hatching.
+- Pointing at a country shows IODA's three signals; at an exchange, its daily curve.
+- "about this data" is the house docs drawer; its content is the `docs-body` template.
 
 ## Left out on purpose
 

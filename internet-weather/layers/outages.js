@@ -66,8 +66,9 @@ export const definition = {
   absence: { land: 1 },
 };
 
-export function start({ layer, ground, sound }) {
+export function start({ layer, ground, sound, inspect }) {
   let atlas = null;
+  let last = null; // the job's last file, for the rollover
   let labels = null;
   let dark = []; // [{ code, amount, signal, fall }], darkest first
   let note = null;
@@ -91,6 +92,7 @@ export function start({ layer, ground, sound }) {
     const failed = file.ok ? '' : `, the job's last attempt failed`;
     note = `IODA runs 20 to 40 minutes behind${failed}`;
     if (!file.refersTo || !file.countries) return;
+    last = file;
     layer.heard(Date.parse(file.refersTo));
     dark = Object.entries(file.countries)
       .map(([code, c]) => ({ code, ...darkness(c.signals, file.signalsReferTo) }))
@@ -101,13 +103,18 @@ export function start({ layer, ground, sound }) {
 
   function draw() {
     if (!ground || !atlas) return;
-    const showing = layer.snapshot().freshness.state !== Freshness.DEAD; // a dead feed draws nothing as if calm
-    const now = showing ? dark.filter((d) => atlas.has(d.code)) : [];
+    // A stale or silent feed keeps its last picture, its outlines dashed: never drawn as calm,
+    // never as live (art direction §4.5). The land's hatching says how long it has been silent.
+    const fresh = layer.snapshot().freshness.state === Freshness.FRESH;
+    const now = dark.filter((d) => atlas.has(d.code));
     ground.shade(now.map((d) => ({ shape: atlas.get(d.code).shape, amount: shadeFor(d.amount) })));
     const outlined = new Set(now.filter((d) => d.amount >= DARK).map((d) => d.code));
     for (const code of outlined) if (!outlines.has(code)) outlines.set(code, ground.outline(atlas.get(code).rings, 'warm'));
     for (const [code, line] of outlines) {
-      if (outlined.has(code)) continue;
+      if (outlined.has(code)) {
+        line.dashed(!fresh);
+        continue;
+      }
       line.dispose();
       outlines.delete(code);
     }
@@ -142,17 +149,35 @@ export function start({ layer, ground, sound }) {
     }
   }
 
-  let wasDead = false;
+  let wasFresh = null;
   function everySecond() {
-    const dead = layer.snapshot().freshness.state === Freshness.DEAD;
+    const state = layer.snapshot().freshness.state;
+    const dead = state === Freshness.DEAD;
     const n = dark.filter((d) => d.amount >= DARK).length;
     const count = dead ? null : `${n} ${n === 1 ? 'country' : 'countries'} dark`;
     layer.setAttention(!dead && n > 0);
     layer.setNote([count, note].filter(Boolean).join(', '));
-    if (dead !== wasDead) draw();
-    wasDead = dead;
+    if ((state === Freshness.FRESH) !== wasFresh) draw();
+    wasFresh = state === Freshness.FRESH;
     ring();
   }
+
+  /** A country's rollover: IODA's three signals against its own last 24 hours. */
+  const number = (n) => (n == null ? 'no data' : Math.round(n).toLocaleString('en-GB'));
+  if (inspect) inspect.country = (code, name) => {
+    const snap = layer.snapshot();
+    const fresh = snap.freshness.state === Freshness.FRESH ? null : `IODA ${snap.freshness.text}`;
+    const c = last?.countries?.[code];
+    if (!c) return { title: name, note: last ? 'IODA does not report this country.' : 'Outages not heard yet.', fresh };
+    const d = dark.find((x) => x.code === code);
+    const rows = Object.entries(SIGNALS).map(([key, { word }]) => {
+      const s = c.signals?.[key];
+      if (!s || s.value == null) return [word, '<span class="u">no data</span>'];
+      return [word, `${number(s.value)} <span class="u">usual ${number(s.baseline)}</span>`];
+    });
+    const hero = d ? `${Math.round(d.fall * 100)}% <span class="u">below its usual, by ${SIGNALS[d.signal].word}</span>` : 'as usual';
+    return { title: name, hero, rows, note: "IODA's three signals, each against this country's own last 24 hours.", fresh };
+  };
 
   prepare()
     .catch((error) => {

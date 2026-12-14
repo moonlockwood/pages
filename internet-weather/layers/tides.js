@@ -37,7 +37,30 @@ export function formatBits(bps) {
   return `${Math.round(bps / 1e6)} Mb/s`;
 }
 
-export function start({ layer, ground, sound }) {
+/**
+ * The exchange's daily curve as a sparkline: 48 half hours of the UTC day, the usual as a line in
+ * its spread, today's newest point as a dot at its half hour, and now as a hairline.
+ */
+export function sparkline(curve, value, at, tone) {
+  const W = 160, H = 32;
+  const points = curve.map((c, i) => ({ i, lo: c.expected - (c.spread ?? 0), mid: c.expected, hi: c.expected + (c.spread ?? 0) })).filter((p) => p.mid != null);
+  if (points.length < 2) return '';
+  const all = points.flatMap((p) => [p.lo, p.hi]).concat(value);
+  const min = Math.min(...all), max = Math.max(...all);
+  const x = (i) => ((i + 0.5) / 48) * W;
+  const y = (v) => H - 2 - ((v - min) / Math.max(1, max - min)) * (H - 4);
+  const line = points.map((p) => `${x(p.i).toFixed(1)},${y(p.mid).toFixed(1)}`).join(' ');
+  const band = points.map((p) => `${x(p.i).toFixed(1)},${y(p.hi).toFixed(1)}`).concat(points.slice().reverse().map((p) => `${x(p.i).toFixed(1)},${y(p.lo).toFixed(1)}`)).join(' ');
+  const d = new Date(at);
+  const slot = d.getUTCHours() * 2 + Math.floor(d.getUTCMinutes() / 30);
+  const colour = { cool: 'var(--accent-cool)', warm: 'var(--accent-warm)' }[tone] ?? 'var(--text)';
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polygon points="${band}" fill="rgb(140 133 123 / 0.18)"/>`
+    + `<polyline points="${line}" fill="none" stroke="var(--quiet)" stroke-width="1" vector-effect="non-scaling-stroke"/>`
+    + `<line x1="${x(slot).toFixed(1)}" x2="${x(slot).toFixed(1)}" y1="0" y2="${H}" stroke="var(--faint)" stroke-width="1" vector-effect="non-scaling-stroke"/>`
+    + `<circle cx="${x(slot).toFixed(1)}" cy="${y(value).toFixed(1)}" r="2.5" fill="${colour}"/></svg>`;
+}
+
+export function start({ layer, ground, sound, inspect }) {
   let labels = null;
   let exchanges = {};
   let note = null;
@@ -76,15 +99,48 @@ export function start({ layer, ground, sound }) {
         lat: x.lat,
         text: '',
         tone,
-        size: DIAMETER.least + (DIAMETER.most - DIAMETER.least) * Math.sqrt(Math.min(1, x.bitsPerSecond / FULL)),
+        size: ((DIAMETER.least + (DIAMETER.most - DIAMETER.least) * Math.sqrt(Math.min(1, x.bitsPerSecond / FULL))) * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16)) / 16, // grows with the root, as the type does
         state,
       });
       const mark = circle.querySelector('.mark');
       const words = { more: 'above its usual for this time of day', less: 'below its usual for this time of day', usual: 'usual for this time of day' };
-      const stale = state === Freshness.FRESH ? '' : `, ${state}`;
-      mark.title = `${x.name}, ${x.city}: ${formatBits(x.bitsPerSecond)}, ${words[usual.direction] ?? 'no daily curve yet'}${stale}`;
-      mark.onmouseenter = () => (hovered.add(key), draw());
-      mark.onmouseleave = () => (hovered.delete(key), draw());
+      const [value, unit] = formatBits(x.bitsPerSecond).split(' ');
+      const content = () => ({
+        title: `${x.name}, ${x.city}`,
+        hero: `${value} <span class="u">${unit}</span>`,
+        rows: [
+          ['against', words[usual.direction] ?? 'no daily curve yet'],
+          ...(x.curve?.length ? [['today', sparkline(x.curve, x.bitsPerSecond, x.at, tone)]] : []),
+        ],
+        note: 'Bits a second into the exchange; the line is its usual day over the last week, the dot is now.',
+        fresh: state === Freshness.FRESH ? null : `last heard ${new Date(x.at).toISOString().slice(11, 16)} UTC, ${state === Freshness.DEAD ? 'stale for long' : 'stale'}`,
+      });
+      const anchor = (touch) => {
+        const [cx, cy] = ground.toScreen(x.lon, x.lat);
+        return { x: cx, y: cy, r: mark.offsetWidth / 2, touch };
+      };
+      mark.onpointerenter = (e) => {
+        hovered.add(key);
+        mark.classList.add('on');
+        inspect?.rollover.show(anchor(e.pointerType !== 'mouse'), content(), `tide-${key}`);
+        draw();
+      };
+      mark.onpointerleave = (e) => {
+        hovered.delete(key);
+        mark.classList.remove('on');
+        if (e.pointerType === 'mouse') inspect?.rollover.hide();
+        draw();
+      };
+      // Reached by the keyboard too: focus shows what pointing shows.
+      mark.tabIndex = 0;
+      mark.setAttribute('role', 'button');
+      mark.setAttribute('aria-label', `${x.name}, ${x.city}: ${formatBits(x.bitsPerSecond)}, ${words[usual.direction] ?? 'no daily curve yet'}`);
+      mark.onfocus = () => inspect?.rollover.show(anchor(false), content(), `tide-${key}`);
+      mark.onblur = () => inspect?.rollover.hide(true);
+      mark.onpointerdown = (e) => {
+        e.stopPropagation();
+        inspect?.rollover.show(anchor(e.pointerType !== 'mouse'), content(), `tide-${key}`);
+      };
       // Its words come out to open sea, on a hairline, when it departs from its curve or is pointed at.
       if (off || state !== Freshness.FRESH || hovered.has(key)) {
         labels.set(`tide-words-${key}`, {

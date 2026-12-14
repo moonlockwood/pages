@@ -293,15 +293,19 @@ export function compareToBaseline(current, expectation, { z: zMin = 2, relative 
 
 // ---------------------------------------------------------------- freshness
 
-/** "just now", "12 seconds ago", "14 minutes ago", "3 hours ago", "2 days ago". */
 export function formatAgo(ms) {
+  // The house's words for an age (art direction §2.4.6), with seconds kept below a minute,
+  // where a live stream goes stale: "just now", "12 s ago", "4 min ago", "1 h 50 min ago", "2 days ago".
   const age = Math.max(0, ms);
-  const plural = (n, unit) => `${n} ${unit}${n === 1 ? '' : 's'} ago`;
   if (age < 5 * SECOND) return 'just now';
-  if (age < MINUTE) return plural(Math.floor(age / SECOND), 'second');
-  if (age < HOUR) return plural(Math.floor(age / MINUTE), 'minute');
-  if (age < 48 * HOUR) return plural(Math.floor(age / HOUR), 'hour');
-  return plural(Math.floor(age / DAY), 'day');
+  if (age < MINUTE) return `${Math.floor(age / SECOND)} s ago`;
+  if (age < HOUR) return `${Math.floor(age / MINUTE)} min ago`;
+  if (age < 48 * HOUR) {
+    const h = Math.floor(age / HOUR);
+    const m = Math.floor((age % HOUR) / MINUTE);
+    return m ? `${h} h ${m} min ago` : `${h} h ago`;
+  }
+  return `${Math.floor(age / DAY)} days ago`;
 }
 
 /**

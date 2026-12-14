@@ -9,6 +9,7 @@ import { renderFreshness, departs, summaryText } from './freshness.js';
 import { createSound } from './sound.js';
 import { formatPlace } from './sun.js';
 import * as motion from './motion.js';
+import { rollover, drawer } from '../house/surfaces.js';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -18,16 +19,18 @@ let ground = null;
 
 // ------------------------------------------------------------------ type around the map
 
-// The foot keeps its own space below the map: the quiet line at rest, and above
-// it room for every layer's line to come forward (one row each, style.css), so
-// a line that comes forward never lies over land and the map never moves for it.
-const FORWARD_ROW = 21; // px: one .layer row in #forward
-const padding = (width, height) => ({
-  top: width < 640 ? 64 : 52,
-  right: 20,
-  bottom: (height < 560 ? 48 : 56) + 4 + layerModules.length * FORWARD_ROW,
-  left: 20,
-});
+// The stage keeps room for the type around the map, in rem so it scales with the house's root:
+// the masthead above, and below it the quiet line with room for every layer's line to come
+// forward, so a line that comes forward never lies over land and the map never moves for it.
+// On a phone the stage is its own band under the masthead, and the map is fitted to the band's
+// height, wider than the screen, to be panned sideways (art direction §3.4, §10.1).
+const PHONE = 600;
+const rem = () => parseFloat(getComputedStyle(root).fontSize) || 16;
+const padding = (width, height) => {
+  if (innerWidth < PHONE) return { top: 4, right: 0, bottom: 4, left: 0, height: height - 8 };
+  const r = rem();
+  return { top: 3.5 * r, right: 1.5 * r, bottom: 3.5 * r + layerModules.length * 1.25 * r, left: 1.5 * r };
+};
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
@@ -57,7 +60,7 @@ function placeSunLabel() {
   label.querySelector('.value').textContent = formatPlace(lon, lat);
   label.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   // Keep the words on screen: flip to the left of the mark near the right edge.
-  label.classList.toggle('flip', x > ground.view.width - 200);
+  label.classList.toggle('flip', x > ground.view.width - 12.5 * rem());
   label.hidden = false;
 }
 
@@ -118,7 +121,8 @@ function tick() {
   const now = Date.now();
   registry.tick(now);
   const snapshots = registry.snapshot(now);
-  renderFreshness($('freshness'), snapshots); // every line, behind "about this data"
+  const every = docs.el.querySelector('#freshness');
+  if (every) renderFreshness(every, snapshots); // every line, in the docs drawer while it is open
   renderFreshness($('forward'), snapshots.filter(departs)); // only those departing from themselves
   const summary = liveSummary(snapshots);
   $('status').textContent = summary ?? '';
@@ -145,6 +149,20 @@ function tick() {
   }
 }
 
+// ------------------------------------------------------------------ the docs drawer and the rollover
+
+const docs = drawer(() => document.getElementById('docs-body').innerHTML, {
+  onToggle: (open) => {
+    $('docs').setAttribute('aria-expanded', String(open));
+    if (open) tick();
+  },
+});
+$('docs').addEventListener('click', () => docs.show());
+
+// What a mark says when pointed at, filled in by the layers that know it: inspect.country(code)
+// from outages; the exchanges show their own through inspect.rollover.
+const inspect = { rollover: rollover($('stage')), country: null };
+
 function schedule() {
   setTimeout(() => {
     tick();
@@ -163,7 +181,10 @@ async function startGround() {
     const [{ createGround }, { equalEarth }] = await Promise.all([import('./ground.js'), import('./projection.js')]);
     ground = createGround({ canvas: $('ground'), projector: equalEarth(), padding });
     ground.onLayout(placeSunLabel);
+    ground.onLayout(() => $('ground').classList.toggle('pan', ground.view.pannable));
     placeSunLabel();
+    (await import('./labels.js')).registerLabel($('sun-label'), 2);
+    handle($('ground'));
   } catch (error) {
     root.dataset.ground = 'failed';
     notice(`The map could not be drawn: ${error.message}`);
@@ -183,11 +204,97 @@ async function startGround() {
     });
 }
 
+// ------------------------------------------------------------------ the hand: pan, point, tap
+
+/**
+ * A drag pans the map sideways where it is wider than the stage, attached to the finger, and a
+ * release carries its speed, decaying with a 325 ms time constant (art direction §7.2). Pointing
+ * at a country (or tapping it, on touch) shows its rollover; a tap on the sea lets it go.
+ */
+function handle(canvas) {
+  let down = null; // { x, y, last, t, v, moved }
+  let glide = null;
+  let countries = null;
+  let contains = null;
+  import('./countries.js').then((m) => m.loadCountries()).then((c) => (countries = c)).catch(() => {});
+  import('d3-geo').then((d3) => {
+    contains = d3.geoContains;
+    countries && countries.forEach((c) => (c.box ??= d3.geoBounds(c.shape)));
+  });
+
+  function countryAt(x, y) {
+    const place = ground.fromScreen(x, y);
+    if (!place || !countries || !contains) return null;
+    const [lon, lat] = place;
+    for (const c of countries.values()) {
+      const box = c.box;
+      if (box && (lat < box[0][1] || lat > box[1][1])) continue;
+      if (box && box[0][0] <= box[1][0] && (lon < box[0][0] || lon > box[1][0])) continue;
+      if (contains(c.shape, place)) return c;
+    }
+    return null;
+  }
+
+  function point(x, y, touch) {
+    const c = countryAt(x, y);
+    const content = c && inspect.country?.(c.code, c.name);
+    canvas.classList.toggle('point', !!content && !touch);
+    if (!content) return inspect.rollover.hide(touch);
+    inspect.rollover.show({ x, y, r: 0, touch }, content, `country-${c.code}`);
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    glide = null;
+    down = { x: e.clientX, y: e.clientY, last: e.clientX, t: performance.now(), v: 0, moved: false };
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add('held');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    if (!down) {
+      if (e.pointerType === 'mouse') point(e.clientX - r.left, e.clientY - r.top, false);
+      return;
+    }
+    const dx = e.clientX - down.last;
+    const now = performance.now();
+    if (Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y) > 6) down.moved = true;
+    if (down.moved && ground.panBy(dx)) inspect.rollover.hide(true);
+    const dt = Math.max(1, now - down.t);
+    down.v = 0.6 * down.v + 0.4 * (dx / dt) * 1000; // px a second, smoothed over the last moments
+    down.last = e.clientX;
+    down.t = now;
+  });
+  const up = (e) => {
+    if (!down) return;
+    canvas.classList.remove('held');
+    const r = canvas.getBoundingClientRect();
+    if (!down.moved) point(e.clientX - r.left, e.clientY - r.top, e.pointerType !== 'mouse');
+    else if (Math.abs(down.v) > 20 && !motion.reducedMotion() && performance.now() - down.t < 80) {
+      let v = Math.max(-3000, Math.min(3000, down.v));
+      let last = performance.now();
+      const step = (now) => {
+        if (glide !== step) return;
+        const dt = (now - last) / 1000;
+        last = now;
+        v *= Math.exp(-dt / 0.325);
+        if (Math.abs(v) < 4 || !ground.panBy(v * dt)) return (glide = null);
+        requestAnimationFrame(step);
+      };
+      glide = step;
+      requestAnimationFrame(step);
+    }
+    down = null;
+  };
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && !down && inspect.rollover.hide());
+}
+
 function startLayers() {
   for (const module of layerModules) {
     const layer = registry.add(module.definition);
     try {
-      module.start({ layer, ground, sound, motion });
+      module.start({ layer, ground, sound, motion, inspect });
     } catch (error) {
       layer.fail(`could not start: ${error.message}`);
       console.error(error);

@@ -1,5 +1,39 @@
 // Words a layer puts on the data, at a place on the map: a country's name
 // while a layer speaks about it. Kept in place as the map is laid out again.
+// No two overprint: after every placing, the words are taken in order of
+// priority (a hurt or surging country, then an exchange, then the sun) and
+// any that would come within 4 px of words already kept fades out, and comes
+// back once it is clear again.
+
+const everyLabel = new Set(); // { el, priority }
+let pending = false;
+
+/** A label made elsewhere (the sun's) joins the collision, at a priority (lower first). */
+export function registerLabel(el, priority) {
+  everyLabel.add({ el, priority });
+  collide();
+}
+
+const priorityOf = (el) => (el.classList.contains('warm') || el.classList.contains('cool') ? 0 : 1);
+
+export function collide() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => {
+    pending = false;
+    const kept = [];
+    const list = [...everyLabel].filter((l) => l.el.isConnected && !l.el.hidden);
+    list.sort((a, b) => (a.priority ?? priorityOf(a.el)) - (b.priority ?? priorityOf(b.el)));
+    for (const { el } of list) {
+      const words = el.querySelector('.words');
+      if (!words?.textContent.trim()) continue;
+      const r = words.getBoundingClientRect();
+      const clash = kept.some((k) => r.left < k.right + 4 && r.right > k.left - 4 && r.top < k.bottom + 4 && r.bottom > k.top - 4);
+      el.classList.toggle('hide', clash);
+      if (!clash) kept.push(r);
+    }
+  });
+}
 
 export function createLabels(ground) {
   const container = document.getElementById('labels');
@@ -17,7 +51,10 @@ export function createLabels(ground) {
     leader.style.width = `${Math.hypot(dx, dy)}px`;
     leader.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
   }
-  ground.onLayout(() => shown.forEach(place));
+  ground.onLayout(() => {
+    shown.forEach(place);
+    collide();
+  });
 
   return {
     /**
@@ -35,6 +72,7 @@ export function createLabels(ground) {
         container.append(el);
         label = { el };
         shown.set(id, label);
+        everyLabel.add(label);
       }
       Object.assign(label, { lon, lat, from });
       label.el.className = `label ${tone}${size ? ' sized' : ''}${stacked ? ` stacked ${side}` : ''}`;
@@ -48,10 +86,13 @@ export function createLabels(ground) {
       label.el.querySelector('.text').textContent = text;
       label.el.querySelector('.value').textContent = value;
       place(label);
+      collide();
       return label.el;
     },
     remove(id) {
-      shown.get(id)?.el.remove();
+      const label = shown.get(id);
+      label?.el.remove();
+      everyLabel.delete(label);
       shown.delete(id);
     },
     ids: () => [...shown.keys()],
