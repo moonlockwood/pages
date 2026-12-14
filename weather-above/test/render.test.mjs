@@ -10,7 +10,7 @@ function ctx2d(canvas) {
   let path = [];
   return {
     canvas, globalCompositeOperation: 'source-over', fillStyle: '', strokeStyle: '', lineWidth: 1, lineCap: '', lineJoin: '', imageSmoothingEnabled: true, font: '', textBaseline: '', shadowColor: '', shadowBlur: 0,
-    setTransform() {}, clearRect() {}, setLineDash() {}, arc() {}, fillText() {}, measureText: (t) => ({ width: t.length * 6 }),
+    setTransform() {}, clearRect() {}, setLineDash() {}, arc() {}, rect() {}, fillText() {}, measureText: (t) => ({ width: t.length * 6 }),
     fillRect() { log.fillRects++; },
     beginPath() { path = []; },
     moveTo(x, y) { path.push(['M', x, y]); }, lineTo(x, y) { path.push(['L', x, y]); },
@@ -29,7 +29,8 @@ globalThis.ResizeObserver = class { observe() {} };
 let rafQ = [];
 globalThis.requestAnimationFrame = (f) => { rafQ.push(f); return rafQ.length; };
 globalThis.cancelAnimationFrame = () => {};
-globalThis.fetch = async () => { throw new Error('offline'); };
+const asked = [];
+globalThis.fetch = async (url) => { asked.push(String(url)); throw new Error('offline'); };
 const listeners = {};
 const container = {
   clientWidth: 960, clientHeight: 600, children: [], appendChild(c) { this.children.push(c); },
@@ -37,7 +38,7 @@ const container = {
 };
 
 const interactions = [];
-const { Stage, REST_MS, GLIDE_MS, HIST } = await import('../js/render.js');
+const { Stage, REST_MS, GLIDE_MS, HIST, COAST_50M, COAST_10M } = await import('../js/render.js');
 const stage = new Stage(container, { onInteract: (by) => interactions.push(by) });
 let ts = 0;
 const frames = (n) => { for (let k = 0; k < n; k++) { const q = rafQ; rafQ = []; ts += 16.7; log.strokes = []; q.forEach((f) => f(ts)); } }; // strokes: the last frame only
@@ -177,4 +178,19 @@ stage.setField(uniformField(30, 30, { mode: 'shear' }));
 frames(2);
 assert.ok(stage.smallShade.lastImage?.data.some((x) => x > 0), 'shading pixels');
 console.log('ok - map draws; shear shading');
+
+// 10) Coast detail by zoom: at load only 1:110m is asked; 1:50m from the hemisphere; the 3 MB
+// 1:10m only once the camera is four times closer than that.
+{
+  const files = () => asked.filter((u) => /land-/.test(u)).map((u) => u.match(/land-(\w+)\.json/)[1]);
+  assert.deepEqual(files(), ['110m'], `asked at load: ${files()}`);
+  const at = async (zoom) => { stage.cam.goal.logD = -Math.log10(zoom); frames(120); await new Promise((r) => setTimeout(r, 20)); };
+  await at(COAST_50M * 0.95);
+  assert.deepEqual(files(), ['110m']);
+  await at(COAST_10M * 0.95);
+  assert.deepEqual(files(), ['110m', '50m'], `the hemisphere asks 1:50m, not 1:10m: ${files()} at ${stage.zoom} ${stage.projKind}`);
+  await at(COAST_10M * 1.05);
+  assert.deepEqual(files(), ['110m', '50m', '10m'], 'four times closer asks 1:10m');
+  console.log('ok - coasts asked by zoom: 1:110m at load, 1:50m from the hemisphere, 1:10m only close in');
+}
 process.exit(0);

@@ -7,8 +7,11 @@ the page then goes blank. Each folder is one pinned version, with its licence.
 - `three@0.170.0/`: three.js, `build/three.module.js` as published. MIT.
 - `d3-geo@3.1.1/`: d3-geo with d3-array 3.2.5 inside, one ES module. ISC.
 - `topojson-client@3.1.0/`: one ES module. ISC.
-- `world-atlas@2.0.2/`: Natural Earth land (1:110m, 1:50m) and countries
-  (1:50m) as TopoJSON, as published. ISC; Natural Earth is public domain.
+- `world-atlas@2.0.2/`: Natural Earth land (1:110m, 1:50m, 1:10m) and
+  countries (1:50m) as TopoJSON, as published. ISC; Natural Earth is public
+  domain. `land-10m.json` (3,086,715 bytes, about 0.83 MB gzipped) is one file
+  for every page that draws the Earth close in; a page reads it only when its
+  camera comes close enough to need it, never at load.
 - `openbridge-webcomponents@1.0.1/`: the OpenBridge components the pages use,
   at the package's own paths under `dist/`, with lit 3 inside, shared through
   `chunks/`; and `openbridge.css` as published. Apache-2.0 (`LICENSE`); lit is

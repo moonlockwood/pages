@@ -145,13 +145,16 @@ export function sampleField(f, lon, lat, out) {
 export function coreMask(f) {
   if (f._core) return f._core;
   const W = CORE_W, H = CORE_H, n = W * H;
-  const fast = new Uint8Array(n), out = new Uint8Array(n);
+  const fast = new Uint8Array(n), out = new Uint8Array(n), speed = (f._speed = new Float32Array(n).fill(NaN));
   const uv = [0, 0];
   if (f.kind === 'wind') {
     for (let i = 0; i < H; i++) {
       const lat = -LAT_LIMIT + i + 0.5;
       for (let j = 0; j < W; j++) {
-        if (sampleField(f, -180 + j + 0.5, lat, uv) && uv[0] * uv[0] + uv[1] * uv[1] >= JET_CORE_MS * JET_CORE_MS) fast[i * W + j] = 1;
+        if (!sampleField(f, -180 + j + 0.5, lat, uv)) continue;
+        const s2 = uv[0] * uv[0] + uv[1] * uv[1];
+        speed[i * W + j] = Math.sqrt(s2);
+        if (s2 >= JET_CORE_MS * JET_CORE_MS) fast[i * W + j] = 1;
       }
     }
   }
@@ -206,6 +209,48 @@ export function onCore(mask, lon, lat) {
   if (j >= CORE_W) j = CORE_W - 1; else if (j < 0) j = 0;
   return mask[i * CORE_W + j] === 1;
 }
+
+/**
+ * The hemisphere's aids (art direction §9.3): the 50 m/s line round each jet
+ * core, by marching squares on the core's 1° lattice (segments of [lon, lat]
+ * pairs, only in squares that touch the core), and the jets themselves, the
+ * fastest core points at least 30° apart: [{ lon, lat, speed }], fastest first.
+ */
+export function coreAids(f) {
+  if (f._aids) return f._aids;
+  const W = CORE_W, H = CORE_H, core = coreMask(f), sp = f._speed; // the core's own samples
+  const T = JET_CORE_MS, segs = [];
+  const lerp = (a, b) => (T - a) / (b - a);
+  for (let i = 0; i + 1 < H; i++) for (let j = 0; j < W; j++) {
+    const j1 = (j + 1) % W, k00 = i * W + j, k01 = i * W + j1, k10 = k00 + W, k11 = k01 + W;
+    if (!(core[k00] | core[k01] | core[k10] | core[k11])) continue;
+    const a = sp[k00], b = sp[k01], c = sp[k11], d = sp[k10]; // corners anticlockwise from the south-west
+    if (!(a === a && b === b && c === c && d === d)) continue;
+    const idx = (a >= T) | ((b >= T) << 1) | ((c >= T) << 2) | ((d >= T) << 3);
+    if (idx === 0 || idx === 15) continue;
+    const x = -180 + j + 0.5, y = -LAT_LIMIT + i + 0.5;
+    const S = [x + lerp(a, b), y], E = [x + 1, y + lerp(b, c)], N = [x + lerp(d, c), y + 1], Wp = [x, y + lerp(a, d)];
+    const mid = (a + b + c + d) / 4 >= T;
+    const cases = { 1: [[Wp, S]], 2: [[S, E]], 3: [[Wp, E]], 4: [[E, N]], 5: mid ? [[Wp, N], [S, E]] : [[Wp, S], [E, N]], 6: [[S, N]], 7: [[Wp, N]],
+      8: [[N, Wp]], 9: [[N, S]], 10: mid ? [[S, Wp], [N, E]] : [[S, E], [N, Wp]], 11: [[N, E]], 12: [[E, Wp]], 13: [[E, S]], 14: [[S, Wp]] };
+    for (const sg of cases[idx]) segs.push(sg);
+  }
+  const cells = [];
+  for (let k = 0; k < W * H; k++) if (core[k] && sp[k] === sp[k]) cells.push(k);
+  cells.sort((p, q) => sp[q] - sp[p]);
+  const jets = [], unit = (lon, lat) => { const r = Math.PI / 180, cp = Math.cos(lat * r); return [cp * Math.cos(lon * r), cp * Math.sin(lon * r), Math.sin(lat * r)]; };
+  const apart = Math.cos(30 * Math.PI / 180);
+  for (const k of cells) {
+    const lon = -180 + (k % W) + 0.5, lat = -LAT_LIMIT + ((k / W) | 0) + 0.5, u = unit(lon, lat);
+    if (jets.some((J) => J.u[0] * u[0] + J.u[1] * u[1] + J.u[2] * u[2] > apart)) continue;
+    jets.push({ lon, lat, speed: sp[k], u });
+    if (jets.length >= 8) break;
+  }
+  return (f._aids = { segs, jets });
+}
+
+/** A jet's name by where it runs: the subtropical jet near 30°, the polar jet poleward. */
+export const jetName = (lat) => (Math.abs(lat) <= 35 ? 'subtropical jet' : 'polar jet');
 
 /**
  * Is (lon, lat), where the wind is (u, v), on the jet's spine? True where the

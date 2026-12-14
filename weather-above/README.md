@@ -29,18 +29,31 @@ the scheduled job's file on the data branch (see Data); code, type and coastline
   turn finds them grown; closer in, on a cap a little wider than the view. Fewer threads are drawn per area as
   you zoom in (each is longer on screen), half as many at 100 hPa, and fewer when a frame gets expensive.
 * **While the camera moves** 40% of the threads are drawn at half length, returning to full over 400 ms once it
-  settles (art direction §7.4), and the coast is drawn at 1:110m.
+  settles (art direction §7.4).
+* **The globe's drawing** (`js/sphere.js`): coast, graticule, hatching, the 80° lines and the aids are packed
+  once as unit vectors in chunks of 64 points, each with a bounding cap, and each frame projects only the
+  chunks the view can reach, a few multiplications a point, merging points under 0.7 px apart. Behind the
+  horizon a polygon's points are pushed onto the limb; a polygon round the point opposite the view's centre is
+  caught by the sign of its area and turned back with one more circle under the even-odd rule. This replaced
+  d3's per-point stream, which cost about 25 ms a frame on a phone slowed four times (the flat map still uses
+  d3). Land files are read and packed in a worker, so even the 1:10m file never holds a frame.
 * **Jet axis, the one accent:** a jet core is wind over 50 m/s that forms a connected stretch (8-neighbour on a
   1° lattice) at least 2,000 km long. Its axis is where the speed is a maximum across the flow. A thread takes
   the accent where it crosses the axis and keeps it while it follows the flow inside the core no more than
   1 m/s slower. Wind mode only; shear and stale data never use the accent.
 * **The camera** is the house camera (`../house/camera.js`): drag turns the globe with the grabbed place held
   under the pointer side to side and at the globe's scale up and down; release carries the motion on and it
-  decays; the wheel and pinch zoom smoothly toward the pointer, 0.6× to 6×; double-click zooms a step. The idle
+  decays; the wheel and pinch zoom smoothly toward the pointer, 0.6× to 9×; double-click zooms a step. The idle
   turn rests two minutes, then turns 20° over 6 s, and stops for good at the first touch or key; not at all
   with reduced motion.
+* **Aids by band** (art direction §9.3), each fading across its band's edges: on the whole globe, the
+  terminator for the hour shown, labelled "night" once; at hemisphere scale (1.8× to 3.5×), a dashed line at
+  50 m/s round each jet core (marching squares on the core's 1° lattice) and the jet's name at its fastest
+  point in view (subtropical within 35° of the equator, polar beyond), and the caption names it.
 * **Close in** (from 3.5×) the model's grid points show as dots and up to six large cities are named; the
-  coast is Natural Earth 1:50m from 1.8×, 1:110m for the whole globe.
+  coast is Natural Earth 1:110m for the whole globe, 1:50m from 1.8× and 1:10m from 7.2× (§7.6.2); each
+  file is fetched only when the camera first needs it, never at load, and the coarser one is drawn until it
+  arrives.
 * **The console.** Left, the index: Wind or Shear, the profile of the sky (the five heights as stops at their
   standard-atmosphere heights, Everest and cruising airliners for scale, each height's mean wind as a bar),
   and the hour (slider, Now, a sparkline of the fastest wind anywhere hour by hour, the model run). Right, the
@@ -52,7 +65,13 @@ the scheduled job's file on the data branch (see Data); code, type and coastline
   heard; after twice its registry cadence the threads go dim and lose the accent. Absent data is the house
   hatching. If the job's file cannot be read, one banner line says so.
 * **Palettes:** night by default; the top bar's dimming button steps through night, dusk, day and bright, and
-  the choice is kept. `?wall=1` (or a screen 2560 wide or more) is the wall: panels closed, caption larger.
+  the choice is kept. `?wall=1` (or a screen 2560 wide or more) is the wall: panels closed, caption larger,
+  and instead of the idle turn a tour: the whole globe, then each of the three fastest jet cores at hemisphere
+  scale with its point held, a stop every 30 s, gliding 6 s on the same curve as the idle turn. A touch stops
+  it; after two quiet minutes it goes on. Not with reduced motion.
+* **Globe and map** change by a crossfade. The art direction's continuous unrolling (§5.3.5) needs an
+  interpolated projection through d3's per-point stream every frame, the cost this page removed from the
+  globe; on a slowed phone it would not hold 60 fps, so by the art direction's own rule the crossfade stays.
 
 ## Data
 

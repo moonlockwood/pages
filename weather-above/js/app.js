@@ -1,7 +1,7 @@
 // app.js: wires the job's data, the field, the stage and the console together,
 // in the house's three surfaces (caption line, rollover, docs drawer).
 import { LEVELS, GRID, LAT_LIMIT, gridPoints, readWinds, nearestTimeIndex, staleness } from './data.js';
-import { buildField, makeField, sampleField, fromDirection, toDirection, coreMask, onCore, JET_CORE_MS, CORE_MIN_KM } from './field.js';
+import { buildField, makeField, sampleField, fromDirection, toDirection, coreMask, onCore, jetName, JET_CORE_MS, CORE_MIN_KM } from './field.js';
 import { loadOpenBridge, toggleGroup, OB_VERSION } from './ui.js';
 import { caption as makeCaption, rollover as makeRollover, drawer as makeDrawer, palette, PALETTES, age, utc, vu, esc } from '../../house/surfaces.js';
 
@@ -22,7 +22,10 @@ const MINUS = '−';
 
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, '0');
-const isPhone = () => innerWidth < 600;
+// the window's size, read once a resize rather than every frame (a read can force a layout)
+const view = { w: innerWidth, h: innerHeight };
+addEventListener('resize', () => { view.w = innerWidth; view.h = innerHeight; });
+const isPhone = () => view.w < 600;
 const wallQ = (() => { const q = new URLSearchParams(location.search).get('wall'); return q === '1' ? true : q === '0' ? false : null; })();
 const isWall = () => (wallQ ?? innerWidth >= 2560);
 
@@ -139,6 +142,7 @@ function update() {
   state.peak = ds ? peakOf(state.field) : null;
   if (stage) {
     stage.setField(state.field, { stale: fr.stale });
+    stage.setTime(ds ? ds.times[state.tIndex] * 1000 : Date.now());
     stage.setShowMissing(Boolean(ds) || Boolean(state.liveError));
   }
   render();
@@ -300,6 +304,12 @@ function renderCaption() {
   }
   if (band === 'hemisphere' && state.proj === 'globe') {
     const at = peakOf(f, state.view.centre, 50 * Math.PI / 180) || p, r = regionOf(state.view.centre[0], state.view.centre[1]);
+    if (!state.stale.stale && at.speed >= JET_CORE_MS && onCore(coreMask(f), at.lon, at.lat)) {
+      const jet = jetName(at.lat), where = regionOf(at.lon, at.lat);
+      caption.set(phone ? `${bare(jet)}, ${bare(where)}: ${Math.round(at.speed)} m/s`
+        : `The ${jet} over ${where}: ${Math.round(at.speed)} m/s, about ${kmh(at.speed)} km/h, at ${ALT(state.level)}.`);
+      return;
+    }
     caption.set(phone ? `${bare(r)}: up to ${Math.round(at.speed)} m/s (${kmh(at.speed)} km/h)`
       : `Over ${r}: up to ${Math.round(at.speed)} m/s, about ${kmh(at.speed)} km/h, at ${ALT(state.level)}.`);
     return;
@@ -493,17 +503,17 @@ function layout() {
   app.classList.toggle('inspector-docked', w >= 1024);
   app.classList.toggle('inspector-open', Boolean(state.point) && !wallMode);
   $('topbar').toggleAttribute('menubuttonactivated', w < 600 ? sheetStop !== 'peek' : indexOpen && !wallMode);
-  if (stage) stage.rootScale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
+  if (stage) { stage.rootScale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1; stage.setWall(wallMode); }
   if (w < 600) placeSheet(); else { $('sheet').style.transform = ''; $('stageWrap').style.setProperty('--inset', '0px'); stage?.setInset(0); }
   $('topbar').setAttribute('pagename', w < 600 ? 'The weather above' : ''); // the whole name wraps in a phone's bar
 }
-const STOPS = { peek: () => 96, half: () => innerHeight * 0.42, full: () => innerHeight * 0.92 - 48 };
+const STOPS = { peek: () => 96, half: () => view.h * 0.42, full: () => view.h * 0.92 - 48 };
 function setSheet(stop) { sheetStop = stop; layout(); }
 function placeSheet() {
   if (sheetPx == null) sheetPx = STOPS[sheetStop]();
-  $('sheet').style.transform = `translateY(${Math.round(innerHeight - 48 - sheetPx)}px)`;
+  $('sheet').style.transform = `translateY(${Math.round(view.h - 48 - sheetPx)}px)`;
   // the stage's open part: the globe and the caption sit above the sheet (no more than half of it covered)
-  const inset = Math.max(0, Math.min(innerHeight * 0.5, sheetPx) - 96);
+  const inset = Math.max(0, Math.min(view.h * 0.5, sheetPx) - 96);
   $('stageWrap').style.setProperty('--inset', `${Math.round(inset)}px`);
   stage?.setInset(inset);
 }
@@ -633,12 +643,14 @@ const docs = makeDrawer(() => {
   <li>${sample(`<path d="M-2 26 L26 -2 M-2 21 L21 -2 M-2 16 L16 -2 M3 26 L26 3 M8 26 L26 8 M13 26 L26 13 M-2 11 L11 -2 M18 26 L26 18" stroke="${off}"/>`)}Hatching: no data. Poleward of ${LAT_LIMIT}° the grid is not requested; elsewhere, a point the model did not answer. Never calm air. A dashed line marks ${LAT_LIMIT}°.</li>
   <li>${sample(`<rect x="2" y="2" width="20" height="20" fill="var(--w-shade)" opacity="0.5"/>`)}In shear, the shading: the size of the shear, stronger where the wind changes most between the two heights.</li>
   <li>${sample(`<circle cx="6" cy="6" r="1" fill="${faint}"/><circle cx="18" cy="6" r="1" fill="${faint}"/><circle cx="6" cy="18" r="1" fill="${faint}"/><circle cx="18" cy="18" r="1" fill="${faint}"/>`)}Close in, faint dots: the model’s grid points, 5° apart in the jet bands and 10° elsewhere. Between them the wind is interpolated.</li>
+  <li>${sample(`<path d="M6 2 L18 22" stroke="var(--w-edge)"/>`)}On the whole globe, a line where it is sunrise or sunset at the hour shown: the terminator, with night on the side it names.</li>
+  <li>${sample(`<path d="M3 15 C8 6 16 6 21 15" fill="none" stroke="${ink}" stroke-dasharray="4 3"/>`)}Closer in, a dashed line round each jet core where the wind is 50 m/s, and the jet’s name at its fastest point: the subtropical jet within 35° of the equator, the polar jet beyond.</li>
   <li>When the source has not been heard for twice its cadence the threads turn dim and the jet loses its accent; the line at the bottom left says since when.</li>
   </ul>
   <h3 id="docs-sources">Sources</h3>
   <table><tr><th>Source</th><th>Gives</th><th>Asked</th><th>Last heard</th></tr>
   ${lines.map((l) => `<tr><td>${esc(l.credit.text)}</td><td>${esc(l.name)}</td><td>by the site’s job, at most every ${Math.round(l.cadence / 60)} min; the grid only when a new model run is out</td><td>${esc(fr.ageS != null ? age(fr.ageS) : 'not heard yet')}</td></tr>`).join('') || `<tr><td>Weather data by Open-Meteo.com (CC BY 4.0)</td><td>NOAA GFS on pressure levels</td><td>by the site’s job</td><td>${esc(fr.words)}</td></tr>`}
-  <tr><td>Natural Earth via world-atlas</td><td>coastlines</td><td>kept on this site</td><td>—</td></tr></table>
+  <tr><td>Natural Earth via world-atlas</td><td>coastlines at 1:110m, 1:50m and 1:10m</td><td>kept on this site; each read only when the view first needs it</td><td>—</td></tr></table>
   <h3 id="docs-method">Method and limits</h3>
   <p><b>This page asks Open-Meteo nothing.</b> A scheduled job asks it at most once an hour which GFS run it serves, and only when a new run is out (about every 6 hours) fetches the grid, once for every visitor, onto this site’s data branch. Open-Meteo’s free limits are 600, 5,000 and 10,000 calls a minute, hour and day. The job’s last visit: ${visit}.</p>
   <p><b>The run.</b> ${ds?.runInit ? `GFS ${utc(ds.runInit / 1000)}, fetched ${utc(ds.fetchedAt / 1000)}, hourly from ${utc(ds.times[0])} to ${utc(ds.times[ds.times.length - 1])}.` : 'Not read yet.'}</p>
@@ -650,7 +662,7 @@ const docs = makeDrawer(() => {
   <ul><li>Point to read the wind, click (or tap twice) to hold a point, drag to turn, scroll or pinch to zoom toward the pointer, double-click to zoom in a step (Shift: out).</li>
   <li><kbd>1</kbd>–<kbd>5</kbd> choose a height, <kbd>[</kbd> and <kbd>]</kbd> step the hour, <kbd>S</kbd> wind or shear, <kbd>G</kbd> globe or map.</li>
   <li>On the globe: arrows turn, <kbd>+</kbd> and <kbd>${MINUS}</kbd> zoom, <kbd>PageUp</kbd> and <kbd>PageDown</kbd> by three, <kbd>Enter</kbd> holds the centre, <kbd>Esc</kbd> lets go, <kbd>Home</kbd> or <kbd>0</kbd> goes home.</li>
-  <li><kbd>c</kbd> puts the caption away; <kbd>?</kbd> opens this. Add <kbd>?wall=1</kbd> to the address for the wall.</li></ul>
+  <li><kbd>c</kbd> puts the caption away; <kbd>?</kbd> opens this. Add <kbd>?wall=1</kbd> to the address for the wall, which tours the fastest jets by itself until touched.</li></ul>
   <h3 id="docs-credits">Credits</h3>
   <p class="dim">${$('credits').innerHTML} Places are named from a short list of large cities written for this page.</p>
   <h3 id="docs-pages">The other pages</h3>

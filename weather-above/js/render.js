@@ -14,9 +14,10 @@
 // a palette token read from CSS (retheme() reads them again).
 import { geoOrthographic, geoEquirectangular, geoPath, geoGraticule10 } from '../../vendor/d3-geo@3.1.1/d3-geo.js';
 import { createCamera } from '../../house/camera.js';
-import { sampleField, coreMask, onCore, onSpine, JET_CORE_MS } from './field.js';
+import { sampleField, coreMask, coreAids, jetName, onCore, onSpine, JET_CORE_MS } from './field.js';
 import { LAT_LIMIT, gridPoints } from './data.js';
 import { PLACES } from './places.js';
+import { pack, trace, readLand } from './sphere.js';
 
 const RAD = Math.PI / 180;
 export const N_BUCKETS = 8;          // lightness steps below the jet axis
@@ -27,16 +28,37 @@ export const SAMPLE_MS = 100, HIST = 30; // a thread is its last 3 s of path
 const CALM_MS = 1.0;                 // below this a parcel is a still dot
 const AXIS_TOL_MS = 1;               // the accent follows a parcel off the spine while it stays this fast
 const MAX_PARTICLES = 15000;
+const SPAWNS_PER_FRAME = 600;
 const MIN_PARTICLES = 1500;
 const AREA_PER_PARTICLE = 85;       // px² of visible globe per parcel: threads stay apart
-export const MIN_ZOOM = 0.6, MAX_ZOOM = 6;
+export const MIN_ZOOM = 0.6, MAX_ZOOM = 9;
+// Coast detail by zoom (art direction §7.6.2): 1:110m, 1:50m from the hemisphere, 1:10m from 4× that
+export const COAST_50M = 1.8, COAST_10M = 4 * COAST_50M;
+const COASTS = ['110m', '50m', '10m'];
 export const HOME = [35, -38];       // over the North Atlantic jet (35°W, 38°N)
 // Idle turning: two minutes' rest, then a 20° turn over 6 s on --e-both. It
 // stops for good at the first touch.
 export const REST_MS = 120000, GLIDE_MS = 6000, GLIDE_DEG = 20;
+// On the wall (art direction §3.4) the idle turn becomes a tour: the whole globe, then each of the
+// fastest jet cores at hemisphere scale with its point held, a stop every half minute, gliding as the
+// idle turn does. A touch stops it; after two minutes without one it goes on.
+export const TOUR_DWELL_MS = 30000, TOUR_ZOOM = 2.4;
 const easeBoth = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 // Zoom bands: the whole globe, a hemisphere, a region (art direction §9.3)
 export const bandOf = (zoom) => (zoom < 1.8 ? 'globe' : zoom < 3.5 ? 'hemisphere' : 'region');
+// how much of a band's aids is drawn at a zoom: they fade across its edges rather than cut
+const ramp = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+const inBand = (zoom, lo, hi) => (lo ? ramp(zoom, lo - 0.15, lo + 0.15) : 1) * (hi ? 1 - ramp(zoom, hi - 0.15, hi + 0.15) : 1);
+
+/** Where the Sun is overhead at a time (ms): [lon, lat], to a few hundredths of a degree. */
+export function subsolar(ms) {
+  const d = ms / 86400000 - 10957.5, r = Math.PI / 180;
+  const g = (357.529 + 0.98560028 * d) * r, q = 280.459 + 0.98564736 * d;
+  const L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * r, e = (23.439 - 0.00000036 * d) * r;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)) / r, dec = Math.asin(Math.sin(e) * Math.sin(L)) / r;
+  const gmst = 280.46061837 + 360.98564736629 * d;
+  return [wrap180(ra - gmst), dec];
+}
 
 function cssVar(el, name, fallback) {
   const v = getComputedStyle(el).getPropertyValue(name).trim();
@@ -101,6 +123,8 @@ export class Stage {
     this.lands = {};
     this.graticule = geoGraticule10();
     this.edges = { type: 'MultiLineString', coordinates: [parallel(LAT_LIMIT), parallel(-LAT_LIMIT)] };
+    this.packedGrat = pack(this.graticule.coordinates, { lines: true });
+    this.packedEdges = pack(this.edges.coordinates, { lines: true });
     this.missingGeo = null;
     this.showMissing = false;
     this.uv = new Float64Array(2);
@@ -199,26 +223,32 @@ export class Stage {
     this.resize();
   }
 
-  async _loadLand(res) {
+  // The land files are read and packed off the main thread (sphere.js as a worker), so
+  // even the 1:10m coast never holds a frame; without workers, here.
+  _loadLand(res) {
     if (this.lands[res]) return;
     this.lands[res] = 'loading';
     if (res === '110m') this.onStatus('coastlines', 'loading', 'Natural Earth 1:110m via world-atlas');
-    try {
-      const [{ feature }, topo] = await Promise.all([
-        import('../../vendor/topojson-client@3.1.0/topojson-client.js'),
-        fetch(new URL(`../../vendor/world-atlas@2.0.2/land-${res}.json`, import.meta.url)).then((r) => {
-          if (!r.ok) throw new Error(`HTTP ${r.status}`);
-          return r.json();
-        }),
-      ]);
-      this.lands[res] = feature(topo, topo.objects.land);
-      if (res !== '110m') this.lands[res].parts = splitLand(this.lands[res]);
+    const done = ({ packed, geo, error }) => {
+      if (error) {
+        this.lands[res] = null;
+        if (res === '110m') this.onStatus('coastlines', 'error', `coastlines unavailable: ${error}`);
+        return;
+      }
+      this.lands[res] = { packed, geo };
       this.onStatus('coastlines', 'ok', `Natural Earth 1:${res} (world-atlas)`);
       this._dirty = true;
-    } catch (e) {
-      this.lands[res] = null;
-      if (res === '110m') this.onStatus('coastlines', 'error', `coastlines unavailable: ${e.message}`);
+    };
+    const here = () => readLand(res).then(done, (e) => done({ error: e.message }));
+    if (typeof Worker === 'undefined') return here();
+    if (!this.worker) {
+      try {
+        this.worker = new Worker(new URL('./sphere.js', import.meta.url), { type: 'module' });
+        this.worker.onmessage = ({ data }) => this._landDone?.[data.res]?.(data);
+      } catch { this.worker = null; return here(); }
     }
+    (this._landDone ||= {})[res] = done;
+    this.worker.postMessage({ res });
   }
 
   // ---------------------------------------------------------------- view
@@ -231,10 +261,42 @@ export class Stage {
   }
 
   stopSpin(by = 'you moved the globe') {
+    this._lastInput = performance.now();
+    if (this.tour) { if (this.tour.held && this.heldLL === this.tour.held) this.setMarks({ held: null }); this.tour = null; }
     if (!this.spin) return;
     this.spin = false;
     this.spinStoppedBy = by;
     this.onInteract(by);
+  }
+
+  /** The wall: no pointer assumed, and the tour instead of the idle turn. */
+  setWall(on) { this.wall = Boolean(on); }
+
+  // One step of the wall's tour: glide to the next stop, then rest there.
+  _tourStep(dt) {
+    const cam = this.cam, T = (this.tour ||= { i: 0, rest: TOUR_DWELL_MS - 20000, glide: null, held: null });
+    if (T.glide) {
+      const g = T.glide;
+      g.t += dt;
+      const k = easeBoth(Math.min(1, g.t / GLIDE_MS));
+      cam.state.yaw = cam.goal.yaw = g.from[0] + (g.to[0] - g.from[0]) * k;
+      cam.state.pitch = cam.goal.pitch = g.from[1] + (g.to[1] - g.from[1]) * k;
+      cam.state.logD = cam.goal.logD = g.from[2] + (g.to[2] - g.from[2]) * k;
+      if (g.t < GLIDE_MS) return;
+      T.glide = null; T.rest = 0;
+      if (g.hold) { T.held = g.hold; this.setMarks({ held: g.hold }); }
+      return;
+    }
+    if ((T.rest += dt) < TOUR_DWELL_MS) return;
+    const jets = (this.aids?.jets || []).slice(0, 3);
+    T.i = (T.i + 1) % (jets.length + 1);
+    const J = jets[T.i - 1], next = J || jets[0];
+    if (T.held && this.heldLL === T.held) this.setMarks({ held: null });
+    T.held = null;
+    const lon = next ? next.lon : -HOME[0], lat = J ? J.lat : next ? 30 * Math.sign(next.lat) : -HOME[1];
+    const to = [this._near(-lon * RAD, cam.state.yaw), Math.max(-80 * RAD, Math.min(80 * RAD, -lat * RAD)), J ? -Math.log10(TOUR_ZOOM) : 0];
+    this.anchor = null;
+    T.glide = { t: 0, from: [cam.state.yaw, cam.state.pitch, cam.state.logD], to, hold: J ? [J.lon, J.lat] : null };
   }
 
   /** Home: the opening view, reached by the camera's own smoothing. */
@@ -289,7 +351,7 @@ export class Stage {
     let p;
     if (this.projKind === 'globe') {
       const r = this.baseRadius * this.zoom;
-      p = geoOrthographic().scale(r).translate([W / 2, H / 2]).rotate([r0, r1]).clipAngle(90).precision(0.6);
+      p = geoOrthographic().scale(r).translate([W / 2, H / 2]).rotate([r0, r1]).clipAngle(90);
       this.radius = r;
       this.bbox = [Math.max(0, W / 2 - r), Math.max(0, H / 2 - r), Math.min(W, W / 2 + r), Math.min(H, H / 2 + r)];
       const half = Math.hypot(W, H) / 2;
@@ -313,6 +375,7 @@ export class Stage {
     // the view's centre on the sphere, for spawning
     const cl = -r0 * RAD, cp = P0; // the centre is at longitude −rot[0], latitude −rot[1]
     this.cx3 = [Math.cos(cp) * Math.cos(cl), Math.cos(cp) * Math.sin(cl), Math.sin(cp)];
+    this.view = { cR: this.cR, sR: this.sR, cP: this.cP, sP: this.sP, tx: this.tx, ty: this.ty, s: this.s, c: this.cx3, reach: this.visAngle + 2 * RAD, W, H: this.H };
   }
 
   // Project a unit vector (globe): returns z (≤0.02 = far side) and writes x, y.
@@ -413,10 +476,33 @@ export class Stage {
     this.mode = field.kind;
     if (stale !== this.stale) { this.stale = stale; this._styles(); }
     this.missingGeo = this._missingGeometry(field);
+    this.packedMissing = this.missingGeo && pack(this.missingGeo.coordinates);
+    this.aids = field.kind === 'wind' ? coreAids(field) : null;
+    this.packedOutline = this.aids?.segs.length ? pack(this.aids.segs, { lines: true }) : null;
     this.core = field.kind === 'wind' ? coreMask(field) : null;
     this._dirty = true;
     this._retarget();
     if (first) this._seed();
+  }
+
+  /** The hour shown: the terminator is drawn for it. */
+  setTime(ms) {
+    if (!(ms > 0) || ms === this.timeMs) return;
+    this.timeMs = ms;
+    this.sun = subsolar(ms);
+    // the great circle 90° from the Sun, every 2°
+    const S = unit(...this.sun), A = Math.abs(S[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+    let E = [A[1] * S[2] - A[2] * S[1], A[2] * S[0] - A[0] * S[2], A[0] * S[1] - A[1] * S[0]];
+    const el = Math.hypot(...E); E = E.map((x) => x / el);
+    const N = [S[1] * E[2] - S[2] * E[1], S[2] * E[0] - S[0] * E[2], S[0] * E[1] - S[1] * E[0]];
+    const ring = [];
+    for (let k = 0; k <= 180; k++) {
+      const a = k * 2 * RAD, x = Math.cos(a) * E[0] + Math.sin(a) * N[0], y = Math.cos(a) * E[1] + Math.sin(a) * N[1], z = Math.cos(a) * E[2] + Math.sin(a) * N[2];
+      ring.push([Math.atan2(y, x) / RAD, Math.asin(Math.max(-1, Math.min(1, z))) / RAD]);
+    }
+    this.term = { type: 'LineString', coordinates: ring };
+    this.packedTerm = pack([ring], { lines: true });
+    this._dirty = true;
   }
 
   setStale(stale) {
@@ -479,50 +565,48 @@ export class Stage {
   }
 
   // ---------------------------------------------------------------- drawing
-  // Natural Earth 1:110m for the whole globe, 1:50m closer in (art direction §7.6.2; 1:50m over
-  // the whole globe costs 45 ms a frame to clip, so it waits for the hemisphere band)
+  // Natural Earth 1:110m for the whole globe, 1:50m from the hemisphere, 1:10m from four times
+  // closer (art direction §7.6.2); the flat map keeps 1:110m.
   _coastRes() {
-    return this.projKind !== 'globe' || this.zoom < 1.8 ? '110m' : '50m';
-  }
-  /** The 1:50m land, every point near the view and one in 24 beyond it (those are off the stage or past the horizon). */
-  _landNear(land) {
-    if (!land.parts) return land;
-    const c = this.cx3, cosReach = Math.cos(Math.min(Math.PI, this.visAngle + 3 * RAD));
-    const coordinates = [];
-    for (const p of land.parts) {
-      const rings = p.coords.map((ring, k) => {
-        const u = p.units[k], out = [];
-        for (let i = 0, n = ring.length; i < n; i++) {
-          const near = u[3 * i] * c[0] + u[3 * i + 1] * c[1] + u[3 * i + 2] * c[2] > cosReach;
-          if (near || i % 24 === 0 || i === n - 1) out.push(ring[i]);
-        }
-        return out;
-      });
-      coordinates.push(rings);
-    }
-    return { type: 'MultiPolygon', coordinates };
+    if (this.projKind !== 'globe' || this.zoom < COAST_50M) return '110m';
+    return this.zoom < COAST_10M ? '50m' : '10m';
   }
 
   _renderBase() {
-    const ctx = this.baseCtx, path = this.path, t = this.theme;
-    if (!path) return;
+    const ctx = this.baseCtx, t = this.theme;
+    if (!ctx || !this.proj) return;
     ctx.clearRect(0, 0, this.W, this.H);
     const globe = this.projKind === 'globe';
-    const sphere = { type: 'Sphere' };
-    ctx.beginPath(); path(sphere); ctx.fillStyle = t.sphere; ctx.fill();
-    ctx.beginPath(); path(this.graticule); ctx.strokeStyle = t.grat; ctx.lineWidth = 0.5; ctx.stroke();
-    let res = this._coastRes();
-    if (res !== '110m' && this.lands[res] === undefined) this._loadLand(res);
-    // while the camera moves, the 1:110m coast is drawn: it costs a fifth as much
-    if (this.motion > 0.05 || !(this.lands[res] && this.lands[res] !== 'loading')) res = '110m';
-    const land = this.lands[res];
-    if (land && land !== 'loading') {
-      ctx.beginPath(); path(this._landNear(land));
-      ctx.fillStyle = t.land; ctx.fill();
+    const res = this._coastRes();
+    if (this.lands[res] === undefined) this._loadLand(res);
+    // until a finer file has arrived, the next coarser one
+    let land = null;
+    for (let k = COASTS.indexOf(res); k >= 0 && !land; k--) if (this.lands[COASTS[k]]?.packed) { land = this.lands[COASTS[k]]; this._coastDrawn = COASTS[k]; }
+    if (!globe) {
+      const path = this.path, sphere = { type: 'Sphere' };
+      ctx.beginPath(); path(sphere); ctx.fillStyle = t.sphere; ctx.fill();
+      ctx.beginPath(); path(this.graticule); ctx.strokeStyle = t.grat; ctx.lineWidth = 0.5; ctx.stroke();
+      const geo = this.lands['110m']?.geo;
+      if (geo) { ctx.beginPath(); path(geo); ctx.fillStyle = t.land; ctx.fill(); ctx.strokeStyle = t.coast; ctx.lineWidth = 0.7; ctx.stroke(); }
+      if (this.term) { ctx.beginPath(); path(this.term); this._strokeTerm(ctx, 1); }
+      return;
+    }
+    const v = this.view, disc = () => { ctx.beginPath(); ctx.arc(this.tx, this.ty, this.s, 0, 2 * Math.PI); };
+    disc(); ctx.fillStyle = t.sphere; ctx.fill();
+    ctx.beginPath(); trace(ctx, this.packedGrat, v); ctx.strokeStyle = t.grat; ctx.lineWidth = 0.5; ctx.stroke();
+    if (land) {
+      ctx.beginPath(); trace(ctx, land.packed, v);
+      ctx.fillStyle = t.land; ctx.fill('evenodd');
       ctx.strokeStyle = t.coast; ctx.lineWidth = 0.7; ctx.stroke();
     }
-    this._coastDrawn = res;
-    if (globe) { ctx.beginPath(); path(sphere); ctx.strokeStyle = t.rim; ctx.lineWidth = 1; ctx.stroke(); }
+    const a = inBand(this.zoom, 0, COAST_50M);
+    if (this.packedTerm && a > 0) { ctx.beginPath(); trace(ctx, this.packedTerm, v); this._strokeTerm(ctx, a); }
+    disc(); ctx.strokeStyle = t.rim; ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  // The terminator (§9.3, the whole globe): a hairline where it is sunset and sunrise at the hour shown.
+  _strokeTerm(ctx, a) {
+    ctx.globalAlpha = a; ctx.strokeStyle = this.theme.edge; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
   }
 
   /** Shear shading, the hatching where there is no data, and the 80° edge (dashed). */
@@ -532,11 +616,14 @@ export class Stage {
     ctx.clearRect(0, 0, W, H);
     const f = this.field;
     if (f && this.mode === 'shear') this._renderShade(step);
+    const globe = this.projKind === 'globe';
     if (this.missingGeo && this.showMissing) {
-      ctx.beginPath(); this.rpath(this.missingGeo);
-      ctx.fillStyle = this.missingPattern; ctx.fill();
+      ctx.beginPath();
+      if (globe) trace(ctx, this.packedMissing, this.view); else this.rpath(this.missingGeo);
+      ctx.fillStyle = this.missingPattern; ctx.fill('evenodd');
     }
-    ctx.beginPath(); this.rpath(this.edges);
+    ctx.beginPath();
+    if (globe) trace(ctx, this.packedEdges, this.view); else this.rpath(this.edges);
     if (ctx.setLineDash) ctx.setLineDash([2, 3]);
     ctx.strokeStyle = this.theme.edge; ctx.lineWidth = 1; ctx.stroke();
     if (ctx.setLineDash) ctx.setLineDash([]);
@@ -573,21 +660,27 @@ export class Stage {
     const band = this.projKind === 'globe' ? bandOf(this.zoom) : 'globe';
     this.labels = [];
     if (band === 'region') {
-      // the model's grid: every point a faint dot, so the 5° spacing is seen
-      for (const g of (this._grid ||= gridPoints())) {
-        if (!this.project(g.lon, g.lat, p) || p[0] < -4 || p[1] < -4 || p[0] > this.W + 4 || p[1] > this.H + 4) continue;
-        ctx.fillStyle = t.backdrop; ctx.fillRect(p[0] - 2.5, p[1] - 2.5, 5, 5);
-        ctx.fillStyle = t.mark; ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3);
+      // the model's grid: every point a faint dot, so the 5° spacing is seen (two fills for all)
+      const gx = (this._grid ||= gridUnits()), xy = (this._gridXY ||= new Float32Array(2 * gx.length / 3));
+      let n = 0;
+      for (let k = 0; k < gx.length; k += 3) {
+        if (this._proj3(gx[k], gx[k + 1], gx[k + 2], p) <= 0.02 || p[0] < -4 || p[1] < -4 || p[0] > this.W + 4 || p[1] > this.H + 4) continue;
+        xy[n++] = p[0]; xy[n++] = p[1];
+      }
+      for (const [half, color] of [[2.5, t.backdrop], [1.5, t.mark]]) {
+        ctx.beginPath();
+        for (let k = 0; k < n; k += 2) ctx.rect(xy[k] - half, xy[k + 1] - half, 2 * half, 2 * half);
+        ctx.fillStyle = color; ctx.fill();
       }
       // at most six places, by rank, none overlapping another
       const fs = Math.round(12 * (this.rootScale || 1));
-      ctx.font = `500 ${fs}px ${t.font}`;
-      ctx.textBaseline = 'middle';
       const boxes = [];
       for (const [name, lon, lat] of PLACES) {
         if (boxes.length >= 6) break;
         if (!this.project(lon, lat, p)) continue;
-        const w = ctx.measureText(name).width, x = p[0], y = p[1];
+        const sp = this._labelSprite(name, fs);
+        if (!sp) { this._marksDirty = true; continue; } // set one name a frame; this one comes next frame
+        const w = sp.textWidth, x = p[0], y = p[1];
         let bx = x + 8;
         if (bx + w > this.W - 24) bx = x - 8 - w;
         const box = [Math.min(x - 3, bx) - 4, y - fs / 2 - 4, Math.max(x + 3, bx + w) + 4, y + fs / 2 + 4];
@@ -595,13 +688,11 @@ export class Stage {
         if (boxes.some((b) => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) continue;
         boxes.push(box);
         ctx.fillStyle = t.ink; ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
-        ctx.shadowColor = t.backdrop; ctx.shadowBlur = 6;
-        ctx.fillText(name, bx, y);
-        ctx.shadowBlur = 2; ctx.fillText(name, bx, y);
-        ctx.shadowBlur = 0;
+        ctx.drawImage(sp, bx - 8, y - fs / 2 - 8, w + 16, fs + 16);
         this.labels.push(name);
       }
     }
+    if (this.projKind === 'globe') this._renderAids(ctx);
     const ring = (ll, color, r, w) => {
       if (!ll || !this.project(ll[0], ll[1], p)) return;
       ctx.strokeStyle = color; ctx.lineWidth = w;
@@ -615,6 +706,74 @@ export class Stage {
       ctx.beginPath(); ctx.moveTo(this.tx - 12, this.ty); ctx.lineTo(this.tx - 4, this.ty); ctx.moveTo(this.tx + 4, this.ty); ctx.lineTo(this.tx + 12, this.ty);
       ctx.moveTo(this.tx, this.ty - 12); ctx.lineTo(this.tx, this.ty - 4); ctx.moveTo(this.tx, this.ty + 4); ctx.lineTo(this.tx, this.ty + 12); ctx.stroke();
     }
+  }
+
+  /**
+   * The aids of the whole globe and of a hemisphere (§9.3), each labelled once: "night" beside the
+   * terminator; the 50 m/s line round the jet's core, and the jet's name at its fastest point in view.
+   */
+  _renderAids(ctx) {
+    const t = this.theme, p = this.pt, fs = Math.round(12 * (this.rootScale || 1));
+    const label = (text, x, y, alpha) => {
+      const sp = this._labelSprite(text, fs);
+      if (!sp) { this._marksDirty = true; return; }
+      ctx.globalAlpha = alpha; ctx.drawImage(sp, x - 8, y - fs / 2 - 8, sp.textWidth + 16, fs + 16); ctx.globalAlpha = 1;
+    };
+    const onStage = (x, y, w) => x > 24 && x + w < this.W - 24 && y > 24 && y < this.H - 112;
+    // "night", once, at the point of the terminator nearest the view's centre, on its night side
+    const g = inBand(this.zoom, 0, COAST_50M);
+    if (this.sun && g > 0) {
+      const S = unit(this.sun[0], this.sun[1]), c = this.cx3, k = c[0] * S[0] + c[1] * S[1] + c[2] * S[2];
+      let T = [c[0] - k * S[0], c[1] - k * S[1], c[2] - k * S[2]];
+      const l = Math.hypot(...T);
+      if (l > 1e-6) {
+        T = T.map((x) => x / l);
+        const N = [T[0] - 0.08 * S[0], T[1] - 0.08 * S[1], T[2] - 0.08 * S[2]], q = [0, 0];
+        if (this._proj3(...T, p) > 0.02 && this._proj3(...N, q) > 0.02) {
+          const dx = q[0] - p[0], dy = q[1] - p[1], dl = Math.hypot(dx, dy) || 1;
+          const x = p[0] + 14 * dx / dl, y = p[1] + 14 * dy / dl, sp = this._labelSprite('night', fs);
+          const w = sp ? sp.textWidth : 40, bx = dx < 0 ? x - w : x;
+          if (onStage(bx, y, w)) label('night', bx, y, g);
+        }
+      }
+    }
+    // the hemisphere: the 50 m/s line round the jet's core, and the jet's name
+    const h = inBand(this.zoom, COAST_50M, 3.5);
+    if (!this.aids || h <= 0 || this.stale) return;
+    if (this.packedOutline) {
+      ctx.beginPath(); trace(ctx, this.packedOutline, this.view);
+      ctx.globalAlpha = 0.75 * h; ctx.strokeStyle = t.ink; ctx.lineWidth = 1; ctx.setLineDash?.([4, 3]); ctx.stroke(); ctx.setLineDash?.([]); ctx.globalAlpha = 1;
+    }
+    const jet = this.aids.jets.find((J) => this._proj3(...J.u, p) > 0.2 && onStage(p[0], p[1], 120));
+    if (!jet) return;
+    this._proj3(...jet.u, p);
+    ctx.globalAlpha = h; ctx.fillStyle = t.ink; ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); ctx.globalAlpha = 1;
+    const name = `${jetName(jet.lat)[0].toUpperCase()}${jetName(jet.lat).slice(1)} · dashes at 50 m/s`;
+    label(name, p[0] + 14, p[1], h); // clear of a held ring
+  }
+
+  /** A place's name on its halo, set once (a font, a measure and a blur every frame are costly), at the device's pixels. */
+  _labelSprite(name, fs) {
+    const t = this.theme, key = `${name}|${fs}|${t.font}|${t.ink}|${t.backdrop}|${this.dpr}`;
+    const cache = (this._sprites ||= new Map());
+    let c = cache.get(key);
+    if (c) return c;
+    if (this._spriteMade === this._frameNo) return null;
+    this._spriteMade = this._frameNo;
+    c = document.createElement('canvas');
+    const d = this.dpr || 1, font = `500 ${fs}px ${t.font}`;
+    let x = c.getContext('2d');
+    x.font = font;
+    const w = c.textWidth = x.measureText(name).width;
+    c.width = Math.ceil((w + 16) * d); c.height = Math.ceil((fs + 16) * d); // resizing resets the context
+    x = c.getContext('2d');
+    x.setTransform(d, 0, 0, d, 0, 0);
+    x.font = font; x.textBaseline = 'middle'; x.fillStyle = t.ink;
+    x.shadowColor = t.backdrop; x.shadowBlur = 6 * d; x.fillText(name, 8, 8 + fs / 2);
+    x.shadowBlur = 2 * d; x.fillText(name, 8, 8 + fs / 2);
+    if (cache.size > 200) cache.clear();
+    cache.set(key, c);
+    return c;
   }
 
   // ---------------------------------------------------------------- parcels
@@ -641,9 +800,8 @@ export class Stage {
     this.cap = cap;
     if (this.active && Math.abs(target - this.target) < 0.05 * this.target) return; // small changes wait: no churn while zooming
     this.target = target;
-    if (this.field && this.active < this.target) {
-      for (let i = this.active; i < this.target; i++) { this._spawn(i); this.age[i] = Math.random() * this.maxAge[i] * 0.5; }
-    }
+    // new parcels start as spent ones, and the frame loop brings them in a few hundred at a time
+    if (this.field && this.active < this.target) for (let i = this.active; i < this.target; i++) { this.hn[i] = 0; this.age[i] = this.maxAge[i] + 1; }
     if (this.field) this.active = this.target;
   }
 
@@ -684,12 +842,17 @@ export class Stage {
   // ---------------------------------------------------------------- the frame
   _frame(ts) {
     requestAnimationFrame(this._frame);
+    this._frameNo = (this._frameNo || 0) + 1;
     const dt = this._lastTs ? Math.max(1, Math.min(50, ts - this._lastTs)) : 16.7;
     this._lastTs = ts;
     const cam = this.cam;
 
-    // the idle turn: rest, then 20° over 6 s, until the first touch
-    if (this.spin && this.projKind === 'globe' && !cam.held) {
+    const before = [cam.state.yaw, cam.state.pitch, cam.state.logD]; // before the idle turn or the tour moves it
+    // the wall's tour goes on after two quiet minutes
+    if (this.wall && !this.spin && !this.reduced && !cam.held && ts - (this._lastInput || 0) > REST_MS) this.spin = true;
+    // the idle turn: rest, then 20° over 6 s, until the first touch; on the wall, the tour
+    if (this.spin && this.projKind === 'globe' && !cam.held && this.wall) this._tourStep(dt);
+    else if (this.spin && this.projKind === 'globe' && !cam.held) {
       const t0 = this._spinT, t1 = (this._spinT = (t0 + dt) % (REST_MS + GLIDE_MS));
       const at = (t) => easeBoth(Math.max(0, Math.min(1, (t - REST_MS) / GLIDE_MS)));
       const d = GLIDE_DEG * RAD * ((t1 < t0 ? 1 : at(t1)) - at(t0));
@@ -697,7 +860,6 @@ export class Stage {
     }
 
     // the camera
-    const before = [cam.state.yaw, cam.state.pitch, cam.state.logD];
     cam.step(dt, ts);
     if (this.projKind !== 'globe') { cam.state.pitch = cam.goal.pitch = 0; cam.state.logD = cam.goal.logD = 0; }
     this.zoom = 10 ** -cam.state.logD;
@@ -717,7 +879,6 @@ export class Stage {
     const moving = cam.held || Boolean(cam.velocity) || Boolean(cam.flight) || Math.abs(cam.goal.logD - cam.state.logD) > 2e-3
       || Math.abs(cam.goal.yaw - cam.state.yaw) + Math.abs(cam.goal.pitch - cam.state.pitch) > 2e-3;
     // fewer, shorter threads while it moves; back over --d-move once settled
-    const was = this.motion;
     this.motion = moving ? 1 - (1 - this.motion) * Math.pow(2, -dt / 40) : this.motion * Math.pow(2, -dt / 100);
     if (this.motion < 0.01) this.motion = 0;
 
@@ -733,9 +894,9 @@ export class Stage {
       this._fine = this.motion <= 0.05;
       this.onView(this.viewInfo());
     } else if (!this._fine && this.motion <= 0.05) {
-      this._renderBase(); this._renderOverlay(3); this._fine = true; this._marksDirty = true; this.onView(this.viewInfo());
-    } else if (was > 0 && this.motion === 0 && this._coastDrawn !== this._coastRes()) this._renderBase();
-    if (this._marksDirty) { this._renderMarks(); this._marksDirty = false; }
+      this._renderOverlay(3); this._fine = true; this._marksDirty = true; this.onView(this.viewInfo());
+    }
+    if (this._marksDirty) { this._marksDirty = false; this._renderMarks(); }
 
     const t0 = performance.now();
     this._threads(dt);
@@ -770,9 +931,10 @@ export class Stage {
     this.sampleAcc += dt;
     const push = this.sampleAcc >= SAMPLE_MS;
     if (push) this.sampleAcc %= SAMPLE_MS;
+    let spawns = SPAWNS_PER_FRAME; // a turn or a zoom can spend thousands at once: they come back over frames
     for (let i = 0; i < this.active; i++) {
       this.age[i] += dt;
-      if (this.age[i] > this.maxAge[i]) { this._spawn(i); continue; }
+      if (this.age[i] > this.maxAge[i]) { if (spawns-- > 0) this._spawn(i); continue; }
       const lon = this.lon[i], lat = this.lat[i];
       if (!sampleField(f, lon, lat, uv)) { this._spawn(i); continue; }
       const speed = Math.sqrt(uv[0] * uv[0] + uv[1] * uv[1]);
@@ -955,18 +1117,11 @@ export class Stage {
   }
 }
 
-/** Each polygon of a land feature, with each point as a unit vector, for thinning by distance from the view. */
-function splitLand(f) {
-  const geoms = f.type === 'FeatureCollection' ? f.features.map((x) => x.geometry) : [f.geometry];
-  const parts = [];
-  for (const g of geoms) for (const coords of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) {
-    const units = coords.map((ring) => {
-      const u = new Float32Array(ring.length * 3);
-      ring.forEach(([lo, la], i) => { const cp = Math.cos(la * RAD); u[3 * i] = cp * Math.cos(lo * RAD); u[3 * i + 1] = cp * Math.sin(lo * RAD); u[3 * i + 2] = Math.sin(la * RAD); });
-      return u;
-    });
-    parts.push({ coords, units });
-  }
-  return parts;
+const unit = (lon, lat) => { const cp = Math.cos(lat * RAD); return [cp * Math.cos(lon * RAD), cp * Math.sin(lon * RAD), Math.sin(lat * RAD)]; };
+/** The model's grid points as unit vectors. */
+function gridUnits() {
+  const g = gridPoints(), u = new Float32Array(3 * g.length);
+  g.forEach(({ lon, lat }, k) => { const cp = Math.cos(lat * RAD); u[3 * k] = cp * Math.cos(lon * RAD); u[3 * k + 1] = cp * Math.sin(lon * RAD); u[3 * k + 2] = Math.sin(lat * RAD); });
+  return u;
 }
 const sameLL = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
