@@ -35,6 +35,10 @@ export const MIN_ZOOM = 0.6, MAX_ZOOM = 9;
 // Coast detail by zoom (art direction §7.6.2): 1:110m, 1:50m from the hemisphere, 1:10m from 4× that
 export const COAST_50M = 1.8, COAST_10M = 4 * COAST_50M;
 const COASTS = ['110m', '50m', '10m'];
+const COAST_FADE_MS = 240;           // --d-swap: one coast crossfades into the next
+// Night (§4.3.2): how far either side of the terminator the shading fades (the Sun's height as a sine,
+// about 6°), and how strongly it holds the night side to the night colour
+const NIGHT_SOFT = 0.1, NIGHT_ALPHA = 1;
 export const HOME = [35, -38];       // over the North Atlantic jet (35°W, 38°N)
 // Idle turning: two minutes' rest, then a 20° turn over 6 s on --e-both. It
 // stops for good at the first touch.
@@ -485,24 +489,18 @@ export class Stage {
     if (first) this._seed();
   }
 
-  /** The hour shown: the terminator is drawn for it. */
+  /** The hour shown: night is shaded for it. */
   setTime(ms) {
     if (!(ms > 0) || ms === this.timeMs) return;
     this.timeMs = ms;
-    this.sun = subsolar(ms);
-    // the great circle 90° from the Sun, every 2°
-    const S = unit(...this.sun), A = Math.abs(S[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
-    let E = [A[1] * S[2] - A[2] * S[1], A[2] * S[0] - A[0] * S[2], A[0] * S[1] - A[1] * S[0]];
-    const el = Math.hypot(...E); E = E.map((x) => x / el);
-    const N = [S[1] * E[2] - S[2] * E[1], S[2] * E[0] - S[0] * E[2], S[0] * E[1] - S[1] * E[0]];
-    const ring = [];
-    for (let k = 0; k <= 180; k++) {
-      const a = k * 2 * RAD, x = Math.cos(a) * E[0] + Math.sin(a) * N[0], y = Math.cos(a) * E[1] + Math.sin(a) * N[1], z = Math.cos(a) * E[2] + Math.sin(a) * N[2];
-      ring.push([Math.atan2(y, x) / RAD, Math.asin(Math.max(-1, Math.min(1, z))) / RAD]);
-    }
-    this.term = { type: 'LineString', coordinates: ring };
-    this.packedTerm = pack([ring], { lines: true });
+    this.sun = unit(...subsolar(ms));
     this._dirty = true;
+  }
+  /** Whether the Sun is down at [lon, lat] at the hour shown. */
+  isNight(lon, lat) {
+    if (!this.sun) return false;
+    const u = unit(lon, lat), S = this.sun;
+    return u[0] * S[0] + u[1] * S[1] + u[2] * S[2] < 0;
   }
 
   setStale(stale) {
@@ -579,34 +577,113 @@ export class Stage {
     const globe = this.projKind === 'globe';
     const res = this._coastRes();
     if (this.lands[res] === undefined) this._loadLand(res);
-    // until a finer file has arrived, the next coarser one
-    let land = null;
-    for (let k = COASTS.indexOf(res); k >= 0 && !land; k--) if (this.lands[COASTS[k]]?.packed) { land = this.lands[COASTS[k]]; this._coastDrawn = COASTS[k]; }
+    const veil = this._nightVeil();
     if (!globe) {
       const path = this.path, sphere = { type: 'Sphere' };
       ctx.beginPath(); path(sphere); ctx.fillStyle = t.sphere; ctx.fill();
       ctx.beginPath(); path(this.graticule); ctx.strokeStyle = t.grat; ctx.lineWidth = 0.5; ctx.stroke();
       const geo = this.lands['110m']?.geo;
-      if (geo) { ctx.beginPath(); path(geo); ctx.fillStyle = t.land; ctx.fill(); ctx.strokeStyle = t.coast; ctx.lineWidth = 0.7; ctx.stroke(); }
-      if (this.term) { ctx.beginPath(); path(this.term); this._strokeTerm(ctx, 1); }
+      if (geo) { ctx.beginPath(); path(geo); ctx.fillStyle = t.land; ctx.fill(); }
+      this._drawVeil(ctx, veil);
+      if (geo) { ctx.strokeStyle = t.coast; ctx.lineWidth = 0.7; ctx.stroke(); }
+      this._landShown = null;
       return;
     }
-    const v = this.view, disc = () => { ctx.beginPath(); ctx.arc(this.tx, this.ty, this.s, 0, 2 * Math.PI); };
-    disc(); ctx.fillStyle = t.sphere; ctx.fill();
-    ctx.beginPath(); trace(ctx, this.packedGrat, v); ctx.strokeStyle = t.grat; ctx.lineWidth = 0.5; ctx.stroke();
-    if (land) {
-      ctx.beginPath(); trace(ctx, land.packed, v);
-      ctx.fillStyle = t.land; ctx.fill('evenodd');
-      ctx.strokeStyle = t.coast; ctx.lineWidth = 0.7; ctx.stroke();
+    // until a finer file has arrived, the next coarser one
+    let land = null;
+    for (let k = COASTS.indexOf(res); k >= 0 && !land; k--) if (this.lands[COASTS[k]]?.packed) { land = this.lands[COASTS[k]]; this._coastDrawn = COASTS[k]; }
+    // a change of coast crossfades over --d-swap (§5.3.5): the old one drawn here, the new over it
+    const now = performance.now();
+    if (land !== this._landShown) {
+      this._fade = this._landShown ? { from: this._landShown, t0: now } : null;
+      this._landShown = land;
     }
-    const a = inBand(this.zoom, 0, COAST_50M);
-    if (this.packedTerm && a > 0) { ctx.beginPath(); trace(ctx, this.packedTerm, v); this._strokeTerm(ctx, a); }
-    disc(); ctx.strokeStyle = t.rim; ctx.lineWidth = 1; ctx.stroke();
+    const k = this._fade ? easeBoth(Math.min(1, (now - this._fade.t0) / COAST_FADE_MS)) : 1;
+    if (k >= 1) this._fade = null;
+    this._globeLayer(ctx, this._fade ? this._fade.from : land, veil);
+    if (this._fade) {
+      const sc = (this._scratch ||= document.createElement('canvas'));
+      if (sc.width !== this.base.width || sc.height !== this.base.height) { sc.width = this.base.width; sc.height = this.base.height; }
+      const x = sc.getContext('2d');
+      x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); x.clearRect(0, 0, this.W, this.H);
+      this._globeLayer(x, land, veil);
+      ctx.globalAlpha = k; ctx.drawImage(sc, 0, 0, this.W, this.H); ctx.globalAlpha = 1;
+    }
+    ctx.beginPath(); ctx.arc(this.tx, this.ty, this.s, 0, 2 * Math.PI); ctx.strokeStyle = t.rim; ctx.lineWidth = 1; ctx.stroke();
   }
 
-  // The terminator (§9.3, the whole globe): a hairline where it is sunset and sunrise at the hour shown.
-  _strokeTerm(ctx, a) {
-    ctx.globalAlpha = a; ctx.strokeStyle = this.theme.edge; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+  /** The globe's ground: the sea, the graticule, the land, night over them, then the coast on top. */
+  _globeLayer(ctx, land, veil) {
+    const t = this.theme, v = this.view;
+    ctx.beginPath(); ctx.arc(this.tx, this.ty, this.s, 0, 2 * Math.PI); ctx.fillStyle = t.sphere; ctx.fill();
+    ctx.beginPath(); trace(ctx, this.packedGrat, v); ctx.strokeStyle = t.grat; ctx.lineWidth = 0.5; ctx.stroke();
+    if (land) { ctx.beginPath(); trace(ctx, land.packed, v); ctx.fillStyle = t.land; ctx.fill('evenodd'); }
+    this._drawVeil(ctx, veil);
+    if (land) { ctx.strokeStyle = t.coast; ctx.lineWidth = 0.7; ctx.stroke(); } // the land's path is still the current one
+  }
+
+  /**
+   * Night (§4.3.2), as the solar system shades its Earth: the night side is the backdrop and one step toward
+   * the ink, so it stays a disc and never a hole, and it falls to the day side through a soft terminator, one
+   * smooth function of the Sun's height (no crease, no line). It is worked out on a coarse grid of the view
+   * (a soft edge needs no more) and drawn over the ground, under the coast and the threads.
+   */
+  _nightVeil() {
+    if (!this.sun) return null;
+    const globe = this.projKind === 'globe', b = this.bbox;
+    const step = globe ? Math.max(4, Math.min(24, this.radius * 0.045)) : 8;
+    const w = Math.ceil((b[2] - b[0]) / step) + 1, h = Math.ceil((b[3] - b[1]) / step) + 1;
+    const c = (this._veil ||= document.createElement('canvas'));
+    if (c.width !== w || c.height !== h || !this._veilImg) { c.width = w; c.height = h; this._veilImg = new ImageData(w, h); }
+    const img = this._veilImg, d = img.data, S = this.sun, s = this.s, n = this._nightRgb();
+    let Sx, Sy, Sz;
+    if (globe) { // the Sun in the view's frame: x right, y up, z toward the viewer
+      const px = this.cR * S[0] - this.sR * S[1];
+      Sx = this.sR * S[0] + this.cR * S[1]; Sy = this.cP * S[2] - this.sP * px; Sz = this.sP * S[2] + this.cP * px;
+    }
+    for (let j = 0, o = 0; j < h; j++) {
+      const y = b[1] + (j + 0.5) * step;
+      const lat = -(y - this.ty) / s, cl = Math.cos(lat), sl = Math.sin(lat);
+      for (let i = 0; i < w; i++, o += 4) {
+        const x = b[0] + (i + 0.5) * step;
+        let mu;
+        if (globe) {
+          let X = (x - this.tx) / s, Y = -(y - this.ty) / s;
+          const rr = X * X + Y * Y;
+          if (rr > 1) { const r = Math.sqrt(rr); X /= r; Y /= r; } // past the limb, the limb's value: no dark fringe
+          mu = Sx * X + Sy * Y + Sz * Math.sqrt(Math.max(0, 1 - X * X - Y * Y));
+        } else {
+          const lon = (x - this.tx) / s - this.rot[0] * RAD;
+          mu = cl * Math.cos(lon) * S[0] + cl * Math.sin(lon) * S[1] + sl * S[2];
+        }
+        const e = Math.max(0, Math.min(1, (mu + NIGHT_SOFT) / (2 * NIGHT_SOFT))), a = 1 - e * e * (3 - 2 * e);
+        d[o] = n[0]; d[o + 1] = n[1]; d[o + 2] = n[2]; d[o + 3] = 255 * NIGHT_ALPHA * a;
+      }
+    }
+    c.getContext('2d').putImageData(img, 0, 0);
+    return { c, x: b[0], y: b[1], w: w * step, h: h * step };
+  }
+  // Darkening toward the night colour, never lightening: where the ground is the backdrop already (the night
+  // palette's sea) it stays, so the night side never reads as the lit one.
+  _drawVeil(ctx, veil) {
+    if (!veil) return;
+    ctx.save();
+    ctx.beginPath();
+    if (this.projKind === 'globe') ctx.arc(this.tx, this.ty, this.s, 0, 2 * Math.PI);
+    else ctx.rect(this.bbox[0], this.bbox[1], this.bbox[2] - this.bbox[0], this.bbox[3] - this.bbox[1]);
+    ctx.clip();
+    ctx.globalCompositeOperation = 'darken'; ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(veil.c, veil.x, veil.y, veil.w, veil.h);
+    ctx.restore();
+  }
+  /** The night side's colour: the backdrop and one step toward the ink, 0.12 of the way in sRGB (as the solar system's). */
+  _nightRgb() {
+    const t = this.theme, key = `${t.backdrop}|${t.ink}`;
+    if (this._night?.key !== key) {
+      const b = rgbOf(t.backdrop).split(',').map(Number), k = rgbOf(t.ink).split(',').map(Number);
+      this._night = { key, rgb: b.map((x, i) => Math.round(x + (k[i] - x) * 0.12)) };
+    }
+    return this._night.rgb;
   }
 
   /** Shear shading, the hatching where there is no data, and the 80° edge (dashed). */
@@ -709,8 +786,8 @@ export class Stage {
   }
 
   /**
-   * The aids of the whole globe and of a hemisphere (§9.3), each labelled once: "night" beside the
-   * terminator; the 50 m/s line round the jet's core, and the jet's name at its fastest point in view.
+   * The aids of a hemisphere (§9.3), labelled once: the 50 m/s line round the jet's core, and the
+   * jet's name at its fastest point in view.
    */
   _renderAids(ctx) {
     const t = this.theme, p = this.pt, fs = Math.round(12 * (this.rootScale || 1));
@@ -720,23 +797,6 @@ export class Stage {
       ctx.globalAlpha = alpha; ctx.drawImage(sp, x - 8, y - fs / 2 - 8, sp.textWidth + 16, fs + 16); ctx.globalAlpha = 1;
     };
     const onStage = (x, y, w) => x > 24 && x + w < this.W - 24 && y > 24 && y < this.H - 112;
-    // "night", once, at the point of the terminator nearest the view's centre, on its night side
-    const g = inBand(this.zoom, 0, COAST_50M);
-    if (this.sun && g > 0) {
-      const S = unit(this.sun[0], this.sun[1]), c = this.cx3, k = c[0] * S[0] + c[1] * S[1] + c[2] * S[2];
-      let T = [c[0] - k * S[0], c[1] - k * S[1], c[2] - k * S[2]];
-      const l = Math.hypot(...T);
-      if (l > 1e-6) {
-        T = T.map((x) => x / l);
-        const N = [T[0] - 0.08 * S[0], T[1] - 0.08 * S[1], T[2] - 0.08 * S[2]], q = [0, 0];
-        if (this._proj3(...T, p) > 0.02 && this._proj3(...N, q) > 0.02) {
-          const dx = q[0] - p[0], dy = q[1] - p[1], dl = Math.hypot(dx, dy) || 1;
-          const x = p[0] + 14 * dx / dl, y = p[1] + 14 * dy / dl, sp = this._labelSprite('night', fs);
-          const w = sp ? sp.textWidth : 40, bx = dx < 0 ? x - w : x;
-          if (onStage(bx, y, w)) label('night', bx, y, g);
-        }
-      }
-    }
     // the hemisphere: the 50 m/s line round the jet's core, and the jet's name
     const h = inBand(this.zoom, COAST_50M, 3.5);
     if (!this.aids || h <= 0 || this.stale) return;
@@ -893,8 +953,9 @@ export class Stage {
       this._dirty = false;
       this._fine = this.motion <= 0.05;
       this.onView(this.viewInfo());
-    } else if (!this._fine && this.motion <= 0.05) {
-      this._renderOverlay(3); this._fine = true; this._marksDirty = true; this.onView(this.viewInfo());
+    } else {
+      if (this._fade) this._renderBase(); // a coast still crossfading after the camera has stopped
+      if (!this._fine && this.motion <= 0.05) { this._renderOverlay(3); this._fine = true; this._marksDirty = true; this.onView(this.viewInfo()); }
     }
     if (this._marksDirty) { this._marksDirty = false; this._renderMarks(); }
 

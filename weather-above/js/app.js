@@ -359,7 +359,7 @@ function ramp(speed, max) {
 function pointContent(ll) {
   const r = readAt(ll), shear = state.mode === 'shear';
   const title = shear ? `Shear, ${KM[state.lower]} to ${KM[state.upper]} km` : `Wind at ${ALT(state.level)}`;
-  const where = `${fmtLat(ll[1])} ${fmtLon(ll[0])}`;
+  const where = `${fmtLat(ll[1])} ${fmtLon(ll[0])}${stage?.sun ? (stage.isNight(ll[0], ll[1]) ? ' · at night' : ' · in daylight') : ''}`;
   const fr = state.heard?.stale ? state.heard.words : null;
   if (!r.ok) return { title, hero: '<span class="u">no data</span>', rows: [['Where', where]], note: `No data: ${r.why}. The hatching marks where the model is not asked or did not answer.`, fresh: fr };
   const rows = [];
@@ -504,7 +504,7 @@ function layout() {
   app.classList.toggle('inspector-open', Boolean(state.point) && !wallMode);
   $('topbar').toggleAttribute('menubuttonactivated', w < 600 ? sheetStop !== 'peek' : indexOpen && !wallMode);
   if (stage) { stage.rootScale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1; stage.setWall(wallMode); }
-  if (w < 600) placeSheet(); else { $('sheet').style.transform = ''; $('stageWrap').style.setProperty('--inset', '0px'); stage?.setInset(0); }
+  if (w < 600) { captionFoot = footOf(); placeSheet(); } else { $('sheet').style.transform = ''; $('stageWrap').style.setProperty('--inset', '0px'); stage?.setInset(0); }
   $('topbar').setAttribute('pagename', w < 600 ? 'The weather above' : ''); // the whole name wraps in a phone's bar
 }
 const STOPS = { peek: () => 96, half: () => view.h * 0.42, full: () => view.h * 0.92 - 48 };
@@ -515,7 +515,17 @@ function placeSheet() {
   // the stage's open part: the globe and the caption sit above the sheet (no more than half of it covered)
   const inset = Math.max(0, Math.min(view.h * 0.5, sheetPx) - 96);
   $('stageWrap').style.setProperty('--inset', `${Math.round(inset)}px`);
-  stage?.setInset(inset);
+  stage?.setInset(inset + captionFoot);
+}
+// On a phone the caption sits over the stage's foot: the globe is sized and centred above it, so the
+// caption never lies over the globe. Read on a layout, never in the sheet's loop (a read there forces one).
+let captionFoot = 0;
+function footOf() {
+  const cap = document.querySelector('.h-caption'), wrap = $('stageWrap');
+  if (!cap || !wrap) return 0;
+  const lead = parseFloat(getComputedStyle(cap).lineHeight) || 24;
+  const fromBottom = parseFloat(getComputedStyle(cap).bottom) - (parseFloat(wrap.style.getPropertyValue('--inset')) || 0);
+  return Math.round(fromBottom + lead + 8);
 }
 function sheetLoop(dt) {
   if (!isPhone() || sheetDrag) return;
@@ -643,7 +653,7 @@ const docs = makeDrawer(() => {
   <li>${sample(`<path d="M-2 26 L26 -2 M-2 21 L21 -2 M-2 16 L16 -2 M3 26 L26 3 M8 26 L26 8 M13 26 L26 13 M-2 11 L11 -2 M18 26 L26 18" stroke="${off}"/>`)}Hatching: no data. Poleward of ${LAT_LIMIT}° the grid is not requested; elsewhere, a point the model did not answer. Never calm air. A dashed line marks ${LAT_LIMIT}°.</li>
   <li>${sample(`<rect x="2" y="2" width="20" height="20" fill="var(--w-shade)" opacity="0.5"/>`)}In shear, the shading: the size of the shear, stronger where the wind changes most between the two heights.</li>
   <li>${sample(`<circle cx="6" cy="6" r="1" fill="${faint}"/><circle cx="18" cy="6" r="1" fill="${faint}"/><circle cx="6" cy="18" r="1" fill="${faint}"/><circle cx="18" cy="18" r="1" fill="${faint}"/>`)}Close in, faint dots: the model’s grid points, 5° apart in the jet bands and 10° elsewhere. Between them the wind is interpolated.</li>
-  <li>${sample(`<path d="M6 2 L18 22" stroke="var(--w-edge)"/>`)}On the whole globe, a line where it is sunrise or sunset at the hour shown: the terminator, with night on the side it names.</li>
+  <li>${sample(`<circle cx="12" cy="12" r="9" fill="none" stroke="${faint}"/><path d="M12 3 A9 9 0 0 1 12 21 Z" fill="${faint}" opacity="0.5"/>`)}The shaded side of the globe: where it is night at the hour shown, fading through dusk and dawn. The rollover says which side a point is on.</li>
   <li>${sample(`<path d="M3 15 C8 6 16 6 21 15" fill="none" stroke="${ink}" stroke-dasharray="4 3"/>`)}Closer in, a dashed line round each jet core where the wind is 50 m/s, and the jet’s name at its fastest point: the subtropical jet within 35° of the equator, the polar jet beyond.</li>
   <li>When the source has not been heard for twice its cadence the threads turn dim and the jet loses its accent; the line at the bottom left says since when.</li>
   </ul>

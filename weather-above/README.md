@@ -46,20 +46,25 @@ the scheduled job's file on the data branch (see Data); code, type and coastline
   decays; the wheel and pinch zoom smoothly toward the pointer, 0.6× to 9×; double-click zooms a step. The idle
   turn rests two minutes, then turns 20° over 6 s, and stops for good at the first touch or key; not at all
   with reduced motion.
-* **Aids by band** (art direction §9.3), each fading across its band's edges: on the whole globe, the
-  terminator for the hour shown, labelled "night" once; at hemisphere scale (1.8× to 3.5×), a dashed line at
+* **Night** (§4.3.2), as the solar system shades its Earth: the night side at the hour shown is darkened
+  toward the backdrop and one step (0.12 of the way to the ink in sRGB), never lightened, and falls to the day
+  side through a soft terminator about 6° either side, worked out on a coarse grid of the view; under the
+  coast and the threads, at every zoom, with no line and no word. The rollover says whether a point is at
+  night or in daylight.
+* **Aids by band** (art direction §9.3), each fading across its band's edges: at hemisphere scale (1.8× to 3.5×), a dashed line at
   50 m/s round each jet core (marching squares on the core's 1° lattice) and the jet's name at its fastest
   point in view (subtropical within 35° of the equator, polar beyond), and the caption names it.
 * **Close in** (from 3.5×) the model's grid points show as dots and up to six large cities are named; the
   coast is Natural Earth 1:110m for the whole globe, 1:50m from 1.8× and 1:10m from 7.2× (§7.6.2); each
   file is fetched only when the camera first needs it, never at load, and the coarser one is drawn until it
-  arrives.
+  arrives. One coast crossfades into the next over 240 ms (--d-swap) as the zoom crosses a threshold or a
+  finer file arrives, both drawn whole for those frames so the land never dims between them.
 * **The console.** Left, the index: Wind or Shear, the profile of the sky (the five heights as stops at their
   standard-atmosphere heights, Everest and cruising airliners for scale, each height's mean wind as a bar),
   and the hour (slider, Now, a sparkline of the fastest wind anywhere hour by hour, the model run). Right, the
   inspector, open only while a point is held: OpenBridge's watch dial and wind symbol with SPD and FROM, the
   place, the Beaufort note; in shear, the two winds as arrows with the shear between them. On a phone both are
-  one bottom sheet. Point to read the wind in the house rollover (with the speed ramp and a tick); the caption
+  one bottom sheet, and the globe is sized and centred above the caption so the caption never lies over it. Point to read the wind in the house rollover (with the speed ramp and a tick); the caption
   line under the globe says what the view shows; `?` opens the docs drawer (sources, method, keys, credits).
 * **State.** The freshness line at the bottom left says "all fresh" or how long since Open-Meteo was last
   heard; after twice its registry cadence the threads go dim and lose the accent. Absent data is the house
