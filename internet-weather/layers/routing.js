@@ -192,13 +192,13 @@ export function start({ layer, ground, sound }) {
     let strongest = null;
     for (const [code, q] of squalls.active()) if (!strongest || q.times > strongest.times) strongest = { ...q, code };
     const said = strongest
-      ? say.squall({ who: strongest.origin ? `AS${strongest.origin}` : atlas?.get(strongest.code)?.name ?? strongest.code, times: strongest.times })
+      ? say.squall({ who: strongest.origin ? `AS${strongest.origin}` : atlas?.get(strongest.code)?.name ?? strongest.code, code: strongest.origin ? `AS${strongest.origin}` : strongest.code, times: strongest.times })
       : (s.deviation.direction === 'more' || s.deviation.direction === 'less') && s.deviation.ratio != null
         ? say.routingRate({ ratio: s.deviation.ratio })
         : s.freshness.state !== Freshness.FRESH && s.freshness.lastHeard != null
           ? say.routingSilent({ since: s.freshness.lastHeard })
           : null;
-    layer.setCaption(said?.text, said?.weight);
+    layer.setCaption(said);
   }
 
   function baselineNote(now) {

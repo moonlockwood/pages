@@ -161,7 +161,7 @@ export function start({ layer, ground, sound, inspect }) {
     layer.setAttention(departing);
     const snap = layer.snapshot(now);
     if (!spoken && (snap.freshness.state === Freshness.STALE || snap.freshness.state === Freshness.DEAD)) spoken = say.tidesStale({ agoMs: snap.freshness.ago });
-    layer.setCaption(spoken?.text, spoken?.weight);
+    layer.setCaption(spoken);
   }
 
   /** The exchanges together against their curves: about 1 when usual. */

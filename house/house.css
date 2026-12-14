@@ -94,6 +94,10 @@ a:hover, a:focus-visible { text-decoration: underline; }
   transition: opacity var(--d-swap) var(--e-both);
 }
 .h-caption.out { opacity: 0; }
+/* a caption's age, ticking in place: its digits in a box as wide as its widest form, set to its end */
+.h-age { display: inline-grid; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.h-age > span { grid-area: 1 / 1; justify-self: end; }
+.h-age > .w { visibility: hidden; }
 
 /* the rollover (§8.2) */
 .h-rollover {

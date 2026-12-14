@@ -60,7 +60,7 @@ main { position: fixed; inset: 0; }
   color: var(--quiet); font-size: var(--t-body); line-height: var(--l-body);
   transition: opacity var(--d-quick) var(--e-out);
 }
-.label.hide { opacity: 0; transition-timing-function: var(--e-in); transition-duration: calc(var(--d-quick) * 0.7); }
+.label.hide, .label.off { opacity: 0; transition-timing-function: var(--e-in); transition-duration: calc(var(--d-quick) * 0.7); }
 /* The mark sits exactly on the place; the words beside it, 8 px from it, with the house halo: a solid
    2 px of the page colour round every glyph, so dim words over land and sunlit land read at the dim
    role's contrast against the page, 5.0:1 by the formula, where on sunlit land alone they would be 3.5:1. */
@@ -84,6 +84,7 @@ main { position: fixed; inset: 0; }
 .label.warm { color: var(--accent-warm); }
 .label.cool { color: var(--accent-cool); }
 .label.warm .value, .label.cool .value { color: var(--quiet); font-weight: 400; }
+.label.warm.flip .words, .label.cool.flip .words { left: auto; right: var(--s-2); }
 /* A sized mark: a circle whose diameter is an amount (tides), swelling slowly as it changes. */
 .label .leader { position: absolute; left: 0; top: 0; height: 1px; background: var(--faint); transform-origin: 0 0; }
 .label.sized .mark {

@@ -197,7 +197,7 @@ export function start({ layer, ground, sound, inspect }) {
     }));
     const agoMs = Date.now() - (named[0]?.at ?? Date.parse(last.refersTo));
     const s = say.outages({ dark: named, agoMs, fresh: state === Freshness.FRESH });
-    layer.setCaption(s?.text, s?.weight);
+    layer.setCaption(s);
   }
 
   /** For the keyboard: every country this layer can speak of, the dark first, darkest first. */

@@ -4,6 +4,9 @@
 // priority (a hurt or surging country, then an exchange, then the sun) and
 // any that would come within 4 px of words already kept fades out, and comes
 // back once it is clear again. A label arrives and leaves by fading too.
+// Words are never cut by the stage's edge: near it they flip to the mark's other
+// side, and where neither side has room they are nudged in. Words whose place has
+// left the stage (a phone's pan) fade out with it.
 
 const everyLabel = new Set(); // { el, priority }
 let pending = false;
@@ -22,7 +25,7 @@ export function collide() {
   requestAnimationFrame(() => {
     pending = false;
     const kept = [];
-    const list = [...everyLabel].filter((l) => l.el.isConnected && !l.el.hidden);
+    const list = [...everyLabel].filter((l) => l.el.isConnected && !l.el.hidden && !l.el.classList.contains('off'));
     list.sort((a, b) => (a.priority ?? priorityOf(a.el)) - (b.priority ?? priorityOf(b.el)));
     for (const { el } of list) {
       const words = el.querySelector('.words');
@@ -35,13 +38,41 @@ export function collide() {
   });
 }
 
+const EDGE = 8; // px kept clear between words and the stage's edge
+
 export function createLabels(ground) {
   const container = document.getElementById('labels');
-  const shown = new Map(); // id -> { el, lon, lat }
+  const shown = new Map(); // id -> { el, lon, lat, side }
 
-  function place({ el, lon, lat, from }) {
+  /** Words that would run past the stage's edge: to the mark's other side if that has more room, then nudged in. */
+  function keepIn({ el, side }, x) {
+    const words = el.querySelector('.words');
+    words.style.translate = '';
+    el.classList.remove('flip');
+    const W = container.clientWidth;
+    el.classList.toggle('off', x < 0 || x > W);
+    if (x < 0 || x > W) return;
+    const left = container.getBoundingClientRect().left;
+    const over = () => {
+      const r = words.getBoundingClientRect();
+      return [EDGE - (r.left - left), r.right - left - (W - EDGE)]; // how far past the left and the right edge
+    };
+    let [l, r] = over();
+    if (r > 0 && side === 'right') {
+      el.classList.add('flip');
+      const [fl, fr] = over();
+      if (Math.max(fl, fr) < r) [l, r] = [fl, fr];
+      else el.classList.remove('flip');
+    }
+    const shift = l > 0 ? l : r > 0 ? -r : 0;
+    if (shift) words.style.translate = `${Math.round(shift)}px 0`;
+  }
+
+  function place(label) {
+    const { el, lon, lat, from } = label;
     const [x, y] = ground.toScreen(lon, lat);
     el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    keepIn(label, x);
     const leader = el.querySelector('.leader');
     leader.hidden = !from;
     if (!from) return;
@@ -75,10 +106,10 @@ export function createLabels(ground) {
         shown.set(id, label);
         everyLabel.add(label);
       }
-      Object.assign(label, { lon, lat, from });
+      Object.assign(label, { lon, lat, from, side: size || stacked ? null : side }); // only plain words flip
       // A new label starts hidden and the collision fades it in; one already hidden by a collision stays so until it runs.
       const hidden = arriving || label.el.classList.contains('hide');
-      label.el.className = `label ${tone}${size ? ' sized' : ''}${stacked ? ` stacked ${side}` : ''}${hidden ? ' hide' : ''}`;
+      label.el.className = `label ${tone}${size ? ' sized' : ''}${stacked ? ` stacked ${side}` : ''}${hidden ? ' hide' : ''}${label.el.classList.contains('off') ? ' off' : ''}`;
       label.el.dataset.state = state;
       const mark = label.el.querySelector('.mark');
       if (size) Object.assign(mark.style, { width: `${size}px`, height: `${size}px`, left: `${-size / 2}px`, top: `${-size / 2}px` });

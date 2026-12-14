@@ -130,7 +130,9 @@ function tick() {
   $('status').hidden = !summary;
   $('summary').textContent = summary ? '' : summaryText(snapshots);
   sound.sync(snapshots);
-  said.set(heaviest(snapshots)); // silent while calm; the heaviest departure when something departs
+  // Silent while calm; the heaviest departure when something departs, in its short form on a phone.
+  const sentence = heaviest(snapshots);
+  said.set(sentence ? (innerWidth < 600 ? sentence.short : sentence.text) : '', sentence?.ago);
   // No data is never drawn as calm, and absence is drawn where the layer lives. The land
   // carries one hatch at a time (ground.js): the most absent of the layers that live on it,
   // dead before stale, the first in the page's order when equal. The sky carries births'.
@@ -291,7 +293,9 @@ function handle(canvas) {
   canvas.addEventListener('pointermove', (e) => {
     const r = canvas.getBoundingClientRect();
     if (!down) {
-      if (e.pointerType === 'mouse') point(e.clientX - r.left, e.clientY - r.top, false);
+      if (e.pointerType !== 'mouse') return;
+      unring(); // the pointer takes over from the keyboard: its outline goes with its reading
+      point(e.clientX - r.left, e.clientY - r.top, false);
       return;
     }
     const dx = e.clientX - down.last;

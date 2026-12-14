@@ -28,14 +28,19 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ------------------------------------------------------------ the caption line (§9.2)
-/** One sentence at the stage's bottom centre. Changes at most once every 2 s, crossfading; a click or c puts it away. */
+/**
+ * One sentence at the stage's bottom centre. Changes at most once every 2 s, crossfading; a click or c puts it away.
+ * set(text, ago): a sentence may carry its age as {ago}, given beside it. The age ticks in place, in tabular
+ * figures in a box as wide as its widest form ("00 h 00 min ago"), minutes after hours in two digits
+ * ("14 h 06 min ago"); only a change of the words crossfades.
+ */
 export function caption(host) {
   const el = document.createElement('div');
   el.className = 'h-caption';
   el.setAttribute('role', 'status');
   el.title = 'Put the caption away (c)';
   host.append(el);
-  let shown = '', wanted = '', last = 0, timer = null;
+  let shown = '', wanted = '', ago = '', box = null, last = 0, timer = null;
   const away = () => localStorage.getItem('h-caption') === 'away';
   el.hidden = away();
   const apply = () => {
@@ -43,15 +48,36 @@ export function caption(host) {
     if (wanted === shown) return;
     last = performance.now();
     el.classList.add('out');
-    setTimeout(() => { el.textContent = wanted; shown = wanted; el.classList.remove('out'); }, reduced() ? 0 : 240);
+    setTimeout(() => { write(); el.classList.remove('out'); }, reduced() ? 0 : 240);
+  };
+  const write = () => {
+    const [before, after] = wanted.split('{ago}');
+    box = null;
+    el.textContent = before;
+    if (after !== undefined) {
+      box = document.createElement('span');
+      box.className = 'h-age';
+      box.innerHTML = '<span class="w" aria-hidden="true"></span><span class="v"></span>';
+      el.append(box, after);
+    }
+    shown = wanted;
+    tickAge();
+  };
+  const tickAge = () => {
+    if (!box) return;
+    const fixed = ago.replace(/^(\d+) h ago$/, '$1 h 00 min ago').replace(/ h (\d) min/, ' h 0$1 min'); // §2.4.3: 1 h 05 min
+    box.lastChild.textContent = fixed;
+    box.firstChild.textContent = fixed.replace(/\d+/g, '00');
   };
   const toggle = () => { localStorage.setItem('h-caption', away() ? 'shown' : 'away'); el.hidden = away(); };
   el.addEventListener('click', toggle);
   addEventListener('keydown', (e) => { if (e.key === 'c' && !e.ctrlKey && !e.metaKey && !e.target.closest?.('input, textarea')) toggle(); });
   return {
     el,
-    set(text) {
+    set(text, age = '') {
       wanted = text;
+      ago = age;
+      if (text === shown) tickAge();
       if (timer || text === shown) return;
       const wait = Math.max(0, 2000 - (performance.now() - last));
       if (!shown) apply(); else timer = setTimeout(apply, wait);
