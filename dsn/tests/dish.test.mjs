@@ -49,3 +49,26 @@ test('the half-power beamwidth, about 70 λ / D', () => {
   assert.ok(beamwidth(34, 'S') > 0.26 && beamwidth(34, 'S') < 0.27);
   assert.equal(beamwidth(34, 'K'), null);
 });
+
+// Bowl or back (art direction §9.3.2): the mount never shows through the bowl.
+// Before this, the mount was sorted among the bowl's faces at depth 0, so a
+// notch of it was painted over the far faces of a dish tipped away.
+test('the mount is painted wholly behind a bowl that faces you, wholly in front of a back that faces you', () => {
+  for (let az = 0; az < 360; az += 15) {
+    for (const el of [6, 15, 30, 45, 60, 75, 90]) {
+      const shape = dishShape(34, az * DEG, el * DEG);
+      const at = shape.items.findIndex((i) => i.kind === 'mount');
+      assert.equal(at, shape.facing ? 0 : shape.items.length - 1, `az ${az} el ${el}`);
+      if (!shape.facing) assert.ok(!shape.items.some((i) => i.kind === 'rib' && i.depth < -1e9));
+    }
+  }
+});
+
+test('a bowl that faces you shows its inside and ribs; a back that faces you shows no ribs at its centre', () => {
+  const toward = dishShape(34, 180 * DEG, 20 * DEG); // south and low: straight at the viewer
+  const away = dishShape(34, 0, 20 * DEG); // north and low: its back to the viewer
+  assert.ok(toward.facing && !away.facing);
+  assert.ok(toward.items.filter((i) => i.kind === 'rib').length > 30);
+  assert.ok(toward.items.filter((i) => i.kind === 'inside').length > away.items.filter((i) => i.kind === 'inside').length);
+  assert.ok(away.items.filter((i) => i.kind === 'back').length > toward.items.filter((i) => i.kind === 'back').length);
+});

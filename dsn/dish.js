@@ -23,9 +23,15 @@ export const boresight = (az, el) => [Math.sin(az) * Math.cos(el), Math.sin(el),
 export const axisHeight = (D) => 0.56 * D;
 
 /**
- * The dish at azimuth az and elevation el: its bowl, feed legs, feed and mount,
- * each projected and sorted far to near so they are painted in order; and its
- * vertex and focus on the boresight, from which the beam leaves.
+ * The dish at azimuth az and elevation el: its bowl, ribs, feed legs, feed and
+ * mount, projected and in the order they are painted; and its vertex and
+ * focus on the boresight, from which the beam leaves.
+ *
+ * Bowl or back, never both at once (art direction §9.3.2): when the bowl
+ * faces the viewer the mount is painted first, wholly behind it, and the lit
+ * inside carries its ribs, feed legs and feed in front; when the back faces
+ * the viewer the dark back is painted first and the mount wholly in front.
+ * The bowl's own faces, ribs and legs are sorted far to near among themselves.
  */
 export function dishShape(D, az, el) {
   const R = D / 2, f = 0.33 * D;
@@ -37,7 +43,7 @@ export function dishShape(D, az, el) {
     const radial = [0, 1, 2].map((k) => Math.cos(t) * e1[k] + Math.sin(t) * e2[k]);
     return { p: axpy(axpy(vertex, a, (r * r) / (4 * f)), radial, r), n: norm(axpy(a, radial, -r / (2 * f))) };
   };
-  const RINGS = 6, SEGS = 32, items = [];
+  const RINGS = 6, SEGS = 32, RIBS = 8, bowl = [];
   for (let i = 0; i < RINGS; i++) {
     for (let j = 0; j < SEGS; j++) {
       const r0 = (R * i) / RINGS, r1 = (R * (i + 1)) / RINGS, t0 = (2 * Math.PI * j) / SEGS, t1 = (2 * Math.PI * (j + 1)) / SEGS;
@@ -46,7 +52,13 @@ export function dishShape(D, az, el) {
       const inside = dot(mid.n, TO_CAMERA) > 0; // the bowl's inner face is towards us
       const normal = inside ? mid.n : mid.n.map((x) => -x);
       const shade = Math.max(0, dot(normal, LIGHT));
-      items.push({ kind: inside ? 'inside' : 'back', pts: corners.map((c) => project(c.p)), depth: project(mid.p)[2], shade, rim: i === RINGS - 1 });
+      bowl.push({ kind: inside ? 'inside' : 'back', pts: corners.map((c) => project(c.p)), depth: project(mid.p)[2], shade, rim: i === RINGS - 1 });
+    }
+    // the ribs: radial lines on the inner face, drawn only where that face is seen
+    for (let k = 0; k < RIBS; k++) {
+      const t = (2 * Math.PI * (k + 0.5)) / RIBS;
+      const p = at((R * i) / RINGS, t), q = at((R * (i + 1)) / RINGS, t), mid = at((R * (i + 0.5)) / RINGS, t);
+      if (dot(mid.n, TO_CAMERA) > 0) bowl.push({ kind: 'rib', pts: [project(p.p), project(q.p)], depth: project(mid.p)[2] - 0.005 * D });
     }
   }
   const focus = axpy(vertex, a, f);
@@ -56,13 +68,15 @@ export function dishShape(D, az, el) {
     for (let i = 0; i < 6; i++) {
       const p = axpy(foot, [focus[0] - foot[0], focus[1] - foot[1], focus[2] - foot[2]], i / 6);
       const q = axpy(foot, [focus[0] - foot[0], focus[1] - foot[1], focus[2] - foot[2]], (i + 1) / 6);
-      items.push({ kind: 'leg', pts: [project(p), project(q)], depth: (project(p)[2] + project(q)[2]) / 2 - 0.01 * D });
+      bowl.push({ kind: 'leg', pts: [project(p), project(q)], depth: (project(p)[2] + project(q)[2]) / 2 - 0.01 * D });
     }
   }
-  items.push({ kind: 'feed', pts: [project(focus)], depth: project(focus)[2] - 0.01 * D });
-  items.push({ kind: 'mount', pts: mount(D), depth: 0 });
-  items.sort((p, q) => q.depth - p.depth);
-  return { items, axis: a, vertex, focus, facing: dot(a, TO_CAMERA) > 0 };
+  bowl.push({ kind: 'feed', pts: [project(focus)], depth: project(focus)[2] - 0.01 * D });
+  bowl.sort((p, q) => q.depth - p.depth);
+  const facing = dot(a, TO_CAMERA) > 0;
+  const base = { kind: 'mount', pts: mount(D) };
+  const items = facing ? [base, ...bowl] : [...bowl, base];
+  return { items, axis: a, vertex, focus, facing };
 }
 
 /** The mount: an alidade from the ground to the elevation axis, in the plane through the axis. */
