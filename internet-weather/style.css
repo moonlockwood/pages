@@ -54,7 +54,9 @@ main { position: fixed; inset: 0; }
   transition: opacity var(--d-quick) var(--e-out);
 }
 .label.hide { opacity: 0; transition-timing-function: var(--e-in); transition-duration: calc(var(--d-quick) * 0.7); }
-/* The mark sits exactly on the place; the words beside it, 8 px from it, with a halo of the ground. */
+/* The mark sits exactly on the place; the words beside it, 8 px from it, with the house halo: a solid
+   2 px of the page colour round every glyph, so dim words over land and sunlit land read at the dim
+   role's contrast against the page, 5.0:1 by the formula, where on sunlit land alone they would be 3.5:1. */
 .label .mark {
   position: absolute; left: -0.25rem; top: -0.25rem; width: 0.5rem; height: 0.5rem;
   border: 1px solid var(--quiet); border-radius: 50%;
@@ -62,6 +64,7 @@ main { position: fixed; inset: 0; }
 .label .words {
   position: absolute; left: 0.75rem; top: calc(var(--l-body) / -2);
   text-shadow: 0 0 2px var(--page), 0 0 6px var(--page);
+  -webkit-text-stroke: 4px var(--page); paint-order: stroke fill;
 }
 .label.flip .words { left: auto; right: 0.75rem; }
 .label .value { color: var(--quiet); margin-left: var(--s-1); }

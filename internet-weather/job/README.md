@@ -33,9 +33,10 @@ worked has no data. Nothing stale is ever restamped as fresh.
 | `outages.json` | IODA, Georgia Tech (`ioda`) | 30 min | per country: BGP, active probing and darknet, each the newest real point with its time, against the median and spread of its own last 24 hours |
 | `tides.json` | Netnod, INEX, LONAP traffic statistics (`ixp-traffic`) | every run (they publish every 5 minutes) | per exchange: the newest bits a second and its time, and its own daily curve (48 half hours, median and spread over the last week's earlier days, remade daily) |
 | `births.json` | every usable or qualified CT log in Google's log list (`ct-logs`) | every run | per log: size, the time it refers to, rate since the last reading; the total entries a second; an hour-of-day baseline from the job's own last week |
-| `countries.json` | the five RIRs' delegated statistics (`rir-delegated`) | daily | registered country per AS, as merged `[first, last, country]` ranges |
+| `countries.json` | the five RIRs' delegated statistics (`rir-delegated`) | daily | registered country per AS, as merged `[first, last, country]` ranges; `registries`: each one's end date, when its table was read, and this visit's error if it failed |
 | `meta.json` | | every run | per source: `ok`, `error`, `attemptedAt`, `fetchedAt`, `refersTo`, failures, and when it will next be tried |
 | `state/routing-hours.json` | | every run | the job's own hourly counts for the last four weeks, from which the routing baseline is made |
+| `state/registries/<rir>.json` | | daily | each registry's last good table, so one that fails keeps its earlier part and never throws away the other four's |
 
 The routing baseline fits the page's `createBaseline({ slots: 168, periodMs, offsetMs })`
 with the values in `routing.json`'s `baselineSlots`; slot 0 is Monday 00:00 UTC.

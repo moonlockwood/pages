@@ -2,8 +2,9 @@
 delegated statistics files. Registered country is where the network is registered with its
 regional registry, which is not always where its addresses are used."""
 
-from fetcher import iso
+from fetcher import iso, read_json, write_json
 import calendar
+import os
 import time
 
 FILES = {
@@ -13,14 +14,17 @@ FILES = {
     "lacnic": "https://ftp.lacnic.net/pub/stats/lacnic/delegated-lacnic-extended-latest",
     "ripencc": "https://ftp.ripe.net/pub/stats/ripencc/delegated-ripencc-extended-latest",
 }
+NAMES = {"afrinic": "AFRINIC", "apnic": "APNIC", "arin": "ARIN", "lacnic": "LACNIC", "ripencc": "RIPE NCC"}
 CADENCE = 86400
 
 ABOUT = (
     "Registered country, not location: each autonomous system's country as registered with its "
     "regional internet registry (AFRINIC, APNIC, ARIN, LACNIC, RIPE NCC), from their delegated "
     "statistics files. asn holds [first, last, country] ranges, sorted and merged where neighbours "
-    "share a country; an AS in no range has no registered country here. refersTo is the oldest "
-    "of the five files' end dates."
+    "share a country; an AS in no range has no registered country here. Each registry's last good "
+    "table is kept and the five are merged, so one that fails keeps its earlier part: registries "
+    "gives, for each, its name, its file's end date, when its table was read (fetchedAt), and the "
+    "error if this visit's read failed. refersTo is the oldest of the end dates in use."
 )
 
 
@@ -53,25 +57,35 @@ def merge(ranges):
     return merged
 
 
-def update(fetch):
-    """Asks each of the five, even after one fails, and names every one that failed."""
-    ends = {}
+def update(fetch, store, now):
+    """Asks each of the five, even after one fails. Each registry's table is kept in store as it
+    was last read; one that fails this visit keeps its earlier table, so one failing never throws
+    away the other four. Fails only when no registry has a table at all."""
+    registries = {}
     ranges = []
     failed = []
     for registry, url in FILES.items():
+        path = os.path.join(store, registry + ".json")
         try:
             end, own = parse(fetch(url).decode("utf-8", "replace"))
-        except Exception as error:
-            failed.append(f"{registry}: {type(error).__name__}: {error}")
-            continue
-        ends[registry] = end
-        ranges += own
-    if failed:
+            if not end:
+                raise ValueError("the file has no header")
+            kept = {"end": end, "fetchedAt": iso(now), "asn": own}
+            write_json(path, kept, compact=True)
+            error = None
+        except Exception as e:
+            error = f"{type(e).__name__}: {e}"
+            failed.append(f"{registry}: {error}")
+            kept = read_json(path)
+        registries[registry] = {"name": NAMES[registry], "end": kept and kept["end"], "fetchedAt": kept and kept["fetchedAt"], "error": error}
+        if kept:
+            ranges += [tuple(r) for r in kept["asn"]]
+    ends = [r["end"] for r in registries.values() if r["end"]]
+    if not ends:
         raise RuntimeError("; ".join(failed))
-    asn = merge(ranges)
-    oldest = min(calendar.timegm(time.strptime(e, "%Y%m%d")) for e in ends.values())
+    oldest = min(calendar.timegm(time.strptime(e, "%Y%m%d")) for e in ends)
     return {
         "refersTo": iso(oldest),
-        "registries": ends,
-        "asn": asn,
+        "registries": registries,
+        "asn": merge(ranges),
     }

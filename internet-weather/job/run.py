@@ -70,7 +70,7 @@ def run(out, fetcher, cache=None):
 
 def fetch_source(name, out, now, previous, fetch, cache):
     if name == "countries":
-        return countries.update(cached(fetch, cache) if cache else fetch)
+        return countries.update(cached(fetch, cache) if cache else fetch, os.path.join(out, "state", "registries"), now)
     if name == "outages":
         return outages.update(now, fetch)
     if name == "tides":

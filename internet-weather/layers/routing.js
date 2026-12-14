@@ -12,7 +12,7 @@
 // outline appears in the cool accent and its rain turns cool while it lasts.
 
 import { readJobFile } from '../data.js';
-import { SECOND, MINUTE, HOUR, DAY, Freshness } from '../layers.js';
+import { SECOND, MINUTE, HOUR, DAY, Freshness, formatAgo } from '../layers.js';
 import { grain } from '../instruments.js';
 
 const COLLECTOR = 'rrc00';
@@ -79,18 +79,31 @@ export function start({ layer, ground, sound }) {
   // rain, and the note says so. Registered countries change slowly; the date is stated.
   const OWN_COPY = './job/samples/countries.json';
   let tableNote = null;
+  let registries = null; // each registry's part of the job's table, to say which is old
+  let staleTable = false;
   async function readCountries() {
     try {
       let file = await readJobFile('countries.json');
+      registries = null;
       if (!file.asn) {
         const own = await (await fetch(OWN_COPY)).json();
         tableNote = `registered countries from the site's copy of ${own.refersTo.slice(0, 10)}, until the job reads them`;
         file = own;
-      } else tableNote = null;
+      } else {
+        tableNote = null;
+        registries = { read: Date.parse(file.fetchedAt), parts: Object.values(file.registries || {}).filter((r) => r && typeof r === 'object') };
+      }
       placeOf = (await import('../countries.js')).registeredCountry(file.asn);
     } catch (error) {
       tableNote = `registered countries could not be read (${error.message}), so no rain can be placed`;
     }
+  }
+
+  /** A registry whose table was not read on the job's latest visit keeps its earlier part: "RIPE NCC's registered countries last heard 2 days ago". */
+  function oldParts(now) {
+    if (!registries) return [];
+    return registries.parts.filter((r) => !r.fetchedAt || Date.parse(r.fetchedAt) < registries.read)
+      .map((r) => (r.fetchedAt ? `${r.name}'s registered countries last heard ${formatAgo(now - Date.parse(r.fetchedAt))}` : `${r.name}'s registered countries not heard yet`));
   }
 
   async function readBaseline() {
@@ -165,7 +178,9 @@ export function start({ layer, ground, sound }) {
     const known = s.deviation.direction !== 'unknown' && s.deviation.ratio != null;
     const factor = known ? Math.max(0.25, Math.min(4, s.deviation.ratio)) : 1;
     perMessage = (DROPS_PER_SECOND * factor) / Math.max(1, s.value.current ?? 0);
-    layer.setNote([tableNote, baselineNote(now)].filter(Boolean).join(' · '));
+    const old = oldParts(now);
+    layer.setNote([tableNote, ...old, baselineNote(now)].filter(Boolean).join(' · '));
+    staleTable = old.length > 0; // an old part brings the line forward
     if (s.freshness.state !== Freshness.FRESH) squalls.clear();
     showSqualls();
   }
@@ -181,7 +196,7 @@ export function start({ layer, ground, sound }) {
   function showSqualls() {
     if (!ground || !atlas || !labels) return;
     const now = squalls.active();
-    layer.setAttention(now.size > 0);
+    layer.setAttention(now.size > 0 || staleTable);
     for (const [code, squall] of now) {
       const country = atlas.get(code);
       if (!country) continue;

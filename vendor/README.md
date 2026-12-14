@@ -16,10 +16,8 @@ the page then goes blank. Each folder is one pinned version, with its licence.
   uplot: none is served. The package declares uplot ^1.6.32 among its
   dependencies (1.6.31 or newer, so clear of GHSA-34q8-jcq6-mc37), but no
   component the pages load uses it, and no uplot code is in this folder.
-- `noto-sans@5.3.1/`, `ibm-plex-mono@5.3.2/`: Fontsource's CSS for the weights
+- `noto-sans@5.3.1/`: Fontsource's CSS for the weights
   the pages use, and only the font files that CSS names. SIL OFL 1.1.
-- `inter@4.1/`: InterVariable, upright and italic, from rsms.me/inter, with a
-  two-line `inter.css`. SIL OFL 1.1.
 
 - `noto-sans@2.015/`, `noto-sans-mono@2.014/`: the house type (art direction
   §2.1): Noto Sans and Noto Sans Mono from google/fonts (ofl/notosans,

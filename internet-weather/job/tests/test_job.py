@@ -275,9 +275,18 @@ class Countries(unittest.TestCase):
                 raise OSError("[SSL: UNEXPECTED_EOF_WHILE_READING]")
             return RIR_FILE.encode()
 
-        with self.assertRaisesRegex(RuntimeError, r"^ripencc: OSError: \[SSL: UNEXPECTED_EOF_WHILE_READING\]$"):
-            countries.update(fetch)
+        data = countries.update(fetch, tempfile.mkdtemp(), T)
         self.assertEqual(asked, list(countries.FILES.values()))
+        self.assertEqual(data["registries"]["ripencc"]["error"], "OSError: [SSL: UNEXPECTED_EOF_WHILE_READING]")
+        self.assertIsNone(data["registries"]["ripencc"]["fetchedAt"])
+        self.assertEqual(data["asn"], [[2497, 2499, "JP"], [2500, 2500, "AU"]])
+
+    def test_with_no_registry_at_all_it_fails_naming_each(self):
+        def fetch(url):
+            raise OSError("unreachable")
+
+        with self.assertRaisesRegex(RuntimeError, r"^afrinic: OSError: unreachable; .*ripencc: OSError: unreachable$"):
+            countries.update(fetch, tempfile.mkdtemp(), T)
 
 
 # ---------------------------------------------------------------- a source that fails
@@ -330,6 +339,45 @@ class FailedSource(unittest.TestCase):
         self.run_job(T + 3600 + 1800 + 3600, good)  # after the backoff
         self.assertTrue(self.read("outages")["ok"])
         self.assertEqual(json.load(open(os.path.join(self.out, "meta.json")))["sources"]["outages"]["failures"], 0)
+
+    def test_one_broken_registry_keeps_the_other_four_and_its_own_last_table(self):
+        own = {"afrinic": (1000, "ZA"), "apnic": (2000, "JP"), "arin": (3000, "US"), "lacnic": (4000, "BR"), "ripencc": (5000, "NL")}
+        asked = []
+
+        def registries(broken, bump=0):
+            def fetch(url):
+                if url not in countries.FILES.values():
+                    raise OSError("not this test's source")
+                name = next(r for r, u in countries.FILES.items() if u == url)
+                asked.append(name)
+                if name == broken:
+                    raise OSError("[SSL: UNEXPECTED_EOF_WHILE_READING]")
+                asn, country = own[name]
+                return f"2|{name}|1|1|19830613|2026121{3 + bump}|+0000\n{name}|{country}|asn|{asn + bump}|1|19970101|allocated|x\n".encode()
+            return fetch
+
+        # the first visit: RIPE NCC fails; the other four make the table
+        self.run_job(T, registries("ripencc"))
+        first = self.read("countries")
+        self.assertIn("asn", first, "one registry failing threw the whole table away")
+        self.assertEqual(first["asn"], [[1000, 1000, "ZA"], [2000, 2000, "JP"], [3000, 3000, "US"], [4000, 4000, "BR"]])
+        self.assertEqual(first["registries"]["ripencc"]["error"], "OSError: [SSL: UNEXPECTED_EOF_WHILE_READING]")
+        self.assertEqual(first["registries"]["arin"]["fetchedAt"], "2026-12-14T00:00:00Z")
+
+        # within the line's cadence nothing is asked again
+        asked.clear()
+        self.run_job(T + 3600, registries(None))
+        self.assertEqual(asked, [])
+
+        # the next day: RIPE NCC answers, ARIN fails, and ARIN's part is its table from the day before
+        self.run_job(T + 86400 + 600, registries("arin", bump=1))
+        self.assertEqual(sorted(asked), sorted(countries.FILES))
+        second = self.read("countries")
+        self.assertEqual(second["asn"], [[1001, 1001, "ZA"], [2001, 2001, "JP"], [3000, 3000, "US"], [4001, 4001, "BR"], [5001, 5001, "NL"]])
+        self.assertEqual(second["registries"]["arin"]["fetchedAt"], "2026-12-14T00:00:00Z")
+        self.assertEqual(second["registries"]["arin"]["end"], "20261213")
+        self.assertEqual(second["registries"]["ripencc"]["fetchedAt"], "2026-12-15T00:10:00Z")
+        self.assertEqual(second["refersTo"], "2026-12-13T00:00:00Z")  # ARIN's older file
 
     def test_a_source_that_never_worked_has_no_data(self):
         def broken(url):
