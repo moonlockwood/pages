@@ -120,7 +120,7 @@
 /* phone: one bottom sheet holds the inspector and the index (§3.4) */
 @media (max-width: 599px) {
   .stage-wrap { bottom: 6rem; left: 0 !important; right: 0 !important; }
-  .proj { left: var(--s-2); bottom: calc(var(--s-4) + var(--inset, 0px)); }
+  .proj { left: var(--s-2); bottom: calc(var(--s-6) + var(--inset, 0px)); }
   .proj button { padding-top: var(--s-4); }
   .proj button { min-height: var(--s-12); }
   .h-fresh { bottom: calc(var(--s-1) + var(--inset, 0px)); left: var(--s-4); }
