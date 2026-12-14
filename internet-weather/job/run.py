@@ -62,7 +62,7 @@ def run(out, fetcher, cache=None):
         meta["sources"][name] = {k: state[k] for k in META}
         envelope = {"source": fetcher.lines[config["id"]]["name"], "about": config["about"]}
         envelope.update({k: state[k] for k in ENVELOPE[2:]})
-        write_json(path, {**envelope, **body}, compact=(name == "countries"))
+        write_json(path, {**envelope, **body}, compact=(name in ("countries", "outages")))
     meta["generatedAt"] = iso(now)
     write_json(os.path.join(out, "meta.json"), meta)
     return meta

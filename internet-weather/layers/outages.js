@@ -10,6 +10,7 @@
 import { readJobFile } from '../data.js';
 import { SECOND, MINUTE, HOUR, Freshness } from '../layers.js';
 import { bell, bellHz } from '../instruments.js';
+import * as say from '../caption.js';
 
 // How much each signal's fall counts. The darknet (unsolicited traffic reaching
 // a telescope) is background noise whose dip is not an outage, and for small
@@ -54,6 +55,29 @@ export function darkness(signals, signalsReferTo = {}) {
  * in sRGB-encoded values, which step close to evenly in perceived lightness.
  */
 const shadeFor = (amount) => amount;
+
+export const ENOUGH = 12; // half hours heard before a signal's day is drawn: six hours of the 48
+
+/**
+ * A signal's last 24 hours as a sparkline from zero: its usual (median and spread) as a band,
+ * the 48 half-hour means as a line, the newest reading as a dot, warm when it has fallen.
+ * null until ENOUGH half hours are heard: no history is drawn that the job did not hear.
+ */
+export function daySpark(s, fallen) {
+  const day = s?.day ?? [];
+  const points = day.map((v, i) => [i, v]).filter(([, v]) => v != null);
+  if (points.length < ENOUGH || !(s.baseline > 0)) return null;
+  const W = 160, H = 24;
+  const lo = Math.max(0, s.baseline - (s.spread ?? 0)), hi = s.baseline + (s.spread ?? 0);
+  const top = Math.max(hi, s.value ?? 0, ...points.map(([, v]) => v)) || 1;
+  const x = (i) => ((i / (day.length - 1)) * W).toFixed(1);
+  const y = (v) => (H - 1 - (v / top) * (H - 2)).toFixed(1);
+  const line = points.map(([i, v]) => `${x(i)},${y(v)}`).join(' ');
+  return `<svg class="spark day" viewBox="0 0 ${W} ${H}" aria-hidden="true">`
+    + `<rect x="0" width="${W}" y="${y(hi)}" height="${Math.max(1, y(lo) - y(hi)).toFixed(1)}" fill="rgb(140 133 123 / 0.18)"/>`
+    + `<polyline points="${line}" fill="none" stroke="var(--quiet)" stroke-width="1" vector-effect="non-scaling-stroke"/>`
+    + `<circle cx="${x(day.length - 1)}" cy="${y(s.value ?? 0)}" r="2.5" fill="${fallen ? 'var(--accent-warm)' : 'var(--text)'}"/></svg>`;
+}
 
 export const definition = {
   id: 'outages',
@@ -102,7 +126,7 @@ export function start({ layer, ground, sound, inspect }) {
   }
 
   function draw() {
-    if (!ground || !atlas) return;
+    if (!ground || !atlas || !labels) return;
     // A stale or silent feed keeps its last picture, its outlines dashed: never drawn as calm,
     // never as live (art direction §4.5). The land's hatching says how long it has been silent.
     const fresh = layer.snapshot().freshness.state === Freshness.FRESH;
@@ -157,10 +181,27 @@ export function start({ layer, ground, sound, inspect }) {
     const count = dead ? null : `${n} ${n === 1 ? 'country' : 'countries'} dark`;
     layer.setAttention(!dead && n > 0);
     layer.setNote([count, note].filter(Boolean).join(', '));
+    caption(state);
     if ((state === Freshness.FRESH) !== wasFresh) draw();
     wasFresh = state === Freshness.FRESH;
     ring();
   }
+
+  /** The caption's sentence: the darkest country, or, while IODA is stale, its last picture. */
+  function caption(state) {
+    if (!last || state === Freshness.WAITING) return layer.setCaption(null);
+    const named = dark.filter((d) => d.amount >= DARK).map((d) => ({
+      ...d,
+      name: atlas?.get(d.code)?.name ?? last.countries[d.code]?.name ?? d.code,
+      at: Date.parse(last.countries[d.code].signals[d.signal].at),
+    }));
+    const agoMs = Date.now() - (named[0]?.at ?? Date.parse(last.refersTo));
+    const s = say.outages({ dark: named, agoMs, fresh: state === Freshness.FRESH });
+    layer.setCaption(s?.text, s?.weight);
+  }
+
+  /** For the keyboard: every country this layer can speak of, the dark first, darkest first. */
+  if (inspect) inspect.darkFirst = () => dark.filter((d) => d.amount >= DARK).map((d) => d.code);
 
   /** A country's rollover: IODA's three signals against its own last 24 hours. */
   const number = (n) => (n == null ? 'no data' : Math.round(n).toLocaleString('en-GB'));
@@ -173,10 +214,11 @@ export function start({ layer, ground, sound, inspect }) {
     const rows = Object.entries(SIGNALS).map(([key, { word }]) => {
       const s = c.signals?.[key];
       if (!s || s.value == null) return [word, '<span class="u">no data</span>'];
-      return [word, `${number(s.value)} <span class="u">usual ${number(s.baseline)}</span>`];
+      const spark = daySpark(s, d?.amount >= DARK && s.baseline > 0 && s.value / s.baseline <= 1 - DARK) ?? '<span class="u day">its 24 hours not heard yet</span>';
+      return [word, `${number(s.value)} <span class="u">usual ${number(s.baseline)}</span>${spark}`];
     });
     const hero = d ? `${Math.round(d.fall * 100)}% <span class="u">below its usual, by ${SIGNALS[d.signal].word}</span>` : 'as usual';
-    return { title: name, hero, rows, note: "IODA's three signals, each against this country's own last 24 hours.", fresh };
+    return { title: name, hero, rows, note: "IODA's three signals over the last 24 hours, each against its own usual, the band.", fresh };
   };
 
   prepare()

@@ -9,7 +9,8 @@ import { renderFreshness, departs, summaryText } from './freshness.js';
 import { createSound } from './sound.js';
 import { formatPlace } from './sun.js';
 import * as motion from './motion.js';
-import { rollover, drawer } from '../house/surfaces.js';
+import { rollover, drawer, caption } from '../house/surfaces.js';
+import { heaviest } from './caption.js';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -20,8 +21,8 @@ let ground = null;
 // ------------------------------------------------------------------ type around the map
 
 // The stage keeps room for the type around the map, in rem so it scales with the house's root:
-// the masthead above, and below it the quiet line with room for every layer's line to come
-// forward, so a line that comes forward never lies over land and the map never moves for it.
+// the masthead above, and below it the caption line's row and the quiet line with room for every
+// layer's line to come forward, so neither lies over land and the map never moves for them.
 // On a phone the stage is its own band under the masthead, and the map is fitted to the band's
 // height, wider than the screen, to be panned sideways (art direction §3.4, §10.1).
 const PHONE = 600;
@@ -29,7 +30,7 @@ const rem = () => parseFloat(getComputedStyle(root).fontSize) || 16;
 const padding = (width, height) => {
   if (innerWidth < PHONE) return { top: 4, right: 0, bottom: 4, left: 0, height: height - 8 };
   const r = rem();
-  return { top: 3.5 * r, right: 1.5 * r, bottom: 3.5 * r + layerModules.length * 1.25 * r, left: 1.5 * r };
+  return { top: 3.5 * r, right: 1.5 * r, bottom: 5.5 * r + layerModules.length * 1.25 * r, left: 1.5 * r };
 };
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
@@ -129,6 +130,7 @@ function tick() {
   $('status').hidden = !summary;
   $('summary').textContent = summary ? '' : summaryText(snapshots);
   sound.sync(snapshots);
+  said.set(heaviest(snapshots)); // silent while calm; the heaviest departure when something departs
   // No data is never drawn as calm, and absence is drawn where the layer lives. The land
   // carries one hatch at a time (ground.js): the most absent of the layers that live on it,
   // dead before stale, the first in the page's order when equal. The sky carries births'.
@@ -161,7 +163,11 @@ $('docs').addEventListener('click', () => docs.show());
 
 // What a mark says when pointed at, filled in by the layers that know it: inspect.country(code)
 // from outages; the exchanges show their own through inspect.rollover.
-const inspect = { rollover: rollover($('stage')), country: null };
+const inspect = { rollover: rollover($('stage')), country: null, darkFirst: null };
+inspect.rollover.el.setAttribute('aria-live', 'polite'); // read aloud as the keyboard steps through countries
+
+// The caption line (art direction §9.2): one sentence under the map, said only when something departs.
+const said = caption($('stage'));
 
 function schedule() {
   setTimeout(() => {
@@ -243,8 +249,41 @@ function handle(canvas) {
     inspect.rollover.show({ x, y, r: 0, touch }, content, `country-${c.code}`);
   }
 
+  // The keyboard: the map is one stop in the tab order; the arrows step through the countries,
+  // the dark first, then the rest by name, each showing the rollover pointing shows, its outline in ink.
+  canvas.tabIndex = 0;
+  canvas.setAttribute('aria-label', canvas.getAttribute('aria-label') + ' Use the arrow keys to read the countries one by one.');
+  let at = -1;
+  let ring = null;
+  const order = () => {
+    if (!countries) return [];
+    const dark = (inspect.darkFirst?.() ?? []).filter((code) => countries.has(code));
+    const rest = [...countries.values()].filter((c) => !dark.includes(c.code)).sort((a, b) => a.name.localeCompare(b.name));
+    return [...dark.map((code) => countries.get(code)), ...rest];
+  };
+  const unring = () => { ring?.dispose(); ring = null; };
+  function readCountry(step) {
+    const list = order();
+    if (!list.length) return;
+    at = step === 'first' ? 0 : step === 'last' ? list.length - 1 : (Math.max(at, 0) + step + list.length) % list.length;
+    const c = list[at];
+    const content = inspect.country?.(c.code, c.name);
+    unring();
+    ring = ground.outline(c.rings, 'ink');
+    const [x, y] = ground.toScreen(...c.centroid);
+    if (content) inspect.rollover.show({ x, y, r: 0 }, content, `country-${c.code}`);
+  }
+  canvas.addEventListener('focus', () => canvas.matches(':focus-visible') && readCountry(0));
+  canvas.addEventListener('blur', () => { unring(); inspect.rollover.hide(true); });
+  canvas.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: 'first', End: 'last' }[e.key];
+    if (step != null) { e.preventDefault(); readCountry(step); }
+    else if (e.key === 'Escape') { unring(); inspect.rollover.hide(true); }
+  });
+
   canvas.addEventListener('pointerdown', (e) => {
     glide = null;
+    unring();
     down = { x: e.clientX, y: e.clientY, last: e.clientX, t: performance.now(), v: 0, moved: false };
     canvas.setPointerCapture(e.pointerId);
     canvas.classList.add('held');

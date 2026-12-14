@@ -31,6 +31,7 @@ Offline tests, Node 20 or later, no packages to install:
 | `countries.js` | Natural Earth countries by ISO code, a random point on each one's land (the page's one use of chance: where a real event is drawn), and an AS's registered country |
 | `marks.js` | the one renderer for small short-lived lights: falling streaks (rain), round lights (sparks, plucks) |
 | `labels.js` | words on the data at a place |
+| `caption.js` | the caption line's sentences, one table: silent while calm, the heaviest departure of all the layers said in one sentence with one number. Pure, tested |
 | `instruments.js` | the voices: a grain of rain, a held low bell, a tide's filter sweep, a tick, a pluck. Written as designed; not yet heard in any test (no audio test without one arranged with Moon) |
 | `freshness.js` | the freshness line, one per layer, with its notes: placement, thinning, deviation, and the layer's own note |
 | `voices.js` | what should sound, from the layers' snapshots. Pure, tested |

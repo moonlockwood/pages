@@ -14,6 +14,7 @@
 import { readJobFile } from '../data.js';
 import { SECOND, MINUTE, HOUR, DAY, Freshness, formatAgo } from '../layers.js';
 import { grain } from '../instruments.js';
+import * as say from '../caption.js';
 
 const COLLECTOR = 'rrc00';
 const RIS_LIVE = 'wss://ris-live.ripe.net/v1/ws/?client=internet-weather';
@@ -183,6 +184,21 @@ export function start({ layer, ground, sound }) {
     staleTable = old.length > 0; // an old part brings the line forward
     if (s.freshness.state !== Freshness.FRESH) squalls.clear();
     showSqualls();
+    caption(s);
+  }
+
+  /** The caption's sentence: the strongest squall, else the whole stream off its usual, else its silence. */
+  function caption(s) {
+    let strongest = null;
+    for (const [code, q] of squalls.active()) if (!strongest || q.times > strongest.times) strongest = { ...q, code };
+    const said = strongest
+      ? say.squall({ who: strongest.origin ? `AS${strongest.origin}` : atlas?.get(strongest.code)?.name ?? strongest.code, times: strongest.times })
+      : (s.deviation.direction === 'more' || s.deviation.direction === 'less') && s.deviation.ratio != null
+        ? say.routingRate({ ratio: s.deviation.ratio })
+        : s.freshness.state !== Freshness.FRESH && s.freshness.lastHeard != null
+          ? say.routingSilent({ since: s.freshness.lastHeard })
+          : null;
+    layer.setCaption(said?.text, said?.weight);
   }
 
   function baselineNote(now) {

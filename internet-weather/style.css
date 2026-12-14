@@ -47,6 +47,13 @@ main { position: fixed; inset: 0; }
 :root[data-sky='dead'] #ground { background-image: repeating-linear-gradient(135deg, rgb(94 88 82 / 0.32) 0 1px, transparent 1px 5px); }
 
 #labels { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+/* The keyboard's focus on the map is the country it reads, outlined in ink, with its rollover. */
+#ground:focus-visible { outline: none; }
+
+/* The caption line (house §9.2): its own row under the map, above the lines that come forward
+   (main.js keeps the room). Silent while calm; on the wall it is set a step larger, to be read across a room. */
+.h-caption { bottom: 10rem; }
+@media (min-width: 2560px) { .h-caption { font-size: var(--t-title); line-height: var(--l-title); } }
 
 .label {
   position: absolute; left: 0; top: 0; white-space: nowrap;
@@ -131,6 +138,8 @@ a:hover, a:focus-visible { color: var(--text); border-bottom-color: var(--quiet)
 .layer .name { color: var(--text); }
 .layer .name, .layer .source, .layer .heard { white-space: nowrap; }
 .layer .heard { padding: 0 var(--s-1); }
+/* An age that ticks never changes the line's width: its box holds the longest, "last heard 47 h 59 min ago". */
+#forward .layer .heard, #freshness .layer .heard { min-width: 14em; box-sizing: border-box; }
 .layer .notes { color: var(--quiet); min-width: 0; }
 .layer .notes:empty { display: none; }
 /* Not heard yet: hatched. Stale: dashed. Silent: dashed and hatched. The words keep their colour. */
@@ -169,6 +178,9 @@ a:hover, a:focus-visible { color: var(--text); border-bottom-color: var(--quiet)
 /* The rollover: a sparkline of a daily curve. */
 .h-rollover { color: var(--text); pointer-events: none; }
 .spark { display: block; width: 10rem; height: 2rem; margin-top: var(--s-1); overflow: visible; }
+/* A country's signal over its last 24 hours, against its usual band. */
+.spark.day { height: 1.5rem; margin-bottom: var(--s-1); }
+.h-rollover .u.day { display: block; }
 
 /* ---------------------------------------------------------------- the phone (art direction §3.4) */
 
@@ -177,6 +189,8 @@ a:hover, a:focus-visible { color: var(--text); border-bottom-color: var(--quiet)
   /* The map fills the width at a zoom that makes it 60% of the height, below the masthead; it pans sideways. */
   #stage { inset: var(--s-12) 0 auto 0; height: 60svh; }
   #layers { left: var(--s-4); right: var(--s-4); max-width: none; bottom: auto; top: calc(var(--s-12) + 60svh + var(--s-2)); }
+  /* The caption sits at the foot of the map's band, over the southern sea, at the phone's measure. */
+  .h-caption { bottom: var(--s-2); max-width: min(44ch, calc(100% - 2 * var(--s-4))); }
   .layer { flex-wrap: wrap; column-gap: var(--s-2); row-gap: 0; }
   #sound { left: var(--s-4); right: auto; max-width: none; text-align: left; bottom: var(--s-4); }
   /* Touch targets are 48 px; the underline stays under the words. */

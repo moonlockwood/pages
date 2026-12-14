@@ -8,9 +8,12 @@
 //            A second mask, set by a layer through shade(), sinks hurt
 //            countries toward darkness: lightness only. Absence is hatched
 //            on the land (setVeil): a hatched outline along the coasts while
-//            a layer is stale or not yet heard, a hatched veil over all land
-//            while it is dead, at one angle per layer, as on the freshness line.
-//            The page sets one layer's veil at a time (main.js).
+//            a layer is stale or not yet heard; while it is dead the coasts
+//            stay hatched and all the land beneath them is hatched more
+//            quietly, at one angle per layer, as on the freshness line. The
+//            hatching is the house's: 1 CSS px lines on a 5 CSS px pitch.
+//            The page sets one layer's veil at a time (main.js). A veil and
+//            a country's shade change by fading, never in one frame.
 //   coast    hairline segments, from the same Natural Earth land.
 //   weather  an empty group where layer renderers add their marks.
 //
@@ -27,7 +30,7 @@ import * as THREE from 'three';
 import { geoEquirectangular, geoPath } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
 import { subsolarPoint, unitVector } from './sun.js';
-import { ground as colours, accent, rgb } from './palette.js';
+import { ground as colours, accent, ink, rgb } from './palette.js';
 import { surfaceGrid, coastSegments } from './geometry.js';
 
 export const LAND_URL = '../vendor/world-atlas@2.0.2/land-50m.json';
@@ -51,27 +54,32 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uLandColour;
   uniform float uDayLift;
   uniform sampler2D uShade;
+  uniform sampler2D uShadeWas; // the shade before the last change, fading out as uShadeMix goes to 1
+  uniform float uShadeMix;
+  uniform float uPixelRatio;
   uniform vec3 uDim;
-  uniform vec4 uVeil; // per layer: 0 heard, 1 stale or waiting, 2 dead
+  uniform vec4 uVeil; // per layer: 0 heard, 1 stale or waiting, 2 dead, and between while it fades
   uniform float uVeilLift;
   varying vec2 vLonLat;
 
-  // One-pixel hatching lines every five pixels, at an angle, fixed to the screen.
+  // One-pixel hatching lines every five pixels (CSS pixels), at an angle, fixed to the screen.
   float hatch(float angle) {
-    float u = dot(gl_FragCoord.xy, vec2(cos(angle), sin(angle)));
+    float u = dot(gl_FragCoord.xy / uPixelRatio, vec2(cos(angle), sin(angle)));
     return 1.0 - step(1.0, mod(u, 5.0));
   }
 
-  // Dead: the whole land, faintly. Stale: the coastal band, a step stronger, still quieter in all.
+  // Stale: the coastal band. Dead: the band, and beneath it the whole land at under half its strength,
+  // so a silent layer reads as absence without weighing on every continent.
   float cover(float level, float land, float band) {
-    return level > 1.5 ? land : level > 0.5 ? 1.6 * band : 0.0;
+    return max(1.6 * band * min(level, 1.0), 0.45 * land * clamp(level - 1.0, 0.0, 1.0));
   }
 
   void main() {
     vec2 uv = vec2((vLonLat.x + 180.0) / 360.0, (vLonLat.y + 90.0) / 180.0);
     float land = texture2D(uLand, uv).r;
     vec3 colour = mix(uSea, uLandColour, land);
-    colour = mix(colour, uDim, texture2D(uShade, uv).r * land);
+    float shade = mix(texture2D(uShadeWas, uv).r, texture2D(uShade, uv).r, uShadeMix);
+    colour = mix(colour, uDim, shade * land);
 
     // The land's edge: within six pixels of a coast, on the land side.
     vec2 e = 6.0 * fwidth(uv);
@@ -173,6 +181,9 @@ export function createGround({ canvas, projector, padding = () => ({ top: 0, rig
     uLandColour: { value: new THREE.Vector3(...rgb(colours.land)) },
     uDayLift: { value: colours.dayLift },
     uShade: { value: blank },
+    uShadeWas: { value: blank },
+    uShadeMix: { value: 1 },
+    uPixelRatio: { value: renderer.getPixelRatio() },
     uDim: { value: new THREE.Vector3(...rgb(colours.dim)) },
     uVeil: { value: new THREE.Vector4(0, 0, 0, 0) },
     uVeilLift: { value: colours.veilLift },
@@ -289,26 +300,50 @@ export function createGround({ canvas, projector, padding = () => ({ top: 0, rig
     requestRender();
   }
 
-  /** Sink places toward the dim tone: [{ shape (GeoJSON), amount 0..1 }]; [] clears. */
+  // A change of state or amount fades over one of the house's durations (0 with reduced motion):
+  // fn(t) is called with t from 0 to 1 on the house's symmetrical curve, a frame at a time.
+  const duration = (token) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token)) || 0;
+  const both = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  function fade(token, fn) {
+    const ms = duration(token);
+    const start = performance.now();
+    const step = (now) => {
+      const t = ms > 0 ? Math.min(1, (now - start) / ms) : 1;
+      fn(both(t));
+      requestRender();
+      if (t < 1) requestAnimationFrame(step);
+    };
+    step(start);
+  }
+
+  /** Sink places toward the dim tone: [{ shape (GeoJSON), amount 0..1 }]; [] clears. The change swells over --d-swell. */
+  let shadeFade = 0;
   function shade(shapes) {
-    const old = uniforms.uShade.value;
+    const was = uniforms.uShadeWas.value;
+    if (was !== blank && was !== uniforms.uShade.value) was.dispose();
+    uniforms.uShadeWas.value = uniforms.uShade.value;
     uniforms.uShade.value = shapes.length ? maskTexture(equirectangularMask(shapes, 2048), renderer) : blank;
-    if (old !== blank) old.dispose();
-    requestRender();
+    const mine = ++shadeFade;
+    fade('--d-swell', (t) => mine === shadeFade && (uniforms.uShadeMix.value = t));
   }
 
-  /** How absent the layer in a slot (0..3, the page's layer order) is: 0 heard, 1 stale or waiting, 2 dead. */
+  /** How absent the layer in a slot (0..3, the page's layer order) is: 0 heard, 1 stale or waiting, 2 dead. It fades over --d-move. */
+  const veilTo = [0, 0, 0, 0];
+  const veilFades = [0, 0, 0, 0];
   function setVeil(slot, level) {
+    if (slot > 3 || veilTo[slot] === level) return;
+    veilTo[slot] = level;
     const v = uniforms.uVeil.value;
-    if (slot > 3 || v.getComponent(slot) === level) return;
-    v.setComponent(slot, level);
-    requestRender();
+    const from = v.getComponent(slot);
+    const mine = ++veilFades[slot];
+    fade('--d-move', (t) => mine === veilFades[slot] && v.setComponent(slot, from + (level - from) * t));
   }
 
-  /** A place's outline as hairlines in the weather group, in an accent ('warm' or 'cool'). Returns it with dispose() and dashed(on). */
+  /** A place's outline as hairlines in the weather group, in an accent ('warm' or 'cool') or in ink for focus ('ink'). Returns it with dispose() and dashed(on). */
   function outline(rings, tone) {
+    const colour = accent[tone] ?? ink.text;
     const geometry = buildCoast(rings, projector);
-    const solid = new THREE.LineBasicMaterial({ color: accent[tone], transparent: true, opacity: 0.8, depthTest: false, depthWrite: false });
+    const solid = new THREE.LineBasicMaterial({ color: colour, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false });
     const line = new THREE.LineSegments(geometry, solid);
     let dashes = null; // the stale form: 2 px on, 3 px off, kept in pixels as the layout changes
     const size = () => dashes && Object.assign(dashes, { dashSize: 2 / view.scale, gapSize: 3 / view.scale });
@@ -317,7 +352,7 @@ export function createGround({ canvas, projector, padding = () => ({ top: 0, rig
     line.dashed = (on) => {
       if (on && !dashes) {
         line.computeLineDistances();
-        dashes = new THREE.LineDashedMaterial({ color: accent[tone], transparent: true, opacity: 0.8, depthTest: false, depthWrite: false });
+        dashes = new THREE.LineDashedMaterial({ color: colour, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false });
         size();
         layoutListeners.add(size);
       }

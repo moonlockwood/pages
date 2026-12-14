@@ -219,8 +219,18 @@ class Outages(unittest.TestCase):
         series = {"from": T, "step": 300, "values": [100, 110, None, 90, 50, None, None]}
         self.assertEqual(
             outages.summarise(series),
-            {"value": 50, "at": T + 1200, "baseline": 100, "spread": round(1.4826 * 10, 3), "ratio": 0.5},
+            {"value": 50, "at": T + 1200, "baseline": 100, "spread": round(1.4826 * 10, 3), "ratio": 0.5,
+             "day": [None] * 47 + [88]},  # the last half hour up to the newest point: 100, 110, 90, 50
         )
+
+    def test_the_day_is_48_half_hours_ending_at_the_newest_point(self):
+        values = [float(i) for i in range(288)]  # 24 hours at 5 minutes
+        values[0:6] = [None] * 6  # the first half hour unheard
+        got = outages.summarise({"from": T, "step": 300, "values": values})["day"]
+        self.assertEqual(len(got), 48)
+        self.assertIsNone(got[0])
+        self.assertEqual(got[1], round(sum(range(6, 12)) / 6))
+        self.assertEqual(got[-1], round(sum(range(282, 288)) / 6))
         self.assertIsNone(outages.summarise({"from": T, "step": 300, "values": [None, None]}))
 
     def test_one_call_per_signal_for_every_country(self):

@@ -358,6 +358,7 @@ export function createLayer(config, { now = Date.now, futureToleranceMs = 5 * SE
   let nextLearn = null;
   let note = null; // one plain line the layer's module wants said beside its freshness
   let attention = false; // the layer's module says it departs from itself (a squall, a dark country)
+  let caption = null; // { text, weight }: the one sentence it would say in the caption line, and how much it matters
   const counted = def.measure === 'count' ? createRateCounter(def.rate) : null;
   const shown = createRateCounter(def.rate);
   const baseline = def.baseline ? createBaseline(def.baseline) : null;
@@ -476,6 +477,7 @@ export function createLayer(config, { now = Date.now, futureToleranceMs = 5 * SE
       thinning,
       note,
       attention,
+      caption,
     };
   }
 
@@ -489,7 +491,12 @@ export function createLayer(config, { now = Date.now, futureToleranceMs = 5 * SE
     attention = Boolean(value);
   }
 
-  return { definition: def, heard, fail, count, event, sample, onEvent, tick, snapshot, baseline, setNote, setAttention };
+  /** The sentence this layer would say in the caption line, and its weight: the heaviest of all layers is said; null says nothing. */
+  function setCaption(text, weight = 1) {
+    caption = text ? { text, weight } : null;
+  }
+
+  return { definition: def, heard, fail, count, event, sample, onEvent, tick, snapshot, baseline, setNote, setAttention, setCaption };
 }
 
 // ---------------------------------------------------------------- the registry

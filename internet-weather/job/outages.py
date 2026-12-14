@@ -4,7 +4,9 @@ One call per signal (IODA's raw-signals call takes one datasource), each asking
 for every country at once over the last 24 hours. The newest real point of each
 series is "now"; the baseline is the median and spread of the series' earlier
 points in the window. IODA's data lags 20 to 40 minutes, so every signal
-carries the time it refers to.
+carries the time it refers to. The same answer gives each signal's day: the
+24 hours up to its newest point as 48 half-hour means, for the page's
+sparklines. Nothing more is asked for it.
 """
 
 import json
@@ -20,6 +22,7 @@ SIGNALS = {
     "merit-nt": "unique sources seen by the Merit network telescope (darknet)",
 }
 WINDOW = 86400
+HALF_HOUR = 1800
 
 # Every two-letter country code used in the RIRs' delegated files (EU, AP and ZZ left out).
 COUNTRIES = (
@@ -36,7 +39,8 @@ COUNTRIES = (
 ABOUT = (
     "IODA (Georgia Tech) signals per country. For each signal: value is the newest real point "
     "and at the time it refers to; baseline and spread are the median and 1.4826 x median absolute "
-    "deviation of the same series' earlier points in the last 24 hours; ratio is value / baseline. "
+    "deviation of the same series' earlier points in the last 24 hours; ratio is value / baseline; "
+    "day is the 48 half hours up to at, oldest first, each the mean of the real points in it (null where none). "
     + " ".join(f"{name}: {meaning}." for name, meaning in SIGNALS.items())
 )
 
@@ -54,13 +58,25 @@ def summarise(series):
         return None
     value = values[newest]
     middle, spread = median_and_spread([v for v in values[:newest] if isinstance(v, (int, float))])
+    at = series["from"] + newest * series["step"]
     return {
         "value": value,
-        "at": series["from"] + newest * series["step"],
+        "at": at,
         "baseline": middle,
         "spread": None if spread is None else round(spread, 3),
         "ratio": round(value / middle, 4) if middle else None,
+        "day": day(series, at),
     }
+
+
+def day(series, at):
+    """The 24 hours up to at as 48 half-hour means, oldest first; a half hour with no real point is None."""
+    bins = [[] for _ in range(WINDOW // HALF_HOUR)]
+    for i, v in enumerate(series.get("values") or []):
+        k = len(bins) - 1 - (at - (series["from"] + i * series["step"])) // HALF_HOUR
+        if isinstance(v, (int, float)) and 0 <= k < len(bins):
+            bins[k].append(v)
+    return [round(sum(b) / len(b)) if b else None for b in bins]
 
 
 def series_of(body):

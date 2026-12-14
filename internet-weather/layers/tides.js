@@ -9,16 +9,17 @@
 import { readJobFile } from '../data.js';
 import { SECOND, MINUTE, HOUR, Freshness, compareToBaseline, freshnessAt } from '../layers.js';
 import { tideBed } from '../instruments.js';
+import * as say from '../caption.js';
 
 const FULL = 3e12; // bits a second drawn at the largest diameter
-const DIAMETER = { least: 8, most: 38 }; // pixels
+const DIAMETER = { least: 0.5, most: 2 }; // rem: on the spacing scale (8 and 32 px at desk), growing with the root as the type does
 // Where each exchange's words hang (their top right), over open sea, clear of land and of each
 // other: Netnod's in the Norwegian Sea, INEX's south of Iceland, LONAP's west of Ireland, so no two
 // hairlines cross. Measured 3 px clear of land in windows from 1366 by 768 up; a larger map only
 // gives them more room, and a smaller one crowds Netnod's against Norway. The words are two short lines,
 // the exchange and its rate: the circle already says the rest, its colour against the curve and its
 // outline how fresh, and pointing at it says it in words.
-const SEA = { netnod: [10, 73], inex: [-11.7, 59.1], lonap: [-9.6, 47.8] };
+const SEA = { netnod: [10, 73], inex: [-13.2, 60.6], lonap: [-9.6, 47.8] };
 
 export const definition = {
   id: 'tides',
@@ -87,19 +88,21 @@ export function start({ layer, ground, sound, inspect }) {
     if (!labels) return;
     const now = Date.now();
     let departing = false;
+    let spoken = null;
     for (const [key, x] of Object.entries(exchanges)) {
       const state = freshnessAt({ createdAt: now, lastHeard: Date.parse(x.at) }, definition.freshness, now).state;
       const usual = compareToBaseline(x.bitsPerSecond, { ready: x.expected != null, expected: x.expected, spread: x.spread });
       const off = state === Freshness.FRESH && (usual.direction === 'more' || usual.direction === 'less');
       const tone = off ? { more: 'cool', less: 'warm' }[usual.direction] : 'plain';
       departing ||= off || state !== Freshness.FRESH;
+      if (off && !spoken) spoken = say.tide({ name: x.name, rate: formatBits(x.bitsPerSecond), direction: usual.direction });
       // The circle, its area the counted bits a second; it carries no words at rest.
       const circle = labels.set(`tide-${key}`, {
         lon: x.lon,
         lat: x.lat,
         text: '',
         tone,
-        size: ((DIAMETER.least + (DIAMETER.most - DIAMETER.least) * Math.sqrt(Math.min(1, x.bitsPerSecond / FULL))) * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16)) / 16, // grows with the root, as the type does
+        size: (DIAMETER.least + (DIAMETER.most - DIAMETER.least) * Math.sqrt(Math.min(1, x.bitsPerSecond / FULL))) * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16),
         state,
       });
       const mark = circle.querySelector('.mark');
@@ -156,6 +159,9 @@ export function start({ layer, ground, sound, inspect }) {
       } else labels.remove(`tide-words-${key}`);
     }
     layer.setAttention(departing);
+    const snap = layer.snapshot(now);
+    if (!spoken && (snap.freshness.state === Freshness.STALE || snap.freshness.state === Freshness.DEAD)) spoken = say.tidesStale({ agoMs: snap.freshness.ago });
+    layer.setCaption(spoken?.text, spoken?.weight);
   }
 
   /** The exchanges together against their curves: about 1 when usual. */
