@@ -15,6 +15,7 @@ keeps its last good data, and its file says it failed.
 """
 
 import json
+import math
 import os
 import sys
 import xml.etree.ElementTree as ET
@@ -170,10 +171,13 @@ def table(reply):
 
 
 def number(text):
+    """A figure DSN Now gives, or None where it gives no finite number ("NaN" on 16 Dec 2026, "", "Infinity"): absent,
+    never zero, and never NaN, which is not JSON."""
     try:
-        return float(text)
+        value = float(text)
     except (TypeError, ValueError):
         return None
+    return value if math.isfinite(value) else None
 
 
 FETCH = {"sites": sites, "dsn": dsn, "positions": positions}

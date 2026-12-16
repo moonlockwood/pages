@@ -139,6 +139,27 @@ class TheJobNeverAsksSoonerThanItsLine(unittest.TestCase):
             job.run(os.path.join(self.out, page), self.fetcher(T + 1))
             self.assertEqual(self.asked, [], page)
 
+    def test_a_dsn_now_figure_that_is_no_number_is_absent_and_the_file_is_json(self):
+        """DSN Now gave dataRate="NaN" on 16 Dec 2026 (09:02 UTC on): a figure that is not a finite number is absent
+        (None, shown as not given), never zero and never NaN, so the file the job writes is always JSON."""
+        xml = (b'<dsn><station name="gdscc" friendlyName="Goldstone" timeUTC="0"/><dish name="DSS25" azimuthAngle="NaN" elevationAngle="51" activity="Spacecraft Telemetry">'
+               b'<downSignal active="false" signalType="none" dataRate="NaN" band="" power="Infinity" spacecraft="JNO" spacecraftID="-61"/>'
+               b'<upSignal active="true" signalType="data" dataRate="0" band="X" power="-inf" spacecraft="JNO" spacecraftID="-61"/>'
+               b'<target name="JNO" id="61" uplegRange="" downlegRange="nan" rtlt="-1"/></dish><timestamp>0</timestamp></dsn>')
+        job = dict(jobs())["solar-system"]
+        d = job.dsn(lambda url: xml, T, self.out)["dishes"][0]
+        self.assertEqual((d["az"], d["el"]), (None, 51.0))
+        self.assertEqual([(s["rate"], s["power"]) for s in d["signals"]], [(None, None), (0.0, None)])
+        self.assertEqual([(t["upRange"], t["downRange"], t["rtlt"]) for t in d["targets"]], [(None, None, -1.0)])
+        store = os.path.join(self.out, "solar-system")
+        job.run(store, self.fetcher(T, lambda url, **o: xml if "dsn.xml" in url else b"{}"))
+
+        def refuse(word):
+            raise ValueError(f"not JSON: {word}")
+        with open(os.path.join(store, "dsn.json"), encoding="utf-8") as f:
+            stored = json.loads(f.read(), parse_constant=refuse)
+        self.assertEqual((stored["ok"], stored["dishes"][0]["signals"][0]["rate"]), (True, None))
+
     def test_a_pages_job_reaches_the_network_only_through_the_fetcher(self):
         network = re.compile(r"\b(urllib\.request|urlopen|http\.client|import socket|import requests|from requests)\b")
         for page in PAGES:
