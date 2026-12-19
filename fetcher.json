@@ -1,0 +1,74 @@
+{
+ "rir-delegated": {
+  "ok": true,
+  "error": null,
+  "attemptedAt": "2026-12-18T19:07:38Z",
+  "fetchedAt": "2026-12-18T19:07:38Z",
+  "failures": 0,
+  "nextAttemptAfter": null
+ },
+ "ris-dumps": {
+  "ok": true,
+  "error": null,
+  "attemptedAt": "2026-12-19T06:59:51Z",
+  "fetchedAt": "2026-12-19T06:59:51Z",
+  "failures": 0,
+  "nextAttemptAfter": null
+ },
+ "ioda": {
+  "ok": false,
+  "error": "HTTPError: HTTP Error 400: Bad Request",
+  "attemptedAt": "2026-12-19T06:59:51Z",
+  "fetchedAt": "2026-12-16T20:50:48Z",
+  "failures": 8,
+  "nextAttemptAfter": "2026-12-19T12:59:51Z"
+ },
+ "ixp-traffic": {
+  "ok": true,
+  "error": null,
+  "attemptedAt": "2026-12-19T06:59:51Z",
+  "fetchedAt": "2026-12-19T06:59:51Z",
+  "failures": 0,
+  "nextAttemptAfter": null
+ },
+ "ct-logs": {
+  "ok": true,
+  "error": null,
+  "attemptedAt": "2026-12-19T06:59:51Z",
+  "fetchedAt": "2026-12-19T06:59:51Z",
+  "failures": 0,
+  "nextAttemptAfter": null
+ },
+ "dsn-config": {
+  "ok": true,
+  "error": null,
+  "attemptedAt": "2026-12-18T19:08:34Z",
+  "fetchedAt": "2026-12-18T19:08:34Z",
+  "failures": 0,
+  "nextAttemptAfter": null
+ },
+ "dsn-now": {
+  "ok": true,
+  "error": null,
+  "attemptedAt": "2026-12-19T07:00:13Z",
+  "fetchedAt": "2026-12-19T07:00:13Z",
+  "failures": 0,
+  "nextAttemptAfter": null
+ },
+ "horizons": {
+  "ok": true,
+  "error": null,
+  "attemptedAt": "2026-12-19T07:00:13Z",
+  "fetchedAt": "2026-12-19T07:00:13Z",
+  "failures": 0,
+  "nextAttemptAfter": null
+ },
+ "open-meteo": {
+  "ok": true,
+  "error": null,
+  "attemptedAt": "2026-12-19T07:00:21Z",
+  "fetchedAt": "2026-12-19T07:00:21Z",
+  "failures": 0,
+  "nextAttemptAfter": null
+ }
+}

@@ -1,0 +1,926 @@
+{
+ "source": "Certificate transparency logs in Google's log list (each log's operator)",
+ "about": "Entries a second added to every usable or qualified certificate transparency log in Google's log list, from each log's growth between this job's readings. An entry is not a certificate: most certificates are logged twice (precertificate and certificate) in two or more logs. logs holds each log's size, the time it refers to, and its rate. baseline: 24 hours of the UTC day, each the median and spread of that hour's mean total over the last week, given once three days were counted.",
+ "ok": true,
+ "error": null,
+ "attemptedAt": "2026-12-19T06:59:51Z",
+ "fetchedAt": "2026-12-19T06:59:51Z",
+ "refersTo": "2026-12-19T06:59:51Z",
+ "total": 3641.1,
+ "logsCounted": 80,
+ "logsListed": 80,
+ "baseline": [
+  {
+   "expected": null,
+   "spread": null,
+   "days": 1
+  },
+  {
+   "expected": 3857.36,
+   "spread": 11.8,
+   "days": 3
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 0
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 0
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 1
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 0
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 0
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 2
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 1
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 0
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 0
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 1
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 0
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 0
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 2
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 0
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 0
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 0
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 0
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 2
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 1
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 0
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 2
+  },
+  {
+   "expected": null,
+   "spread": null,
+   "days": 0
+  }
+ ],
+ "hours": {
+  "2026-12-14T08": [
+   3969.88,
+   1
+  ],
+  "2026-12-15T04": [
+   3644.0,
+   1
+  ],
+  "2026-12-16T00": [
+   3711.32,
+   1
+  ],
+  "2026-12-16T11": [
+   3912.54,
+   1
+  ],
+  "2026-12-16T20": [
+   3674.09,
+   1
+  ],
+  "2026-12-17T01": [
+   3865.33,
+   1
+  ],
+  "2026-12-17T07": [
+   3926.53,
+   1
+  ],
+  "2026-12-17T14": [
+   3913.87,
+   1
+  ],
+  "2026-12-17T19": [
+   3642.75,
+   1
+  ],
+  "2026-12-17T22": [
+   3486.33,
+   1
+  ],
+  "2026-12-18T01": [
+   3845.55,
+   1
+  ],
+  "2026-12-18T07": [
+   3848.04,
+   1
+  ],
+  "2026-12-18T14": [
+   3877.6,
+   1
+  ],
+  "2026-12-18T19": [
+   3896.14,
+   1
+  ],
+  "2026-12-18T22": [
+   3903.15,
+   1
+  ],
+  "2026-12-19T01": [
+   3857.36,
+   1
+  ],
+  "2026-12-19T06": [
+   3641.05,
+   1
+  ]
+ },
+ "logs": {
+  "Google ParcelYard2026h2": {
+   "operator": "Google",
+   "url": "https://storage.googleapis.com/parcelyard2026h2.prod.certificate.transparency.goog/",
+   "tiled": true,
+   "size": 1705484127,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 13.46,
+   "error": null
+  },
+  "Google ParcelYard2027h1": {
+   "operator": "Google",
+   "url": "https://storage.googleapis.com/parcelyard2027h1.prod.certificate.transparency.goog/",
+   "tiled": true,
+   "size": 1492943773,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 193.86,
+   "error": null
+  },
+  "Google ParcelYard2027h2": {
+   "operator": "Google",
+   "url": "https://storage.googleapis.com/parcelyard2027h2.prod.certificate.transparency.goog/",
+   "tiled": true,
+   "size": 6713724,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 17.72,
+   "error": null
+  },
+  "Google PlumbersArms2026h2": {
+   "operator": "Google",
+   "url": "https://storage.googleapis.com/plumbersarms2026h2.prod.certificate.transparency.goog/",
+   "tiled": true,
+   "size": 1704894131,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 13.46,
+   "error": null
+  },
+  "Google PlumbersArms2027h1": {
+   "operator": "Google",
+   "url": "https://storage.googleapis.com/plumbersarms2027h1.prod.certificate.transparency.goog/",
+   "tiled": true,
+   "size": 1493196005,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 193.15,
+   "error": null
+  },
+  "Google PlumbersArms2027h2": {
+   "operator": "Google",
+   "url": "https://storage.googleapis.com/plumbersarms2027h2.prod.certificate.transparency.goog/",
+   "tiled": true,
+   "size": 6723756,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 17.71,
+   "error": null
+  },
+  "Cloudflare Nimbus2026": {
+   "operator": "Cloudflare",
+   "url": "https://ct.cloudflare.com/logs/nimbus2026/",
+   "tiled": false,
+   "size": 6909970679,
+   "at": "2026-12-19T06:01:01Z",
+   "rate": 37.69,
+   "error": null
+  },
+  "Cloudflare Nimbus2027": {
+   "operator": "Cloudflare",
+   "url": "https://ct.cloudflare.com/logs/nimbus2027/",
+   "tiled": false,
+   "size": 1813067187,
+   "at": "2026-12-19T06:13:17Z",
+   "rate": 230.46,
+   "error": null
+  },
+  "DigiCert Wyvern2026h2": {
+   "operator": "DigiCert",
+   "url": "https://wyvern.ct.digicert.com/2026h2/",
+   "tiled": false,
+   "size": 2286539270,
+   "at": "2026-12-19T07:00:11Z",
+   "rate": 16.8,
+   "error": null
+  },
+  "DigiCert Wyvern2027h1": {
+   "operator": "DigiCert",
+   "url": "https://wyvern.ct.digicert.com/2027h1/",
+   "tiled": false,
+   "size": 1208051664,
+   "at": "2026-12-19T07:00:11Z",
+   "rate": 182.43,
+   "error": null
+  },
+  "DigiCert Wyvern2027h2": {
+   "operator": "DigiCert",
+   "url": "https://wyvern.ct.digicert.com/2027h2/",
+   "tiled": false,
+   "size": 13171019,
+   "at": "2026-12-19T07:00:11Z",
+   "rate": 32.75,
+   "error": null
+  },
+  "DigiCert Sphinx2026h2": {
+   "operator": "DigiCert",
+   "url": "https://sphinx.ct.digicert.com/2026h2/",
+   "tiled": false,
+   "size": 2236272540,
+   "at": "2026-12-19T07:00:10Z",
+   "rate": 16.79,
+   "error": null
+  },
+  "DigiCert Sphinx2027h1": {
+   "operator": "DigiCert",
+   "url": "https://sphinx.ct.digicert.com/2027h1/",
+   "tiled": false,
+   "size": 1089992074,
+   "at": "2026-12-19T07:00:11Z",
+   "rate": 157.91,
+   "error": null
+  },
+  "DigiCert Sphinx2027h2": {
+   "operator": "DigiCert",
+   "url": "https://sphinx.ct.digicert.com/2027h2/",
+   "tiled": false,
+   "size": 13155607,
+   "at": "2026-12-19T07:00:11Z",
+   "rate": 32.5,
+   "error": null
+  },
+  "Sectigo Elephant2026h2": {
+   "operator": "Sectigo",
+   "url": "https://elephant2026h2.ct.sectigo.com/",
+   "tiled": false,
+   "size": 2148727210,
+   "at": "2026-12-19T06:59:36Z",
+   "rate": 16.44,
+   "error": null
+  },
+  "Sectigo Elephant2027h1": {
+   "operator": "Sectigo",
+   "url": "https://elephant2027h1.ct.sectigo.com/",
+   "tiled": false,
+   "size": 1494546579,
+   "at": "2026-12-19T06:59:38Z",
+   "rate": 149.46,
+   "error": null
+  },
+  "Sectigo Elephant2027h2": {
+   "operator": "Sectigo",
+   "url": "https://elephant2027h2.ct.sectigo.com/",
+   "tiled": false,
+   "size": 11479988,
+   "at": "2026-12-19T06:57:49Z",
+   "rate": 27.06,
+   "error": null
+  },
+  "Sectigo Tiger2026h2": {
+   "operator": "Sectigo",
+   "url": "https://tiger2026h2.ct.sectigo.com/",
+   "tiled": false,
+   "size": 2550611296,
+   "at": "2026-12-19T06:58:36Z",
+   "rate": 16.61,
+   "error": null
+  },
+  "Sectigo Tiger2027h1": {
+   "operator": "Sectigo",
+   "url": "https://tiger2027h1.ct.sectigo.com/",
+   "tiled": false,
+   "size": 1569737586,
+   "at": "2026-12-19T06:59:43Z",
+   "rate": 170.98,
+   "error": null
+  },
+  "Sectigo Tiger2027h2": {
+   "operator": "Sectigo",
+   "url": "https://tiger2027h2.ct.sectigo.com/",
+   "tiled": false,
+   "size": 12119857,
+   "at": "2026-12-19T06:58:44Z",
+   "rate": 28.91,
+   "error": null
+  },
+  "Sectigo Monument2027h1": {
+   "operator": "Sectigo",
+   "url": "https://monument2027h1.mon.ct.sectigo.com/",
+   "tiled": true,
+   "size": 664658136,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 146.73,
+   "error": null
+  },
+  "Sectigo Monument2027h2": {
+   "operator": "Sectigo",
+   "url": "https://monument2027h2.mon.ct.sectigo.com/",
+   "tiled": true,
+   "size": 8654775,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 21.15,
+   "error": null
+  },
+  "Sectigo Monument2028h1": {
+   "operator": "Sectigo",
+   "url": "https://monument2028h1.mon.ct.sectigo.com/",
+   "tiled": true,
+   "size": 4602,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "Sectigo Monument2028h2": {
+   "operator": "Sectigo",
+   "url": "https://monument2028h2.mon.ct.sectigo.com/",
+   "tiled": true,
+   "size": 4585,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "Sectigo Statue2027h1": {
+   "operator": "Sectigo",
+   "url": "https://statue2027h1.mon.ct.sectigo.com/",
+   "tiled": true,
+   "size": 664737679,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 146.7,
+   "error": null
+  },
+  "Sectigo Statue2027h2": {
+   "operator": "Sectigo",
+   "url": "https://statue2027h2.mon.ct.sectigo.com/",
+   "tiled": true,
+   "size": 8654840,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 21.15,
+   "error": null
+  },
+  "Sectigo Statue2028h1": {
+   "operator": "Sectigo",
+   "url": "https://statue2028h1.mon.ct.sectigo.com/",
+   "tiled": true,
+   "size": 4605,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "Sectigo Statue2028h2": {
+   "operator": "Sectigo",
+   "url": "https://statue2028h2.mon.ct.sectigo.com/",
+   "tiled": true,
+   "size": 4579,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "Let's Encrypt Sycamore2026h2": {
+   "operator": "Let's Encrypt",
+   "url": "https://mon.sycamore.ct.letsencrypt.org/2026h2/",
+   "tiled": true,
+   "size": 1149155170,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "Let's Encrypt Sycamore2027h1": {
+   "operator": "Let's Encrypt",
+   "url": "https://mon.sycamore.ct.letsencrypt.org/2027h1/",
+   "tiled": true,
+   "size": 1905324568,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 201.08,
+   "error": null
+  },
+  "Let's Encrypt Sycamore2027h2": {
+   "operator": "Let's Encrypt",
+   "url": "https://mon.sycamore.ct.letsencrypt.org/2027h2/",
+   "tiled": true,
+   "size": 45993306,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 30.82,
+   "error": null
+  },
+  "Let's Encrypt Willow2026h2": {
+   "operator": "Let's Encrypt",
+   "url": "https://mon.willow.ct.letsencrypt.org/2026h2/",
+   "tiled": true,
+   "size": 1093875228,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "Let's Encrypt Willow2027h1": {
+   "operator": "Let's Encrypt",
+   "url": "https://mon.willow.ct.letsencrypt.org/2027h1/",
+   "tiled": true,
+   "size": 1835160900,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 193.91,
+   "error": null
+  },
+  "Let's Encrypt Willow2027h2": {
+   "operator": "Let's Encrypt",
+   "url": "https://mon.willow.ct.letsencrypt.org/2027h2/",
+   "tiled": true,
+   "size": 48158949,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 30.1,
+   "error": null
+  },
+  "Let's Encrypt Sycamore2028h1": {
+   "operator": "Let's Encrypt",
+   "url": "https://mon.sycamore.ct.letsencrypt.org/2028h1/",
+   "tiled": true,
+   "size": 4605,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "Let's Encrypt Sycamore2028h2": {
+   "operator": "Let's Encrypt",
+   "url": "https://mon.sycamore.ct.letsencrypt.org/2028h2/",
+   "tiled": true,
+   "size": 4676,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "Let's Encrypt Willow2028h1": {
+   "operator": "Let's Encrypt",
+   "url": "https://mon.willow.ct.letsencrypt.org/2028h1/",
+   "tiled": true,
+   "size": 4630,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "Let's Encrypt Willow2028h2": {
+   "operator": "Let's Encrypt",
+   "url": "https://mon.willow.ct.letsencrypt.org/2028h2/",
+   "tiled": true,
+   "size": 4681,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "TrustAsia log2026a": {
+   "operator": "TrustAsia",
+   "url": "https://ct2026-a.trustasia.com/log2026a/",
+   "tiled": false,
+   "size": 3100456494,
+   "at": "2026-12-19T06:59:20Z",
+   "rate": 8.02,
+   "error": null
+  },
+  "TrustAsia log2026b": {
+   "operator": "TrustAsia",
+   "url": "https://ct2026-b.trustasia.com/log2026b/",
+   "tiled": false,
+   "size": 3121502592,
+   "at": "2026-12-19T06:59:24Z",
+   "rate": 8.26,
+   "error": null
+  },
+  "TrustAsia HETU2027": {
+   "operator": "TrustAsia",
+   "url": "https://hetu2027.trustasia.com/hetu2027/",
+   "tiled": false,
+   "size": 1084690297,
+   "at": "2026-12-19T06:57:14Z",
+   "rate": 102.61,
+   "error": null
+  },
+  "TrustAsia Luoshu2027": {
+   "operator": "TrustAsia",
+   "url": "https://luoshu2027.trustasia.com/luoshu2027/",
+   "tiled": true,
+   "size": 1076661189,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 94.91,
+   "error": null
+  },
+  "TrustAsia Luoshu2028h1": {
+   "operator": "TrustAsia",
+   "url": "https://tile-luoshu2028h1.trustasia.com/luoshu2028h1/",
+   "tiled": true,
+   "size": 7776,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "TrustAsia Luoshu2028h2": {
+   "operator": "TrustAsia",
+   "url": "https://tile-luoshu2028h2.trustasia.com/luoshu2028h2/",
+   "tiled": true,
+   "size": 8029,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "TrustAsia Taiji2028h1": {
+   "operator": "TrustAsia",
+   "url": "https://tile-taiji2028h1.trustasia.com/taiji2028h1/",
+   "tiled": true,
+   "size": 6449,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "TrustAsia Taiji2028h2": {
+   "operator": "TrustAsia",
+   "url": "https://tile-taiji2028h2.trustasia.com/taiji2028h2/",
+   "tiled": true,
+   "size": 6644,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "Geomys Tuscolo2026h2": {
+   "operator": "Geomys",
+   "url": "https://tuscolo2026h2.skylight.geomys.org/",
+   "tiled": true,
+   "size": 1118130370,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 16.61,
+   "error": null
+  },
+  "Geomys Tuscolo2027h1": {
+   "operator": "Geomys",
+   "url": "https://tuscolo2027h1.skylight.geomys.org/",
+   "tiled": true,
+   "size": 1218693435,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 165.3,
+   "error": null
+  },
+  "Geomys Tuscolo2027h2": {
+   "operator": "Geomys",
+   "url": "https://tuscolo2027h2.skylight.geomys.org/",
+   "tiled": true,
+   "size": 10981160,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 27.17,
+   "error": null
+  },
+  "Geomys Tuscolo2028h1": {
+   "operator": "Geomys",
+   "url": "https://tuscolo2028h1.skylight.geomys.org/",
+   "tiled": true,
+   "size": 142222,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.02,
+   "error": null
+  },
+  "Geomys Tuscolo2028h2": {
+   "operator": "Geomys",
+   "url": "https://tuscolo2028h2.skylight.geomys.org/",
+   "tiled": true,
+   "size": 142181,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.02,
+   "error": null
+  },
+  "Geomys Trastevere2026h2": {
+   "operator": "Geomys",
+   "url": "https://trastevere2026h2.skylight.geomys.org/",
+   "tiled": true,
+   "size": 78626828,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 12.79,
+   "error": null
+  },
+  "Geomys Trastevere2027h1": {
+   "operator": "Geomys",
+   "url": "https://trastevere2027h1.skylight.geomys.org/",
+   "tiled": true,
+   "size": 284467730,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 85.3,
+   "error": null
+  },
+  "Geomys Trastevere2027h2": {
+   "operator": "Geomys",
+   "url": "https://trastevere2027h2.skylight.geomys.org/",
+   "tiled": true,
+   "size": 5877949,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 14.1,
+   "error": null
+  },
+  "Geomys Trastevere2028h1": {
+   "operator": "Geomys",
+   "url": "https://trastevere2028h1.skylight.geomys.org/",
+   "tiled": true,
+   "size": 142142,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.02,
+   "error": null
+  },
+  "Geomys Trastevere2028h2": {
+   "operator": "Geomys",
+   "url": "https://trastevere2028h2.skylight.geomys.org/",
+   "tiled": true,
+   "size": 142133,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.02,
+   "error": null
+  },
+  "IPng Networks Halloumi2026h2a": {
+   "operator": "IPng Networks",
+   "url": "https://halloumi2026h2a.mon.ct.ipng.ch/",
+   "tiled": true,
+   "size": 1356224249,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 12.73,
+   "error": null
+  },
+  "IPng Networks Halloumi2027h1": {
+   "operator": "IPng Networks",
+   "url": "https://halloumi2027h1.mon.ct.ipng.ch/",
+   "tiled": true,
+   "size": 1122083556,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 162.84,
+   "error": null
+  },
+  "IPng Networks Halloumi2027h2": {
+   "operator": "IPng Networks",
+   "url": "https://halloumi2027h2.mon.ct.ipng.ch/",
+   "tiled": true,
+   "size": 7789092,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 19.49,
+   "error": null
+  },
+  "IPng Networks Gouda2026h2": {
+   "operator": "IPng Networks",
+   "url": "https://gouda2026h2.mon.ct.ipng.ch/",
+   "tiled": true,
+   "size": 1302306935,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 12.14,
+   "error": null
+  },
+  "IPng Networks Gouda2027h1": {
+   "operator": "IPng Networks",
+   "url": "https://gouda2027h1.mon.ct.ipng.ch/",
+   "tiled": true,
+   "size": 870535388,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 150.51,
+   "error": null
+  },
+  "IPng Networks Gouda2027h2": {
+   "operator": "IPng Networks",
+   "url": "https://gouda2027h2.mon.ct.ipng.ch/",
+   "tiled": true,
+   "size": 4967162,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 12.19,
+   "error": null
+  },
+  "IPng Networks Gouda2028h1": {
+   "operator": "IPng Networks",
+   "url": "https://gouda2028h1.mon.ct.ipng.ch/",
+   "tiled": true,
+   "size": 6011,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "IPng Networks Gouda2028h2": {
+   "operator": "IPng Networks",
+   "url": "https://gouda2028h2.mon.ct.ipng.ch/",
+   "tiled": true,
+   "size": 5989,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "IPng Networks Halloumi2028h1": {
+   "operator": "IPng Networks",
+   "url": "https://halloumi2028h1.mon.ct.ipng.ch/",
+   "tiled": true,
+   "size": 6051,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "IPng Networks Halloumi2028h2": {
+   "operator": "IPng Networks",
+   "url": "https://halloumi2028h2.mon.ct.ipng.ch/",
+   "tiled": true,
+   "size": 5989,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "Microsec Eszigno2026h2": {
+   "operator": "Microsec",
+   "url": "https://eszigno2026h2.mon.ct.e-szigno.hu/",
+   "tiled": true,
+   "size": 107790563,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 15.39,
+   "error": null
+  },
+  "Microsec Eszigno2027h1": {
+   "operator": "Microsec",
+   "url": "https://eszigno2027h1.mon.ct.e-szigno.hu/",
+   "tiled": true,
+   "size": 557481946,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 106.25,
+   "error": null
+  },
+  "Microsec Eszigno2027h2": {
+   "operator": "Microsec",
+   "url": "https://eszigno2027h2.mon.ct.e-szigno.hu/",
+   "tiled": true,
+   "size": 8657992,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 21.16,
+   "error": null
+  },
+  "Microsec Eszigno2028h1": {
+   "operator": "Microsec",
+   "url": "https://eszigno2028h1.mon.ct.e-szigno.hu/",
+   "tiled": true,
+   "size": 5578,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "Microsec Eszigno2028h2": {
+   "operator": "Microsec",
+   "url": "https://eszigno2028h2.mon.ct.e-szigno.hu/",
+   "tiled": true,
+   "size": 5528,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "GoDaddy Aquamarine2026h2": {
+   "operator": "GoDaddy",
+   "url": "https://ct-log-api.godaddy.com/aquamarine2026h2/",
+   "tiled": true,
+   "size": 70056169,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 9.89,
+   "error": null
+  },
+  "GoDaddy Aquamarine2027h1": {
+   "operator": "GoDaddy",
+   "url": "https://ct-log-api.godaddy.com/aquamarine2027h1/",
+   "tiled": true,
+   "size": 455038491,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 63.21,
+   "error": null
+  },
+  "GoDaddy Aquamarine2027h2": {
+   "operator": "GoDaddy",
+   "url": "https://ct-log-api.godaddy.com/aquamarine2027h2/",
+   "tiled": true,
+   "size": 6858119,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 16.16,
+   "error": null
+  },
+  "GoDaddy Aquamarine2028h1": {
+   "operator": "GoDaddy",
+   "url": "https://ct-log-api.godaddy.com/aquamarine2028h1/",
+   "tiled": true,
+   "size": 5831,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "GoDaddy Aquamarine2028h2": {
+   "operator": "GoDaddy",
+   "url": "https://ct-log-api.godaddy.com/aquamarine2028h2/",
+   "tiled": true,
+   "size": 5764,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "HARICA Selene2027h1": {
+   "operator": "HARICA",
+   "url": "https://selene.mon.ct.harica.eu/selene2027h1/",
+   "tiled": true,
+   "size": 536168835,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 129.23,
+   "error": null
+  },
+  "HARICA Selene2027h2": {
+   "operator": "HARICA",
+   "url": "https://selene.mon.ct.harica.eu/selene2027h2/",
+   "tiled": true,
+   "size": 6784924,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 16.92,
+   "error": null
+  },
+  "HARICA Selene2028h1": {
+   "operator": "HARICA",
+   "url": "https://selene.mon.ct.harica.eu/selene2028h1/",
+   "tiled": true,
+   "size": 5212,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  },
+  "HARICA Selene2028h2": {
+   "operator": "HARICA",
+   "url": "https://selene.mon.ct.harica.eu/selene2028h2/",
+   "tiled": true,
+   "size": 5105,
+   "at": "2026-12-19T06:59:51Z",
+   "rate": 0.0,
+   "error": null
+  }
+ }
+}

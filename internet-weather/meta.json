@@ -1,0 +1,50 @@
+{
+ "sources": {
+  "countries": {
+   "ok": true,
+   "error": null,
+   "attemptedAt": "2026-12-18T19:07:38Z",
+   "fetchedAt": "2026-12-18T19:07:38Z",
+   "refersTo": "2026-12-17T00:00:00Z",
+   "failures": 0,
+   "nextAttemptAfter": null
+  },
+  "routing": {
+   "ok": true,
+   "error": null,
+   "attemptedAt": "2026-12-19T06:59:51Z",
+   "fetchedAt": "2026-12-19T06:59:51Z",
+   "refersTo": "2026-12-19T06:55:00Z",
+   "failures": 0,
+   "nextAttemptAfter": null
+  },
+  "outages": {
+   "ok": false,
+   "error": "HTTPError: HTTP Error 400: Bad Request",
+   "attemptedAt": "2026-12-19T06:59:51Z",
+   "fetchedAt": "2026-12-16T20:50:48Z",
+   "refersTo": "2026-12-16T19:55:00Z",
+   "failures": 8,
+   "nextAttemptAfter": "2026-12-19T12:59:51Z"
+  },
+  "tides": {
+   "ok": true,
+   "error": null,
+   "attemptedAt": "2026-12-19T06:59:51Z",
+   "fetchedAt": "2026-12-19T06:59:51Z",
+   "refersTo": "2026-12-19T06:56:30Z",
+   "failures": 0,
+   "nextAttemptAfter": null
+  },
+  "births": {
+   "ok": true,
+   "error": null,
+   "attemptedAt": "2026-12-19T06:59:51Z",
+   "fetchedAt": "2026-12-19T06:59:51Z",
+   "refersTo": "2026-12-19T06:59:51Z",
+   "failures": 0,
+   "nextAttemptAfter": null
+  }
+ },
+ "generatedAt": "2026-12-19T06:59:51Z"
+}
